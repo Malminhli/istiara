@@ -1,0 +1,181 @@
+"""طلباتي: كل طلب يمشي أربع خطوات: الطلب، والاستلام برمز وصورتين، والإرجاع برمز وصورتين وسؤال الميزان، والتقييم."""
+import streamlit as st
+
+from core import store, ui
+from core.session import commit, db, go, me
+from views.common import view_location
+
+
+def page():
+    d, u = db(), me()
+    tab = st.session_state.get("mine_tab", "b")
+    t = ui.seg([("b", "أستعيرها"), ("l", "أسلّفها")], tab, "mine")
+    if t:
+        st.session_state.mine_tab = t
+        st.rerun()
+
+    def rank(r):
+        return 0 if store.late(r) > 0 else 1 if store.ongoing(r) else 2
+
+    lst = [r for r in d["reqs"] if (it := store.item(d, r["item"])) and (r["borrower"] == u["id"] if tab == "b" else it["owner"] == u["id"])]
+    lst.sort(key=lambda r: r["from"], reverse=True)
+    lst.sort(key=rank)
+    if not lst:
+        ui.md(f'<p class="hint">{"ما استعرت شي لين الحين." if tab == "b" else "ما أحد طلب أغراضك لين الحين."}</p>')
+    for r in lst:
+        card(d, u, r)
+
+
+def card(d, u, r):
+    it = store.item(d, r["item"])
+    bor = r["borrower"] == u["id"]
+    o = store.user(d, it["owner"] if bor else r["borrower"])
+    L = store.late(r)
+    k = store.tkey(it["id"], r["borrower"], it["owner"])
+    with st.container(key=f"rq-{r['id']}"):
+        if L > 0:
+            ui.md(f'<style>.st-key-rq-{r["id"]}{{border:1.5px solid var(--r2)}}</style>')
+        who = f"تستعيره من {o['name']}" if bor else f"يستعيره {o['name']}"
+        ui.md(f'<div class="rqh"><div class="rqpic">{ui.pic(it)}</div><div><div class="meta">{ui.esc(who)} · {store.fmt_short(r["from"])} ← '
+              f'{store.fmt_short(r["due"])} · {store.PLACES.get(r["place"], "")}</div><h3 style="margin:2px 0 6px!important">{ui.esc(it["name"])}</h3>'
+              f'{ui.status_pill(r)}</div></div>')
+        with st.container(horizontal=True):
+            if r["status"] not in ("rejected", "cancelled"):
+                n = store.unread_in(d, k, u["id"])
+                if st.button("المحادثة" + (f" ({n} جديدة)" if n else ""), key=f"ch-{r['id']}", type="tertiary"):
+                    go("chats", thread=k)
+            if r.get("spot") and st.button("شوف نقطة التسليم", key=f"sp-{r['id']}", type="tertiary"):
+                view_location(r["spot"], "نقطة التسليم")
+        ui.md(ui.steps(r, u["id"]))
+        if L > 0:
+            txt = (f"موعد الإرجاع كان {store.fmt_long(r['due'])}. رجّعه لـ{o['name']}، أو كلّمه تمدد الموعد." if bor
+                   else f"{o['name']} ما رجّع الغرض من {store.fmt_long(r['due'])}. وصله تنبيه.")
+            ui.md(f'<div class="note bad"><b>متأخر {store.day_txt(L)}</b><p>{ui.esc(txt)}</p></div>')
+        with st.container(key=f"act-{r['id']}"):
+            actions(d, u, r, it, o, bor)
+
+
+def actions(d, u, r, it, o, bor):
+    rid, s = r["id"], r["status"]
+    if s == "pending":
+        if bor:
+            ui.md(f'<p>بانتظار موافقة {ui.esc(o["name"])}.</p>{ui.coll(r)}')
+            if st.button("ألغِ الطلب", key=f"cn-{rid}"):
+                r["status"] = "cancelled"
+                commit("انلغى الطلب")
+        else:
+            ui.md(f'<p>{ui.esc(o["name"])} يبي {ui.esc(it["name"])} من {store.fmt_long(r["from"])} لين {store.fmt_long(r["due"])}. {store.rate_txt(d, r["borrower"])}.</p>{ui.coll(r)}')
+            with st.container(horizontal=True):
+                if st.button("وافق", key=f"ap-{rid}", type="primary"):
+                    r["status"], r["code"] = "approved", store.gen_code()
+                    commit(f"وافقت. رمز التسليم {r['code']}")
+                if st.button("اعتذر", key=f"rj-{rid}"):
+                    r["status"] = "rejected"
+                    commit("وصله اعتذارك بدون إحراج")
+            ui.md('<p class="hint">الاعتذار يوصله كـ«الغرض مو متاح هالفترة»، بدون إحراج.</p>')
+    elif s == "approved":
+        if not bor:
+            ui.codebox(r["code"], "رمز التسليم", f"قل هالرمز لـ{o['name']} وقت ما تسلّمه الغرض في {store.PLACES[r['place']]}. وقت الاستعارة ما يبدأ إلا لما يكتبه ويصوّر الغرض.")
+            ui.md(ui.coll(r))
+            ui.explain("code")
+        else:
+            ui.md(f'<p>وقت ما تستلم {ui.esc(it["name"])} من {ui.esc(o["name"])} في {store.PLACES[r["place"]]}: اطلب منه رمز التسليم، وصوّر الغرض صورتين.</p>{ui.coll(r)}')
+            ui.explain("code")
+            with st.container(key=f"codein-{rid}"):
+                code = st.text_input("رمز التسليم", max_chars=4, key=f"rc-{rid}", width=200)
+            ui.md(f'<p class="demo">وضع العرض: الرمز عند {ui.esc(o["name"])} وهو {r["code"]}</p>')
+            photos = ui.photo_inputs(f"out-{rid}", 2, "الصورة", it["cat"])
+            err = st.empty()
+            if st.button("أكّد الاستلام", key=f"rcv-{rid}", type="primary"):
+                if code.strip() != r["code"]:
+                    err.markdown('<p class="err">الرمز غلط. اطلبه من المعير.</p>', unsafe_allow_html=True)
+                elif not photos:
+                    err.markdown('<p class="err">صوّر الغرض صورتين قبل التأكيد.</p>', unsafe_allow_html=True)
+                else:
+                    r["out"], r["status"] = photos, "active"
+                    commit(f"استلمت. موعد الإرجاع {store.fmt_long(r['due'])}")
+    elif s == "active":
+        if not bor:
+            ui.md(f'<p>عند {ui.esc(o["name"])} من {store.fmt_long(r["from"])}، ويرجع {store.fmt_long(r["due"])}.</p>'
+                  f'<div class="ba">{ui.fig("صور الاستلام", r.get("out"))}</div>{ui.coll(r)}')
+            if store.late(r) > 0 and st.button("الغرض ما رجع" + ("، حوّل الرهن لي" if r.get("coll") else ""), key=f"danger-lost-{rid}"):
+                r["status"] = "lost"
+                if r.get("coll"):
+                    r["coll"]["status"] = "transferred"
+                commit("سجّلنا إن الغرض ما رجع")
+        elif not st.session_state.get(f"ret-{rid}"):
+            ui.md(f'<p>استلمته {store.fmt_long(r["from"])}. موعد الإرجاع {store.fmt_long(r["due"])}.</p>{ui.coll(r)}')
+            if st.button("أبي أرجّعه", key=f"start-{rid}", type="primary"):
+                st.session_state[f"ret-{rid}"] = True
+                st.rerun()
+        else:
+            ui.md('<h4>صوّر الغرض قبل ما ترجّعه</h4>')
+            photos = ui.photo_inputs(f"in-{rid}", 2, "الصورة", it["cat"])
+            clean = st.checkbox("نظّفت الغرض قبل ما أرجّعه", key=f"cl-{rid}")
+            ans = st.radio(f"لو ما لقيت {it['name']} هنا، وش كنت بتسوي؟", list(store.ANS), format_func=lambda x: store.ANS[x], index=None, key=f"ans-{rid}")
+            ui.md('<p class="hint">جوابك يدخل في ميزان الأثر، وما ينحسب أثر إلا لو جاوبت «بشتري واحد». جاوب بصدق.</p>')
+            err = st.empty()
+            with st.container(horizontal=True):
+                go_ = st.button("طلّع رمز الإرجاع", key=f"ret-btn-{rid}", type="primary")
+                if st.button("بعدين", key=f"later-{rid}"):
+                    st.session_state.pop(f"ret-{rid}", None)
+                    st.rerun()
+            if go_:
+                if not photos:
+                    err.markdown('<p class="err">صوّر الغرض صورتين قبل الإرجاع.</p>', unsafe_allow_html=True)
+                elif not ans:
+                    err.markdown('<p class="err">جاوب سؤال الميزان.</p>', unsafe_allow_html=True)
+                else:
+                    r.update({"in": photos, "answer": ans, "clean": clean, "retCode": store.gen_code(), "status": "returning"})
+                    st.session_state.pop(f"ret-{rid}", None)
+                    commit("طلع رمز الإرجاع. قله للمعير وقت التسليم")
+    elif s == "returning":
+        if bor:
+            ui.codebox(r["retCode"], "رمز الإرجاع", f"قل هالرمز لـ{o['name']} وقت ما تسلّمه الغرض. يأكّد الحالة ويرجع لك الرهن إذا فيه.")
+            ui.md(ui.coll(r))
+        else:
+            ui.md(f'<p>{ui.esc(o["name"])} يبي يرجّع {ui.esc(it["name"])}. قارن الصور، واطلب منه رمز الإرجاع.</p>'
+                  f'<div class="ba">{ui.fig("وقت الاستلام", r.get("out"))}{ui.fig("وقت الإرجاع", r.get("in"))}</div>{ui.coll(r)}'
+                  + ('<p class="hint">المستعير يقول إنه نظّف الغرض.</p>' if r.get("clean") else ""))
+            with st.container(key=f"codein-{rid}"):
+                code = st.text_input("رمز الإرجاع", max_chars=4, key=f"cc-{rid}", width=200)
+            ui.md(f'<p class="demo">وضع العرض: الرمز {r["retCode"]}</p>')
+            cond = st.radio("حالة الغرض", ["ok", "damaged"], format_func=lambda x: "رجع سليم" if x == "ok" else "فيه ضرر", index=None, horizontal=True, key=f"cond-{rid}")
+            clean = st.checkbox("تأكدت إنه نظيف (تطلع عليه شارة «نظيف»)", value=bool(r.get("clean")), key=f"ck-{rid}")
+            note = st.text_input("ملاحظة (اختياري)", max_chars=120, placeholder="مثلاً: خدش في الجنب", key=f"cn-{rid}")
+            if r.get("coll"):
+                ui.md('<p class="hint">إذا اخترت «فيه ضرر» ينتقل الرهن لك. وإذا سليم يرجع لصاحبه.</p>')
+            err = st.empty()
+            if st.button("أكّد الإرجاع", key=f"cf-{rid}", type="primary"):
+                if code.strip() != r["retCode"]:
+                    err.markdown('<p class="err">رمز الإرجاع غلط. اطلبه من المستعير.</p>', unsafe_allow_html=True)
+                elif not cond:
+                    err.markdown('<p class="err">اختر حالة الغرض.</p>', unsafe_allow_html=True)
+                else:
+                    r.update({"cond": cond, "cnote": note.strip(), "returnedOn": store.today().isoformat(), "status": "returned"})
+                    if r.get("coll"):
+                        r["coll"]["status"] = "transferred" if cond == "damaged" else "returned"
+                    it["cleanedOn"] = store.today().isoformat() if clean and cond == "ok" else None
+                    commit("سجّلنا الضرر" if cond == "damaged" else "رجع الغرض سليم. انضاف لسيرته")
+    elif s == "returned":
+        if r.get("cond") == "damaged":
+            ui.md(f'<div class="note bad"><b>رجع فيه ضرر</b><p>{ui.esc(r.get("cnote") or "المعير سجّل ضرر بدون ملاحظة.")}</p></div>')
+        else:
+            ui.md(f'<div class="note fix"><b>رجع سليم</b><p>رجع {store.fmt_long(r["returnedOn"])}.</p></div>')
+        ui.md(ui.coll(r) + (f'<p class="hint">جوابك في الميزان: {store.ANS[r["answer"]]}</p>' if bor and r.get("answer") else ""))
+        if r.get("rb") if bor else r.get("rl"):
+            ui.md(f'<p class="hint">قيّمت {ui.esc(o["name"])}. شكراً.</p>')
+        else:
+            ui.md(f'<p><b>قيّم {ui.esc(o["name"])}</b></p>')
+            with st.container(horizontal=True, key=f"rate-{rid}"):
+                for n in range(1, 6):
+                    if st.button(str(n), key=f"rb-{rid}-{n}"):
+                        d["ratings"].append({"to": o["id"], "from": u["id"], "s": n})
+                        r["rb" if bor else "rl"] = True
+                        commit("وصل تقييمك")
+    elif s == "rejected":
+        ui.md(f'<p>{ui.esc(o["name"]) + " اعتذر، الغرض مو متاح هالفترة." if bor else "اعتذرت عن هالطلب."}</p>')
+    elif s == "cancelled":
+        ui.md(f'<p>{"ألغيت الطلب." if bor else ui.esc(o["name"]) + " ألغى الطلب."}</p>')
+    elif s == "lost":
+        ui.md(f'<div class="note bad"><b>الغرض ما رجع</b><p>{"الرهن انتقل للمعير." if r.get("coll") else "ما كان على الغرض رهن. تواصلوا مع بعض."}</p></div>')

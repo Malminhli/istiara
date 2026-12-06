@@ -7,7 +7,7 @@
 واجهة Streamlit مو مطلوبة منكم (بتوجيه الأستاذ)، فالتقسيم على منطق البايثون بس:
 `core/store.py` و`core/maps.py`.
 
-ملفات المراجعة والتجربة لكل واحد في مجلد [`review/`](review/README.md)، ومخطط الموقع كامل في [`review/flowchart.png`](review/flowchart.png).
+ملفات المراجعة والتجربة لكل واحد في مجلد [`review/`](review/README.md)، ومخطط الموقع كامل في [`review/flowchart.pdf`](review/flowchart.pdf).
 
 | العضو | المجلد | الجزء |
 |---|---|---|

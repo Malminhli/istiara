@@ -1,11 +1,38 @@
-"""الحساب: تسجيل الدخول، وإنشاء حساب جديد، وتحديد موقع البيت أول مرة."""
+"""أول صفحة (تختار حيّك)، وتسجيل الدخول، وإنشاء حساب جديد، وتحديد موقع البيت أول مرة."""
 import streamlit as st
 
-from core import store, ui
-from core.session import commit, db, go, login, me
-from views.common import home_picker
+from core import maps, store, ui
+from core.session import commit, db, go, login, me, set_guest_area
+from views.common import home_picker, spot_picker
 
 TABS = [("login", "سجّل دخول"), ("signup", "حساب جديد")]
+
+
+def start_page():
+    """أول ما تفتح الموقع: تختار حيّك عشان نوريك أغراض جيرانك، أو تسجّل دخول."""
+    ui.station('<h1>هلا فيك في استعارة</h1><p class="sub">استلف اللي تحتاجه من جيرانك بدل ما تشتريه. '
+               'اختر حيّك عشان نوريك الأغراض اللي حولك وكم تبعد عنك.</p>')
+    left, right = st.columns([1.3, 1], gap="large")
+    with left, st.container(key="box-area"):
+        ui.md('<h2>وين ساكن؟</h2>')
+        names = maps.names()
+        pick = st.selectbox("اختر حيّك", [""] + names, format_func=lambda n: f"حي {n}" if n else "اختر حيّك من القائمة", key="area-pick")
+        if pick and st.button(f"ادخل وشوف أغراض حي {pick}", type="primary", key="area-go"):
+            set_guest_area(pick, maps.get(pick)["label"])
+            go("items")
+        with st.expander("حيّي مو في القائمة؟ حدده على الخريطة"):
+            pt = spot_picker("area-pin", maps.CENTER, zoom=12)
+            if pt and st.button("ادخل من هالمكان", type="primary", key="area-pin-go"):
+                set_guest_area(maps.which_hood(*pt) or "", pt)
+                go("items")
+        ui.md('<p class="hint">ما نطلب موقعك هنا بالضبط. نحسب المسافات تقريبياً من وسط الحي، وإذا سجّلت تحدد بيتك وتصير أدق.</p>')
+    with right, st.container(key="box-have"):
+        ui.md('<h2>عندك حساب؟</h2><p class="hint">سجّل دخول وتطلع لك أغراض جيرانك من مكان بيتك على طول.</p>')
+        with st.container(horizontal=True):
+            if st.button("سجّل دخول", type="primary", key="start-login"):
+                go("auth", auth_tab="login")
+            if st.button("أنشئ حساب", key="start-signup"):
+                go("auth", auth_tab="signup")
 
 
 def page():
@@ -75,6 +102,8 @@ def location_page():
     ui.station(f'<h1>وين بيتك يا {ui.esc(u["name"])}؟</h1><p class="sub">حدد بيتك على الخريطة واكتب رقمه. '
                'نستخدمه عشان نوريك أغراض جيرانك وكم يبعد كل غرض عنك.</p>')
     with st.container(key="box-home"):
+        if st.session_state.get("g_hood") in maps.names() and "home-jump" not in st.session_state:
+            st.session_state["home-jump"] = st.session_state["g_hood"]  # نقرّب على الحي اللي اختاره وهو ضيف
         res = home_picker("home")
         save_location(d, u, res, "احفظ موقع بيتي", go_after="items")
 

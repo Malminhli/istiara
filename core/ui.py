@@ -261,6 +261,14 @@ def inject(simple=False):
         st.markdown(SIMPLE_CSS, unsafe_allow_html=True)
 
 
+def hood_label(h) -> str:
+    """«حي قباء»، أو «منطقتك» إذا الضيف اختار نقطة على الخريطة بدون اسم حي."""
+    h = (h or "").strip()
+    if not h:
+        return "منطقتك"
+    return esc(h if h.startswith("حي") else "حي " + h)
+
+
 def esc(x) -> str:
     return html.escape(str(x if x is not None else ""))
 

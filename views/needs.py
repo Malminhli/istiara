@@ -11,7 +11,7 @@ from views.common import need_account
 def page():
     d, u = db(), me()
     hood = store.hood_of(d, u)
-    ui.station(f'<h1>اطلب بدون حرج</h1><p class="sub">اكتب اسم الغرض اللي تحتاجه ووش تبيه له، وينتشر لجيرانك في حي {ui.esc(hood)} وحوله بدون اسمك. '
+    ui.station(f'<h1>اطلب بدون حرج</h1><p class="sub">اكتب اسم الغرض اللي تحتاجه ووش تبيه له، وينتشر لجيرانك في {ui.hood_label(hood)} وحوله بدون اسمك. '
                'كل جار يشوف كم يبعد بيتك عنه، واللي قريب وعنده الغرض يعرض عليك.</p>')
     left, right = st.columns(2, gap="large")
     with left:
@@ -63,7 +63,7 @@ def post_form(d, u):
 def head(n, who, far=None):
     w = ' · <span class="pill wo">نساء فقط</span>' if n.get("women") else ""
     title = n.get("name") or store.CATS[n["cat"]]["n"]
-    dist = f'<p class="far">كم يبعد عني: <b>{store.dist_txt(far)}</b></p>' if far is not None else ""
+    dist = f'<p class="far">كم يبعد عني: <b>{far}</b></p>' if far else ""
     return (f'<div class="needh"><div class="rqpic">{ui.ico(n["cat"])}</div><div><div class="meta">{who} · {store.CATS[n["cat"]]["n"]} · يحتاجه {store.fmt_long(n["date"])}{w}</div>'
             f'<h3>{ui.esc(title)}</h3></div></div><p><b>يحتاجه عشان:</b> {ui.esc(n["note"])}</p>{dist}')
 
@@ -107,7 +107,7 @@ def my_need(d, u, n):
 
 def other_need(d, u, n):
     with st.container(key=f"need-{n['id']}"):
-        ui.md(head(n, "جارة من الحي" if store.user(d, n["by"])["g"] == "f" else "جار من الحي", store.dist(d, u, n["by"])))
+        ui.md(head(n, "جارة من الحي" if store.user(d, n["by"])["g"] == "f" else "جار من الحي", store.far(d, u, n["by"])))
         if u.get("guest"):
             return
         off = next((f for f in n["offers"] if f["by"] == u["id"]), None)

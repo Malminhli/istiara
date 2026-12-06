@@ -288,6 +288,14 @@ def dist(db, viewer, uid):
     return meters(a, b) if a and b else None
 
 
+def far(db, viewer, uid):
+    """نص «كم يبعد» جاهز للعرض، أو None إذا ما نعرف. للضيف تقريبي لأنه من وسط الحي مو من بيته."""
+    m = dist(db, viewer, uid)
+    if m is None:
+        return None
+    return ("تقريباً " if viewer.get("guest") else "") + dist_txt(m)
+
+
 def dist_txt(m) -> str:
     if m is None:
         return "غير معروف"
@@ -332,8 +340,8 @@ def late(r) -> int:
 
 
 def same_hood(db, me, other_id):
-    """جارك = ساكن حولك بمسافة RADIUS أو أقل. الضيف يتصفح أغراض المدينة كلها."""
-    if other_id == me.get("id") or me.get("guest"):
+    """جارك = ساكن حولك بمسافة RADIUS أو أقل. والضيف نحسب له من وسط الحي اللي اختاره."""
+    if other_id == me.get("id"):
         return True
     m = dist(db, me, other_id)
     return m is not None and m <= RADIUS

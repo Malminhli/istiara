@@ -13,7 +13,35 @@ def me() -> dict:
     uid = st.session_state.get("uid")
     if uid and any(u["id"] == uid for u in db()["users"]):
         return store.user(db(), uid)
-    return store.GUEST
+    g = dict(store.GUEST)
+    if st.session_state.get("g_loc"):
+        g.update(hood=st.session_state.get("g_hood") or "", loc=st.session_state["g_loc"])
+    return g
+
+
+def set_guest_area(hood, loc):
+    """الضيف يختار حيّه (أو نقطة على الخريطة) قبل ما يدخل. ينحفظ في الرابط عشان يبقى لو حدّث الصفحة."""
+    if loc:
+        st.session_state.g_hood, st.session_state.g_loc = hood, (round(loc[0], 5), round(loc[1], 5))
+        st.query_params["h"] = hood or ""
+        st.query_params["at"] = f"{st.session_state.g_loc[0]},{st.session_state.g_loc[1]}"
+    else:
+        for k in ("g_hood", "g_loc"):
+            st.session_state.pop(k, None)
+        for k in ("h", "at"):
+            if k in st.query_params:
+                del st.query_params[k]
+
+
+def restore_guest_area():
+    if "g_loc" in st.session_state or not st.query_params.get("at"):
+        return
+    try:
+        lat, lon = (float(x) for x in st.query_params["at"].split(","))
+    except ValueError:
+        return
+    if 24.0 < lat < 25.0 and 39.2 < lon < 40.1:  # داخل حدود المدينة المنورة تقريباً
+        st.session_state.g_hood, st.session_state.g_loc = st.query_params.get("h", ""), (lat, lon)
 
 
 def is_guest() -> bool:

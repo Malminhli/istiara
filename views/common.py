@@ -76,12 +76,13 @@ def need_account(text="عشان تستلف أو تضيف أغراض، لازم �
                 go("auth", auth_tab="login")
 
 
-def spot_picker(key, center, max_m=None):
+def spot_picker(key, center, max_m=None, zoom=None):
     """نقطة على الخريطة: قرّب تطلع الشوارع، ومن زر الطبقات اختر «قمر صناعي» تشوف البيوت."""
     pt = st.session_state.get(key)
     ui.md('<p class="hint">اضغط على الخريطة تحط الدبوس. قرّب تطلع الشوارع، ومن زر الطبقات فوق اختر «قمر صناعي (البيوت)» تشوف البيوت.</p>')
     with st.container(key=f"mapwrap-{key}"):
-        out = st_folium(maps.spot_map(center, pt), key=f"{key}-map", height=440, use_container_width=True, returned_objects=["last_clicked"])
+        out = st_folium(maps.spot_map(center, pt, zoom=None if pt else zoom), key=f"{key}-map", height=440, use_container_width=True,
+                        returned_objects=["last_clicked"])
     lc = out.get("last_clicked") if out else None
     if lc:
         p = (round(lc["lat"], 6), round(lc["lng"], 6))
@@ -117,8 +118,8 @@ def item_card(it, prefix="g"):
     if it["owner"] == u["id"]:
         owner = "غرضك"
     else:
-        far = store.dist(d, u, it["owner"])
-        owner = store.user(d, it["owner"])["name"] + (f" · يبعد {store.dist_txt(far)}" if far is not None else "")
+        far = store.far(d, u, it["owner"])
+        owner = store.user(d, it["owner"])["name"] + (f" · يبعد {far}" if far else "")
     with st.container(key=f"card-{prefix}-{it['id']}"):
         ui.md(f'<div class="card-in"><div class="pic">{ui.pic(it)}</div><div class="cb"><div class="meta">{store.CATS[it["cat"]]["n"]}</div>'
               f'<h3>{ui.esc(it["name"])}</h3><p class="own">{ui.esc(owner)}</p>{ui.tags(d, it)}</div></div>')

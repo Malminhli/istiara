@@ -14,7 +14,7 @@ def page():
     bor = sum(1 for r in d["reqs"] if r["status"] == "returned" and r["borrower"] == u["id"])
     initial = u["name"].replace("أبو ", "").replace("أم ", "")[:1]
     ui.station(f'<div class="prof"><div class="avatar" aria-hidden="true">{ui.esc(initial)}</div><div><h1>{ui.esc(u["name"])}</h1>'
-               f'<p class="sub" style="margin-top:4px!important">{ui.esc(u.get("home") or "")} · حي {ui.esc(hood)}{" · @" + ui.esc(u["user"]) if u.get("user") else ""}</p><div class="pstats">'
+               f'<p class="sub" style="margin-top:4px!important">{ui.esc(u.get("home") or "")} · {ui.hood_label(hood)}{" · @" + ui.esc(u["user"]) if u.get("user") else ""}</p><div class="pstats">'
                f'<div><b>{store.avg_rating(d, u["id"]) or "—"}</b><span>تقييمك من 5</span></div><div><b>{lent}</b><span>مرة سلّفت</span></div>'
                f'<div><b>{bor}</b><span>مرة استعرت</span></div></div></div></div>')
     left, right = st.columns(2, gap="large")
@@ -29,7 +29,7 @@ def page():
             if wo != bool(u.get("womenOnly")):
                 u["womenOnly"] = wo
                 commit("تفعّل" if wo else "انطفى")
-        ui.md(f'<p><b>بيتك: {ui.esc(u.get("home") or "")}، حي {ui.esc(hood)}</b></p><p class="hint">حددته بالضبط على الخريطة. جيرانك يشوفون كم يبعد عنهم بس، مو مكانه.</p>')
+        ui.md(f'<p><b>بيتك: {ui.esc(u.get("home") or "")}، {ui.hood_label(hood)}</b></p><p class="hint">حددته بالضبط على الخريطة. جيرانك يشوفون كم يبعد عنهم بس، مو مكانه.</p>')
         with st.container(horizontal=True):
             if st.button("عدّل اسمك وموقع بيتك"):
                 st.session_state["show-hood"] = not st.session_state.get("show-hood", False)

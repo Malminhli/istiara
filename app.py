@@ -7,7 +7,7 @@ import os
 import streamlit as st
 
 from core import store, ui
-from core.session import COOKIE, cookie_script, db, go, me
+from core.session import COOKIE, cookie_script, db, go, me, restore_guest_area, set_guest_area
 from views import add, alerts, chat, item, items, login as auth, me as me_view, mine, mizan, needs
 
 st.set_page_config(page_title="استعارة", page_icon=":material/handshake:", layout="wide", initial_sidebar_state="collapsed")
@@ -35,22 +35,27 @@ if "s" in st.query_params:  # روابط قديمة كان فيها رمز ال�
     del st.query_params["s"]
 if "page" not in st.session_state:
     st.session_state.page = st.query_params.get("p", "items")
+restore_guest_area()  # الضيف اللي اختار حيّه قبل، ينحفظ اختياره في الرابط
 
 
 def main():
     u = me()
     guest = bool(u.get("guest"))
     no_home = not guest and not u.get("loc")
+    no_area = guest and not u.get("loc")  # ضيف لسه ما اختار حيّه
     ui.inject(simple=bool(not guest and u.get("simple")))
     cookie_script()
 
     # ---------- الشريط العلوي ----------
     with st.container(key="topbar", horizontal=True, vertical_alignment="center"):
         hood = store.hood_of(d, u)
-        hood_html = f'<span class="hood">حي {ui.esc(hood)}، المدينة المنورة</span>' if hood and not no_home else ""
+        hood_html = f'<span class="hood">{ui.hood_label(hood)}، المدينة المنورة</span>' if not (no_home or no_area) else ""
         ui.md(f'<div class="topin"><span class="mark">استعارة<i></i></span>{hood_html}</div>')
         st.space("stretch")
         if guest:
+            if not no_area and st.button("غيّر الحي", key="ghost-top-area", type="tertiary"):
+                set_guest_area(None, None)
+                go("items")
             ui.md('<div class="swl"><p>تتصفح كضيف</p></div>')
             if st.button("سجّل دخول", key="ghost-top-login"):
                 go("auth", auth_tab="login")
@@ -65,6 +70,9 @@ def main():
     page = st.session_state.page
     if page == "auth" and guest:
         auth.page()
+        st.stop()
+    if no_area:
+        auth.start_page()
         st.stop()
     if no_home:
         auth.location_page()

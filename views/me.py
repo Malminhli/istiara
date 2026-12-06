@@ -1,18 +1,20 @@
-"""حسابي: الإعدادات (الوضع المبسط، نساء فقط)، وتغيير الحي، ودعوة الأقارب، وأغراضي، والقاموس، وأدوات العرض."""
+"""حسابي: تعديل الاسم وموقع البيت، والإعدادات (الوضع المبسط، نساء فقط)، ودعوة الأقارب، وأغراضي، والقاموس، وأدوات العرض."""
 import streamlit as st
 
 from core import store, ui
-from core.session import commit, db, go, me
-from views.common import grid, map_block
+from core.session import commit, db, go, logout, me
+from views.common import grid, home_picker
+from views.login import save_location
 
 
 def page():
     d, u = db(), me()
+    hood = store.hood_of(d, u)
     lent = sum(1 for r in d["reqs"] if r["status"] == "returned" and (store.item(d, r["item"]) or {}).get("owner") == u["id"])
     bor = sum(1 for r in d["reqs"] if r["status"] == "returned" and r["borrower"] == u["id"])
     initial = u["name"].replace("أبو ", "").replace("أم ", "")[:1]
     ui.station(f'<div class="prof"><div class="avatar" aria-hidden="true">{ui.esc(initial)}</div><div><h1>{ui.esc(u["name"])}</h1>'
-               f'<p class="sub" style="margin-top:4px!important">{ui.esc(u["home"])} · حي {ui.esc(u["hood"])}</p><div class="pstats">'
+               f'<p class="sub" style="margin-top:4px!important">{ui.esc(u.get("home") or "")} · حي {ui.esc(hood)}{" · @" + ui.esc(u["user"]) if u.get("user") else ""}</p><div class="pstats">'
                f'<div><b>{store.avg_rating(d, u["id"]) or "—"}</b><span>تقييمك من 5</span></div><div><b>{lent}</b><span>مرة سلّفت</span></div>'
                f'<div><b>{bor}</b><span>مرة استعرت</span></div></div></div></div>')
     left, right = st.columns(2, gap="large")
@@ -27,10 +29,16 @@ def page():
             if wo != bool(u.get("womenOnly")):
                 u["womenOnly"] = wo
                 commit("تفعّل" if wo else "انطفى")
-        ui.md(f'<p><b>حيّك: حي {ui.esc(u["hood"])}</b></p><p class="hint">اخترته من الخريطة وأكّدته. توثيق نفاذ والعنوان الوطني خطة مستقبلية.</p>')
-        if st.button("غيّر حيّك"):
-            st.session_state["show-hood"] = not st.session_state.get("show-hood", False)
-            st.rerun()
+        if u.get("demo"):
+            ui.md(f'<p><b>بيتك: {ui.esc(u.get("home") or "")}، حي {ui.esc(hood)}</b></p><p class="hint">هذا حساب تجريبي، ومكانه محسوب من حي العزيزية للعرض.</p>')
+        else:
+            ui.md(f'<p><b>بيتك: {ui.esc(u.get("home") or "")}، حي {ui.esc(hood)}</b></p><p class="hint">حددته بالضبط على الخريطة. جيرانك يشوفون كم يبعد عنهم بس، مو مكانه.</p>')
+            with st.container(horizontal=True):
+                if st.button("عدّل اسمك وموقع بيتك"):
+                    st.session_state["show-hood"] = not st.session_state.get("show-hood", False)
+                    st.rerun()
+                if st.button("اطلع من الحساب", key="me-out"):
+                    logout()
     with right, st.container(key="box-invite"):
         ui.md('<h2>ادعُ أقاربك ومعارفك في الحي</h2><p class="hint">كل ما زاد الجيران في الموقع، زادت الأغراض اللي تلقاها.</p>')
         who = st.text_input("اسم اللي بتدعوه", max_chars=40, placeholder="مثلاً: أخوي فهد")
@@ -40,8 +48,8 @@ def page():
                 err.markdown('<p class="err">اكتب اسم اللي بتدعوه.</p>', unsafe_allow_html=True)
             else:
                 d["invites"].append({"by": u["id"], "who": who.strip(), "on": store.today().isoformat()})
-                st.session_state["invite_text"] = (f"هلا {who.strip()}، أنا أستخدم «سلّفني»، موقع نسلّف فيه بعض في حي {u['hood']}. "
-                                                   "سجّل واختر حيّك من الخريطة، ونتبادل الأغراض بدل ما نشتري.")
+                st.session_state["invite_text"] = (f"هلا {who.strip()}، أنا أستخدم «استعارة»، موقع نسلّف فيه بعض في حي {hood}. "
+                                                   "سجّل وحدد بيتك على الخريطة، ونتبادل الأغراض بدل ما نشتري.")
                 commit(f"سجّلنا دعوة {who.strip()}")
         if st.session_state.get("invite_text"):
             ui.md('<p class="hint">انسخ الرسالة من زر النسخ وأرسلها بالواتساب:</p>')
@@ -49,15 +57,15 @@ def page():
         mine = [x for x in d["invites"] if x["by"] == u["id"]]
         if mine:
             ui.md('<ul class="list">' + "".join(f"<li>{ui.esc(x['who'])} · {store.fmt_short(x['on'])}</li>" for x in mine) + "</ul>")
-    if st.session_state.get("show-hood"):
-        with st.container(key="box-hood"):
-            ui.md("<h2>غيّر حيّك</h2>")
-            sel = map_block("mehood")
-            if sel and sel != u["hood"] and st.button(f"إيه، انتقل لحي {sel}", type="primary"):
-                u["hood"], u["verified"] = sel, "map"
-                st.session_state["mehood-clear"] = True
-                st.session_state["show-hood"] = False
-                commit(f"صار حيّك: {sel}")
+    if st.session_state.get("show-hood") and not u.get("demo"):
+        with st.container(key="box-home"):
+            ui.md("<h2>عدّل بياناتك</h2>")
+            name = st.text_input("اسمك", value=u["name"], max_chars=30, key="me-name")
+            if name.strip() and name.strip() != u["name"] and st.button("احفظ الاسم", key="me-name-save"):
+                u["name"] = name.strip()
+                commit("تغيّر اسمك")
+            res = home_picker("home", {"loc": u.get("loc"), "hood": u.get("hood"), "home": u.get("home")})
+            save_location(d, u, res, "احفظ موقع بيتي")
     my_items = [i for i in d["items"] if i["owner"] == u["id"]]
     with st.container(horizontal=True, vertical_alignment="center"):
         ui.md(f"<h2>أغراضي ({len(my_items)})</h2>")
@@ -70,23 +78,17 @@ def page():
         ui.md('<p class="hint">ما أضفت أغراض لين الحين.</p>')
     left, right = st.columns(2, gap="large")
     with left, st.container(key="box-gloss"):
-        ui.md('<h2>قاموس سلّفني</h2><dl class="gloss">' + "".join(f"<div><dt>{t}</dt><dd>{dsc}</dd></div>" for t, dsc in ui.TERMS.values()) + "</dl>")
+        ui.md('<h2>قاموس استعارة</h2><dl class="gloss">' + "".join(f"<div><dt>{t}</dt><dd>{dsc}</dd></div>" for t, dsc in ui.TERMS.values()) + "</dl>")
     with right:
-        ui.md('<div class="callout"><b>وش اللي تجريبي في هالنسخة؟</b><ul class="list"><li>الحسابات تجريبية، وتبدّل بينها من أعلى الصفحة.</li>'
+        ui.md('<div class="callout"><b>وش اللي تجريبي في هالنسخة؟</b><ul class="list"><li>فيه حسابات تجريبية جاهزة للعرض، وتقدر تنشئ حسابك الحقيقي.</li>'
               '<li>البيانات محفوظة في ملف <code>data/db.json</code> على الجهاز اللي يشغّل الموقع، ويتشاركها كل اللي يفتحونه.</li>'
               '<li>التنبيهات داخل الموقع، ما توصل رسالة جوال.</li><li>رقم الاتصال وأرقام الكربون تجريبية.</li></ul></div>')
-        with st.container(key="box-tools"):
-            ui.md('<b>أدوات العرض</b><p class="hint">ترجّع كل البيانات التجريبية زي أول مرة.</p>')
-            with st.container(horizontal=True):
-                if st.button("رجّع البيانات التجريبية", key="danger-reset"):
-                    hood = u["hood"]
-                    nd = store.reset()
-                    for x in nd["users"]:
-                        x["hood"] = hood
-                    st.session_state.db = nd
-                    commit("رجعت البيانات التجريبية")
-                if st.button("اطلع من الحساب"):
-                    st.session_state.pop("uid", None)
-                    st.session_state.page = "items"
-                    st.query_params.clear()
-                    st.rerun()
+        if u.get("demo"):
+            with st.container(key="box-tools"):
+                ui.md('<b>أدوات العرض</b><p class="hint">ترجّع كل البيانات التجريبية زي أول مرة. تطلع للحسابات التجريبية بس.</p>')
+                with st.container(horizontal=True):
+                    if st.button("رجّع البيانات التجريبية", key="danger-reset"):
+                        st.session_state.db = store.reset(d)
+                        commit("رجعت البيانات التجريبية")
+                    if st.button("اطلع من الحساب"):
+                        logout()

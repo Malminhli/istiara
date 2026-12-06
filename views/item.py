@@ -1,11 +1,11 @@
-"""صفحة الغرض: التفاصيل، ومين يشوفه، وطلب الاستعارة مع نقطة التسليم والرهن، وسيرة الغرض."""
+"""صفحة الغرض: التفاصيل، وكم يبعد عنك، ومين يشوفه، وطلب الاستعارة مع نقطة التسليم ومبلغ الضمان، وسيرة الغرض."""
 from datetime import date, timedelta
 
 import streamlit as st
 
 from core import store, ui
 from core.session import commit, db, go, me
-from views.common import spot_picker
+from views.common import need_account, spot_picker
 
 
 def page():
@@ -23,18 +23,23 @@ def page():
         ui.md(f'<div class="bigpic">{ui.pic(it)}</div>')
     with right:
         r = store.avg_rating(d, it["owner"])
+        far = "" if mine else f'<div><dt>كم يبعد عني</dt><dd>{store.dist_txt(store.dist(d, u, it["owner"]))}</dd></div>'
         notes = ""
         if it.get("cleanedOn"):
             notes += f'<div class="note fix"><b>نظيف</b><p>آخر تنظيف تأكد منه المعير {store.fmt_long(it["cleanedOn"])}.</p></div>'
         if it.get("coll"):
-            notes += '<div class="note fix"><b>هالغرض يحتاج رهن</b><p>صاحب الغرض فعّل الرهن لأن قيمته عالية. هذا إعداد للغرض نفسه، مو طلب موجّه لك.</p></div>'
+            notes += (f'<div class="note fix"><b>هالغرض يحتاج مبلغ ضمان: {it.get("dep", 0):,} ريال</b><p>تدفعه لصاحب الغرض وقت الاستلام، '
+                      'ويرجع لك كامل أول ما ترجّع الغرض سليم. وإذا ما رجع الغرض، ياخذ صاحبه المبلغ بدله.</p></div>')
         ui.md(f'<div style="display:grid;gap:14px"><div class="meta">{store.CATS[it["cat"]]["n"]} · {"غرضك" if mine else ui.esc(owner["name"])}</div>'
               f'<h1>{ui.esc(it["name"])}</h1><p>{ui.esc(it["desc"])}</p>{ui.tags(d, it)}'
               f'<dl class="facts"><div><dt>القيمة التقريبية</dt><dd>{it["value"]:,} ريال</dd></div><div><dt>أقصى مدة</dt><dd>{store.day_txt(it["maxDays"])}</dd></div>'
-              f'<div><dt>المعير</dt><dd>{f"{r} من 5" if r else "جديد"}</dd></div></dl>{notes}</div>')
+              f'<div><dt>المعير</dt><dd>{f"{r} من 5" if r else "جديد"}</dd></div>'
+              f'{far}</dl>{notes}</div>')
         if it.get("coll"):
             ui.explain("rahn")
-        if mine:
+        if u.get("guest"):
+            need_account(f"عشان تطلب {it['name']}، لازم يكون عندك حساب.", key="item")
+        elif mine:
             owner_box(d, it)
         else:
             open_req = next((x for x in d["reqs"] if x["item"] == it["id"] and x["borrower"] == u["id"] and store.ongoing(x)), None)
@@ -91,14 +96,14 @@ def request_form(d, u, it, owner, k):
                              key=f"rp-{it['id']}", help=ui.TERMS["place"][1])
         spot, spot_note = None, ""
         if place == "pin":
-            spot = spot_picker(f"spot-{it['id']}", u["hood"], inside_only=True)
+            spot = spot_picker(f"spot-{it['id']}", store.my_loc(d, u), max_m=2000)
             spot_note = st.text_input("وصف المكان (اختياري)", placeholder="مثلاً: عند باب المسجد الشرقي", key=f"sn-{it['id']}")
-        cdesc, cph = "", None
+        agree = True
         if it.get("coll"):
-            ui.md('<b>الرهن</b>')
-            cdesc = st.text_input("وش بترهن؟", placeholder="مثلاً: مبلغ 200 ريال، أو عدة مفكات", key=f"cd-{it['id']}")
-            cph = ui.photo_inputs(f"cp-{it['id']}", n=1, label="صورة الرهن", cat="other")
-            ui.md('<p class="hint">الرهن يتسلم يد بيد أو بتحويل بينكم، والموقع يسجّله بس. يرجع لك أول ما يرجع الغرض سليم.</p>')
+            ui.md(f'<b>مبلغ الضمان: {it.get("dep", 0):,} ريال</b>')
+            agree = st.checkbox(f"أوافق أدفع {it.get('dep', 0):,} ريال ضمان وقت الاستلام، ويرجع لي كامل لما أرجّع الغرض سليم",
+                                key=f"cd-{it['id']}")
+            ui.md('<p class="hint">المبلغ يتسلم يد بيد أو بتحويل بينكم، والموقع يسجّله بس.</p>')
         err = None
         with st.container(horizontal=True):
             send = st.button(f"أرسل الطلب لـ{owner['name']}", type="primary", key=f"send-{it['id']}")
@@ -110,17 +115,15 @@ def request_form(d, u, it, owner, k):
                 err = f"المدة {store.day_txt(length)}، وأقصى مدة لهالغرض {store.day_txt(it['maxDays'])}."
             elif place == "pin" and not spot:
                 err = "حدد نقطة التسليم داخل حيّك على الخريطة."
-            elif it.get("coll") and not cdesc.strip():
-                err = "اكتب وش بترهن."
-            elif it.get("coll") and not cph:
-                err = "ارفع صورة الرهن، أو فعّل «صور تجريبية»."
+            elif not agree:
+                err = "وافق على مبلغ الضمان عشان ترسل الطلب."
             if err:
                 ui.md(f'<p class="err">{ui.esc(err)}</p>')
                 return
             d["reqs"].append({"id": store.new_id("r"), "item": it["id"], "borrower": u["id"], "status": "pending",
                               "from": start.isoformat(), "due": end.isoformat(), "place": place,
                               "spot": {"lat": spot[0], "lon": spot[1], "note": spot_note.strip()} if spot else None,
-                              "coll": {"desc": cdesc.strip(), "photo": cph[0], "status": "held"} if it.get("coll") else None,
+                              "coll": {"desc": f"مبلغ {it.get('dep', 0)} ريال", "photo": None, "status": "held"} if it.get("coll") else None,
                               "out": [], "in": [], "rb": False, "rl": False})
             st.session_state.pop(f"spot-{it['id']}", None)
             commit(f"وصل طلبك لـ{owner['name']}")

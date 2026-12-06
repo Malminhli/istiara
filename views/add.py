@@ -1,4 +1,4 @@
-"""إضافة غرض: الاسم، والنوع، والقيمة، ومين يشوفه، والرهن، والصورة."""
+"""إضافة غرض: الاسم، والنوع، والقيمة، ومين يشوفه، ومبلغ الضمان، والصورة."""
 import streamlit as st
 
 from core import store, ui
@@ -21,7 +21,11 @@ def page():
         keys = list(store.AUD)
         aud = st.radio("مين يشوف الغرض؟", keys, format_func=lambda k: store.AUD[k], horizontal=True,
                        index=1 if u["g"] == "f" and u.get("womenOnly") else 0, help=ui.TERMS["aud"][1])
-        coll = st.checkbox("يحتاج رهن (للأغراض الغالية بس)", help=ui.TERMS["rahn"][1])
+        coll = st.checkbox("يحتاج مبلغ ضمان (للأغراض الغالية بس)", help=ui.TERMS["rahn"][1])
+        dep = 0
+        if coll:
+            dep = st.number_input("مبلغ الضمان (ريال)", min_value=10, step=10, value=store.deposit(int(value)) if value else 100,
+                                  help="يدفعه المستعير وقت الاستلام، ويرجع له كامل لما يرجّع الغرض سليم.")
         clean = st.checkbox("نظّفته وجاهز للاستخدام")
         err = st.empty()
         if st.button("اعرض الغرض للحي", type="primary"):
@@ -33,7 +37,7 @@ def page():
                 photo = st.session_state.get("add-photo")
                 iid = store.new_id("i")
                 d["items"].append({"id": iid, "owner": u["id"], "name": name.strip(), "cat": cat, "desc": desc.strip() or "بدون وصف.",
-                                   "value": int(value), "coll": coll, "maxDays": int(max_days), "aud": aud,
+                                   "value": int(value), "coll": coll, "dep": int(dep), "maxDays": int(max_days), "aud": aud,
                                    "photo": photo, "cleanedOn": store.today().isoformat() if clean else None})
                 store.save(d)
                 st.session_state.pop("add-photo", None)
@@ -54,5 +58,5 @@ def page():
             if st.session_state.get("add-photo"):
                 ui.md(f'<div class="bigpic"><img src="{ui.img_src(st.session_state["add-photo"])}" alt=""></div>')
         ui.md('<div class="callout"><b>ليش الصورة مهمة؟</b><p>الصورة تخلي جيرانك يعرفون الغرض قبل ما يطلبونه، وتصير أول صفحة في سيرته.</p></div>'
-              f'<div class="callout" style="margin-top:14px"><b>متى أفعّل الرهن؟</b><p>{ui.TERMS["rahn"][1]} فعّله للأغراض اللي يضرك لو ضاعت، '
-              'مثل الخيمة أو العربية. الدرج والكراسي العادية ما تحتاج رهن.</p></div>')
+              f'<div class="callout" style="margin-top:14px"><b>متى أطلب مبلغ ضمان؟</b><p>{ui.TERMS["rahn"][1]} اطلبه للأغراض الغالية اللي يضرك لو ضاعت، '
+              'مثل الكرسي المتحرك أو الطابعة. الأغراض البسيطة ما تحتاج ضمان.</p></div>')

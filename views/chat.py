@@ -112,7 +112,7 @@ def conversation(d, u, k):
 @st.dialog("أرسل موقع أو مكان معيّن", width="large")
 def send_location(k):
     d, u = db(), me()
-    pt = spot_picker(f"loc-{k}", u["hood"], inside_only=False)
+    pt = spot_picker(f"loc-{k}", store.my_loc(d, u))
     note = st.text_input("وصف المكان (اختياري)", max_chars=80, placeholder="مثلاً: عند باب المسجد الشرقي", key=f"ln-{k}")
     if st.button("أرسل", type="primary", disabled=pt is None):
         store.send_msg(d, k, u["id"], "", loc={"lat": pt[0], "lon": pt[1], "note": note.strip(), "hood": maps.which_hood(*pt)})

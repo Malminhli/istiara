@@ -1,4 +1,4 @@
-"""أجزاء تتكرر في أكثر من صفحة: خريطة اختيار الحي، ونقطة التسليم، وبطاقة الغرض."""
+"""أجزاء تتكرر في أكثر من صفحة: موقع البيت، ونقطة التسليم، وبطاقة الغرض، وتنبيه الضيف."""
 import streamlit as st
 from streamlit_folium import st_folium
 
@@ -6,76 +6,82 @@ from core import maps, store, ui
 from core.session import db, go, me
 
 
-def map_block(key="hood"):
-    """نفس خريطة نسخة HTML: تفتح على المدينة كاملة، ولما تقرّب تطلع أسماء الأحياء، وتضغط على حيّك."""
-    sel_key, view_key = f"{key}-sel", f"{key}-view"
-    if st.session_state.pop(f"{key}-clear", False):
-        for k in (sel_key, f"{key}-list", f"{key}-goto"):
-            st.session_state.pop(k, None)
-    sel = st.session_state.get(sel_key)
-    view = st.session_state.get(view_key, {"zoom": 11, "bounds": None})
-    goto = st.session_state.get(f"{key}-goto")  # أزرار «الوسط» و«المدينة كاملة»
-    if sel:
-        hint = f"اخترت حي {sel}"
-    elif view["zoom"] < 14:
-        hint = "قرّب على وسط المدينة عشان تطلع الأحياء"
+def home_picker(key, init=None):
+    """موقع البيت بالضبط: تختار حيّك عشان نقرّب لك، وتضغط على بيتك، وتكتب رقم البيت.
+    يرجّع {"loc", "hood", "home"} إذا كمّلت كل شي، أو None."""
+    init = init or {}
+    pt_key = f"{key}-pt"
+    if pt_key not in st.session_state and init.get("loc"):
+        st.session_state[pt_key] = tuple(init["loc"])
+    pt = st.session_state.get(pt_key)
+    if st.session_state.pop(f"{key}-jumpclear", False):
+        st.session_state[f"{key}-jump"] = ""  # بعد ما تحط الدبوس، الخريطة تفتح عليه
+
+    ui.md('<div style="display:flex;gap:10px;align-items:center"><span class="bdg s1">1</span><h2>قرّب على حيّك</h2></div>')
+    names = maps.names()
+    jump = st.selectbox("اختر حيّك من القائمة عشان نقرّب لك الخريطة عليه", [""] + names,
+                        format_func=lambda n: f"حي {n}" if n else "اختر حيّك (اختياري)", key=f"{key}-jump")
+    ui.md('<p class="hint">حيّك مو في القائمة؟ عادي، قرّب على الخريطة بنفسك، أو اضغط زر «وين أنا» في الخريطة (يشتغل أدق من الجوال).</p>')
+
+    ui.md('<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="bdg s2">2</span><h2>اضغط على بيتك بالضبط</h2></div>'
+          '<p class="hint">قرّب لين تشوف الشوارع، ومن زر الطبقات فوق اختر «قمر صناعي (البيوت)» عشان تشوف بيتك وتحط الدبوس عليه.</p>')
+    if jump:
+        center, zoom = maps.get(jump)["label"], 16
     else:
-        hint = "اضغط على الحي حقك"
-    with st.container(key="mapwrap"):
-        ui.md(f'<div class="maphint">{ui.esc(hint)}</div>')
-        out = st_folium(maps.hood_map(sel), key=f"{key}-map", height=560, use_container_width=True,
-                        returned_objects=["last_clicked", "zoom", "bounds"],
-                        feature_group_to_add=maps.labels_for(view["zoom"], view["bounds"], sel),
-                        center=goto["center"] if goto else None, zoom=goto["zoom"] if goto else None)
-    if out:
-        z, b = out.get("zoom"), out.get("bounds")
-        if z and b and b.get("_southWest") and b["_southWest"].get("lat") is not None:
-            nb = ((b["_southWest"]["lat"], b["_southWest"]["lng"]), (b["_northEast"]["lat"], b["_northEast"]["lng"]))
-            changed = z != view["zoom"]
-            st.session_state[view_key] = {"zoom": z, "bounds": nb}
-            if changed:
-                st.rerun()
-        lc = out.get("last_clicked")
-        if lc:
-            pt = (round(lc["lat"], 6), round(lc["lng"], 6))
-            if pt != st.session_state.get(f"{key}-click"):
-                st.session_state[f"{key}-click"] = pt
-                h = maps.which_hood(*pt)
-                if h:
-                    st.session_state[sel_key] = h
-                    st.rerun()
-                else:
-                    st.toast("اختر الحي اللي ساكن فيه")
-    ui.md('<div class="maplegend"><span><i style="background:var(--t4)"></i>حيّك</span><span><i style="background:var(--v6)"></i>الحرم الشريف</span>'
-          '<span>اسحب للتحريك، واستخدم + و − أو إصبعين للتقريب</span></div>')
-    with st.container(horizontal=True, vertical_alignment="center"):
-        if st.button("الوسط", key=f"teal-{key}-center"):
-            st.session_state[f"{key}-goto"] = {"zoom": 14, "center": [24.4672, 39.6111]}
-            st.session_state[view_key] = {"zoom": 14, "bounds": None}
+        center, zoom = (pt or maps.CENTER), (18 if pt else 12)
+    with st.container(key=f"mapwrap-{key}"):
+        out = st_folium(maps.spot_map(center, pt, hood=jump or None, zoom=zoom if not pt else None, label="بيتك"),
+                        key=f"{key}-map-{jump}", height=480, use_container_width=True, returned_objects=["last_clicked"])
+    lc = out.get("last_clicked") if out else None
+    if lc:
+        p = (round(lc["lat"], 6), round(lc["lng"], 6))
+        if p != st.session_state.get(f"{key}-click"):
+            st.session_state[f"{key}-click"] = p
+            st.session_state[pt_key] = p
+            found = maps.which_hood(*p)
+            st.session_state[f"{key}-hood"] = found or jump or st.session_state.get(f"{key}-hood", "")
+            if jump:
+                st.session_state[f"{key}-jumpclear"] = True
             st.rerun()
-        if st.button("المدينة كاملة", key=f"{key}-all"):
-            st.session_state[f"{key}-goto"] = {"zoom": 11, "center": [24.47, 39.6]}
-            st.session_state[view_key] = {"zoom": 11, "bounds": None}
-            st.rerun()
-        names = maps.names()
-        if sel and st.session_state.get(f"{key}-list") != sel:
-            st.session_state[f"{key}-list"] = sel
-        pick = st.selectbox("أو اختر حيّك من القائمة", [""] + names, format_func=lambda n: f"حي {n}" if n else "أو اختر حيّك من القائمة",
-                            key=f"{key}-list", label_visibility="collapsed")
-        if pick and pick != sel:
-            st.session_state[sel_key] = pick
-            st.session_state[f"{key}-goto"] = {"zoom": 15, "center": list(maps.get(pick)["label"])}
-            st.rerun()
-    ui.md('<p class="hint">ما نحدد موقعك تلقائياً، لأن اللابتوب يغلط في مكانه بكيلومترات. اضغط على حيّك بنفسك.</p>')
-    return st.session_state.get(sel_key)
+
+    ui.md('<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="bdg s3">3</span><h2>اسم الحي ورقم البيت</h2></div>')
+    if f"{key}-hood" not in st.session_state:
+        st.session_state[f"{key}-hood"] = init.get("hood") or ""
+    if f"{key}-home" not in st.session_state:
+        st.session_state[f"{key}-home"] = init.get("home") or ""
+    if pt:
+        found = maps.which_hood(*pt)
+        ui.md(f'<p class="hint" style="color:var(--t9);font-weight:700">حطيت الدبوس على بيتك{" في حي " + ui.esc(found) if found else ""}.</p>')
+    else:
+        ui.md('<p class="err">لسه ما حطيت الدبوس على بيتك.</p>')
+    c1, c2 = st.columns(2)
+    hood = c1.text_input("اسم حيّك أو حارتك", max_chars=40, placeholder="مثلاً: قباء", key=f"{key}-hood",
+                         help="نعبّيه لك من الخريطة، وتقدر تكتبه بالاسم اللي تعرفه.")
+    home = c2.text_input("رقم البيت أو وصف قصير", max_chars=60, placeholder="مثلاً: شارع 14، بيت 7", key=f"{key}-home")
+    ui.md('<div class="note fix"><b>مكان بيتك ما يطلع لأحد</b><p>جيرانك يشوفون اسمك وكم يبعد بيتك عنهم بس، عشان يعرفون إن الغرض قريب. '
+          'رقم البيت يطلع للي تتفق معه على التسليم.</p></div>')
+    if pt and hood.strip() and home.strip():
+        return {"loc": [pt[0], pt[1]], "hood": hood.strip(), "home": home.strip()}
+    return None
 
 
-def spot_picker(key, hood, inside_only=True):
+def need_account(text="عشان تستلف أو تضيف أغراض، لازم يكون عندك حساب.", key="na"):
+    """بطاقة تطلع للضيف بدل الأزرار اللي تحتاج حساب."""
+    with st.container(key=f"box-guest-{key}"):
+        ui.md(f'<b>سجّل دخول أو أنشئ حساب</b><p class="hint">{ui.esc(text)} الحساب ياخذ دقيقة: اسمك وكلمة سر، وبعدها تحدد بيتك على الخريطة.</p>')
+        with st.container(horizontal=True):
+            if st.button("أنشئ حساب", type="primary", key=f"{key}-signup"):
+                go("auth", auth_tab="signup")
+            if st.button("سجّل دخول", key=f"{key}-login"):
+                go("auth", auth_tab="login")
+
+
+def spot_picker(key, center, max_m=None):
     """نقطة على الخريطة: قرّب تطلع الشوارع، ومن زر الطبقات اختر «قمر صناعي» تشوف البيوت."""
     pt = st.session_state.get(key)
     ui.md('<p class="hint">اضغط على الخريطة تحط الدبوس. قرّب تطلع الشوارع، ومن زر الطبقات فوق اختر «قمر صناعي (البيوت)» تشوف البيوت.</p>')
     with st.container(key=f"mapwrap-{key}"):
-        out = st_folium(maps.spot_map(hood, pt), key=f"{key}-map", height=440, use_container_width=True, returned_objects=["last_clicked"])
+        out = st_folium(maps.spot_map(center, pt), key=f"{key}-map", height=440, use_container_width=True, returned_objects=["last_clicked"])
     lc = out.get("last_clicked") if out else None
     if lc:
         p = (round(lc["lat"], 6), round(lc["lng"], 6))
@@ -85,10 +91,10 @@ def spot_picker(key, hood, inside_only=True):
             st.rerun()
     if not pt:
         return None
-    h = maps.which_hood(*pt)
-    if inside_only and h != hood:
-        ui.md(f'<p class="err">نقطة التسليم لازم تكون داخل حيّك ({ui.esc(hood)}).</p>')
+    if max_m and store.meters(center, pt) > max_m:
+        ui.md(f'<p class="err">النقطة بعيدة. اختر مكان على بُعد {store.dist_txt(max_m)} أو أقل من بيتك.</p>')
         return None
+    h = maps.which_hood(*pt)
     ui.md(f'<p class="hint" style="color:var(--t9);font-weight:700">{"النقطة في حي " + ui.esc(h) if h else "حددت النقطة"}</p>')
     return pt
 
@@ -100,15 +106,18 @@ def view_location(loc, title=""):
     if loc.get("note"):
         ui.md(f"<p><b>{ui.esc(loc['note'])}</b></p>")
     pt = (loc["lat"], loc["lon"])
-    st_folium(maps.spot_map(maps.which_hood(*pt) or me().get("hood"), pt, editable=False), key="view-loc-map",
+    st_folium(maps.spot_map(pt, pt, editable=False), key="view-loc-map",
               height=440, use_container_width=True, returned_objects=[])
     st.link_button("افتح في خرائط Google", maps.gmaps(*pt))
 
 
 def item_card(it, prefix="g"):
     """بطاقة الغرض بنفس شكل نسخة HTML، والبطاقة كلها تنضغط."""
-    d = db()
-    owner = "غرضك" if it["owner"] == me()["id"] else store.user(d, it["owner"])["name"]
+    d, u = db(), me()
+    if it["owner"] == u["id"]:
+        owner = "غرضك"
+    else:
+        owner = f'{store.user(d, it["owner"])["name"]} · يبعد {store.dist_txt(store.dist(d, u, it["owner"]))}'
     with st.container(key=f"card-{prefix}-{it['id']}"):
         ui.md(f'<div class="card-in"><div class="pic">{ui.pic(it)}</div><div class="cb"><div class="meta">{store.CATS[it["cat"]]["n"]}</div>'
               f'<h3>{ui.esc(it["name"])}</h3><p class="own">{ui.esc(owner)}</p>{ui.tags(d, it)}</div></div>')

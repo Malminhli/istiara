@@ -1,4 +1,4 @@
-"""تصميم «سلّفني» بنظام MSA، منقول من نسخة HTML كما هو: نفس الألوان والخط والمسافات والبطاقات.
+"""تصميم «استعارة» بنظام MSA، منقول من نسخة HTML كما هو: نفس الألوان والخط والمسافات والبطاقات.
 
 Streamlit يرسم الأزرار والحقول بشكله الخاص، فهنا CSS يخليها تطابق نسخة HTML.
 """
@@ -20,11 +20,22 @@ ICON = {
     "events": '<rect x="6" y="18" width="52" height="7" rx="2"/><path d="M14 25l8 28M50 25l-8 28M20 40h24"/>',
     "camping": '<path d="M6 52L32 12l26 40z"/><path d="M25 52l7-16 7 16"/><path d="M2 52h60"/>',
     "kids": '<path d="M14 30a18 18 0 0 1 18-18v18z"/><path d="M14 30h34l-4 12H20z"/><path d="M48 30l6-14"/><circle cx="21" cy="50" r="5"/><circle cx="43" cy="50" r="5"/>',
+    "medical": '<rect x="8" y="8" width="48" height="48" rx="12"/><path d="M32 20v24M20 32h24"/>',
+    "study": '<rect x="14" y="16" width="36" height="40" rx="10"/><path d="M24 16v-4a8 8 0 0 1 16 0v4"/><rect x="22" y="34" width="20" height="12" rx="3"/>',
+    "office": '<rect x="14" y="8" width="36" height="48" rx="4"/><path d="M22 20h20M22 30h20M22 40h12"/>',
+    "books": '<path d="M6 14h20a6 6 0 0 1 6 6v34a5 5 0 0 0-5-5H6z"/><path d="M58 14H38a6 6 0 0 0-6 6v34a5 5 0 0 1 5-5h21z"/>',
+    "electronics": '<rect x="12" y="14" width="40" height="28" rx="3"/><path d="M4 50h56l-4-8H8z"/>',
+    "kitchen": '<path d="M10 26h44v18a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10z"/><path d="M4 30h6M54 30h6M24 26v-6h16v6"/>',
+    "travel": '<rect x="10" y="20" width="44" height="34" rx="5"/><path d="M24 20v-8h16v8M22 20v34M42 20v34"/>',
+    "sports": '<circle cx="32" cy="32" r="24"/><path d="M8 32h48M32 8c-10 12-10 36 0 48M32 8c10 12 10 36 0 48"/>',
+    "garden": '<path d="M32 56V28"/><path d="M32 34c-14 0-20-10-20-20 12 0 20 6 20 20z"/><path d="M32 28c0-12 8-18 20-18 0 10-6 18-20 18z"/><path d="M18 56h28"/>',
+    "cleaning": '<path d="M22 24h20v30a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4z"/><path d="M26 24v-8h12v8M38 16h10l-4 6"/>',
+    "car": '<path d="M8 40l6-16h36l6 16v10H8z"/><circle cx="20" cy="50" r="5"/><circle cx="44" cy="50" r="5"/><path d="M8 40h48"/>',
     "other": '<rect x="10" y="22" width="44" height="30" rx="3"/><path d="M10 22l8-10h28l8 10M32 22v10"/>',
 }
 
 TERMS = {
-    "rahn": ("الرهن", "شي يتركه المستعير عند المعير لين يرجع الغرض، مثل مبلغ أو غرض ثاني. إذا رجع الغرض سليم يرجع الرهن لصاحبه، وإذا ضاع أو انكسر يصير للمعير."),
+    "rahn": ("مبلغ الضمان", "مبلغ يدفعه المستعير لصاحب الغرض الغالي وقت الاستلام. يرجع له كامل أول ما يرجّع الغرض سليم، وإذا ما رجع الغرض أو انكسر ياخذ صاحب الغرض المبلغ بدله."),
     "code": ("رمز التسليم", "أربعة أرقام يعطيها المعير للمستعير وقت ما يسلّمه الغرض. لما يكتبها المستعير في الموقع، يتأكد إن التسليم صار فعلاً."),
     "retcode": ("رمز الإرجاع", "نفس فكرة رمز التسليم بالعكس: المستعير يعطيه للمعير وقت ما يرجّع الغرض."),
     "sira": ("سيرة الغرض", "سجل كل مرة انستعار فيها الغرض: مين استعاره، ومتى، وصوره وقت الاستلام ووقت الإرجاع."),
@@ -190,6 +201,7 @@ a{color:var(--v6)}
 .codebox b{font:700 clamp(32px,6vw,44px)/1 var(--mono)!important;color:var(--t4);letter-spacing:.18em;direction:ltr}
 .codebox span{display:block;font-size:13px;color:var(--t1);font-weight:700;margin-bottom:6px}
 .codebox p{flex:1 1 220px;color:var(--l100)!important;font-size:15px!important}
+.far{margin-top:8px!important;display:inline-block;background:var(--t05);color:var(--t9);border-radius:999px;padding:3px 12px;font-size:15px!important}.far b{color:var(--t9)}
 .coll{display:flex;gap:12px;align-items:center;background:var(--page);border-radius:12px;padding:10px}
 .coll img{width:56px;height:42px;object-fit:cover;border-radius:6px;flex:none}.coll b{display:block;color:var(--ink)}.coll span{font-size:14px;color:var(--mut)}
 .ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.ba figure{margin:0}
@@ -333,7 +345,7 @@ def tags(db, it):
     else:
         s = '<span class="pill ok">متاح</span>'
     if it.get("coll"):
-        s += '<span class="pill">يحتاج رهن</span>'
+        s += f'<span class="pill">ضمان {it.get("dep", 0):,} ريال</span>'
     if it.get("cleanedOn"):
         s += '<span class="pill ok">نظيف</span>'
     if it.get("aud", "all") != "all":
@@ -367,7 +379,8 @@ def coll(r):
     c = r.get("coll")
     if not c:
         return ""
-    return f'<div class="coll"><img src="{img_src(c["photo"])}" alt="صورة الرهن"><div><b>الرهن: {esc(c["desc"])}</b><span>{store.COLL[c["status"]]}</span></div></div>'
+    pic = f'<img src="{img_src(c["photo"])}" alt="">' if c.get("photo") else f'<div class="rqpic">{ico("other")}</div>'
+    return f'<div class="coll">{pic}<div><b>الضمان: {esc(c["desc"])}</b><span>{store.COLL[c["status"]]}</span></div></div>'
 
 
 def explain(key, label=None):

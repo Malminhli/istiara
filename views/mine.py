@@ -79,7 +79,8 @@ def actions(d, u, r, it, o, bor):
             ui.md(ui.coll(r))
             ui.explain("code")
         else:
-            ui.md(f'<p>وقت ما تستلم {ui.esc(it["name"])} من {ui.esc(o["name"])} في {store.PLACES[r["place"]]}: اطلب منه رمز التسليم، وصوّر الغرض صورتين.</p>{ui.coll(r)}')
+            door = f' ({ui.esc(o.get("home") or "")}، يبعد عنك {store.dist_txt(store.dist(d, u, o["id"]))})' if r["place"] == "door" else ""
+            ui.md(f'<p>وقت ما تستلم {ui.esc(it["name"])} من {ui.esc(o["name"])} في {store.PLACES[r["place"]]}{door}: اطلب منه رمز التسليم، وصوّر الغرض صورتين.</p>{ui.coll(r)}')
             ui.explain("code")
             with st.container(key=f"codein-{rid}"):
                 code = st.text_input("رمز التسليم", max_chars=4, key=f"rc-{rid}", width=200)
@@ -98,7 +99,7 @@ def actions(d, u, r, it, o, bor):
         if not bor:
             ui.md(f'<p>عند {ui.esc(o["name"])} من {store.fmt_long(r["from"])}، ويرجع {store.fmt_long(r["due"])}.</p>'
                   f'<div class="ba">{ui.fig("صور الاستلام", r.get("out"))}</div>{ui.coll(r)}')
-            if store.late(r) > 0 and st.button("الغرض ما رجع" + ("، حوّل الرهن لي" if r.get("coll") else ""), key=f"danger-lost-{rid}"):
+            if store.late(r) > 0 and st.button("الغرض ما رجع" + ("، خذ مبلغ الضمان" if r.get("coll") else ""), key=f"danger-lost-{rid}"):
                 r["status"] = "lost"
                 if r.get("coll"):
                     r["coll"]["status"] = "transferred"
@@ -131,7 +132,7 @@ def actions(d, u, r, it, o, bor):
                     commit("طلع رمز الإرجاع. قله للمعير وقت التسليم")
     elif s == "returning":
         if bor:
-            ui.codebox(r["retCode"], "رمز الإرجاع", f"قل هالرمز لـ{o['name']} وقت ما تسلّمه الغرض. يأكّد الحالة ويرجع لك الرهن إذا فيه.")
+            ui.codebox(r["retCode"], "رمز الإرجاع", f"قل هالرمز لـ{o['name']} وقت ما تسلّمه الغرض. يأكّد الحالة ويرجع لك مبلغ الضمان إذا فيه.")
             ui.md(ui.coll(r))
         else:
             ui.md(f'<p>{ui.esc(o["name"])} يبي يرجّع {ui.esc(it["name"])}. قارن الصور، واطلب منه رمز الإرجاع.</p>'
@@ -144,7 +145,7 @@ def actions(d, u, r, it, o, bor):
             clean = st.checkbox("تأكدت إنه نظيف (تطلع عليه شارة «نظيف»)", value=bool(r.get("clean")), key=f"ck-{rid}")
             note = st.text_input("ملاحظة (اختياري)", max_chars=120, placeholder="مثلاً: خدش في الجنب", key=f"cn-{rid}")
             if r.get("coll"):
-                ui.md('<p class="hint">إذا اخترت «فيه ضرر» ينتقل الرهن لك. وإذا سليم يرجع لصاحبه.</p>')
+                ui.md('<p class="hint">إذا اخترت «فيه ضرر» يصير مبلغ الضمان لك. وإذا سليم يرجع للمستعير كامل.</p>')
             err = st.empty()
             if st.button("أكّد الإرجاع", key=f"cf-{rid}", type="primary"):
                 if code.strip() != r["retCode"]:
@@ -178,4 +179,4 @@ def actions(d, u, r, it, o, bor):
     elif s == "cancelled":
         ui.md(f'<p>{"ألغيت الطلب." if bor else ui.esc(o["name"]) + " ألغى الطلب."}</p>')
     elif s == "lost":
-        ui.md(f'<div class="note bad"><b>الغرض ما رجع</b><p>{"الرهن انتقل للمعير." if r.get("coll") else "ما كان على الغرض رهن. تواصلوا مع بعض."}</p></div>')
+        ui.md(f'<div class="note bad"><b>الغرض ما رجع</b><p>{"مبلغ الضمان صار لصاحب الغرض." if r.get("coll") else "ما كان على الغرض ضمان. تواصلوا مع بعض."}</p></div>')

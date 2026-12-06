@@ -124,7 +124,8 @@ def _sql():
     """يفتح الاتصال بقاعدة البيانات مرة وحدة، وينشئ الجداول إذا ما كانت موجودة."""
     if _DB["engine"] is None:
         import sqlalchemy as sa
-        eng = sa.create_engine(_DB["url"], pool_pre_ping=True, pool_recycle=240)
+        # prepare_threshold=None: يخلي الاتصال يشتغل مع Connection pooling حق Neon
+        eng = sa.create_engine(_DB["url"], pool_pre_ping=True, pool_recycle=240, connect_args={"prepare_threshold": None})
         md = sa.MetaData()
         state = sa.Table("istiara_state", md, sa.Column("id", sa.Integer, primary_key=True),
                          sa.Column("data", sa.Text, nullable=False), sa.Column("version", sa.Integer, nullable=False))

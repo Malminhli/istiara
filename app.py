@@ -8,7 +8,10 @@ import streamlit as st
 
 from core import store, ui
 from core.session import COOKIE, cookie_script, db, go, me, restore_guest_area, set_guest_area
+from streamlit_js_eval import streamlit_js_eval
 from views import add, alerts, chat, item, items, login as auth, me as me_view, mine, mizan, needs
+
+READ_COOKIE = f"(document.cookie.split('; ').find(c => c.startsWith('{COOKIE}=')) || '{COOKIE}=').split('=')[1]"
 
 st.set_page_config(page_title="استعارة", page_icon=":material/handshake:", layout="wide", initial_sidebar_state="collapsed")
 
@@ -26,9 +29,18 @@ store.configure(database_url())
 st.session_state.db = store.load()
 d = db()
 
-# نرجّع المستخدم لحسابه إذا حدّث الصفحة (رمز الجلسة محفوظ في كوكي بالمتصفح)
-if "uid" not in st.session_state and "_cookie" not in st.session_state:
-    uid = store.session_uid(d, st.context.cookies.get(COOKIE))
+# نرجّع المستخدم لحسابه إذا حدّث الصفحة: رمز الجلسة محفوظ في كوكي بالمتصفح.
+# Streamlit Cloud ما يوصّل الكوكيز للبايثون، فنقراها بجافاسكربت من المتصفح نفسه (أول مرة بس في كل جلسة).
+if "uid" not in st.session_state and "_cookie" not in st.session_state and "_ck_read" not in st.session_state:
+    ui.inject()
+    with st.container(key="cookiejar"):
+        token = streamlit_js_eval(js_expressions=READ_COOKIE, key="ck-read")
+    if token is None and not st.session_state.get("_ck_wait"):
+        st.session_state["_ck_wait"] = True  # لو ما رد المتصفح، المرة الجاية نكمل كضيف بدل ما نعلق
+        ui.md('<p class="hint" style="text-align:center;margin-top:40px">لحظة...</p>')
+        st.stop()
+    st.session_state["_ck_read"] = True
+    uid = store.session_uid(d, token or None)
     if uid:
         st.session_state.uid = uid
 if "s" in st.query_params:  # روابط قديمة كان فيها رمز الجلسة

@@ -1,4 +1,4 @@
-"""قاعدة بيانات «استعارة»: ملف JSON واحد يتشاركه كل المستخدمين، مع البيانات التجريبية والحسابات ومنطق الطلبات."""
+"""قاعدة بيانات «استعارة»: ملف JSON واحد يتشاركه كل المستخدمين، مع الحسابات والمسافة ومنطق الطلبات."""
 import hashlib
 import json
 import math
@@ -18,23 +18,23 @@ UPLOADS = DATA / "uploads"
 UPLOADS.mkdir(parents=True, exist_ok=True)
 
 CATS = {
-    "tools": {"n": "عدة وأدوات", "co2": 25},
-    "ladders": {"n": "سلالم", "co2": 35},
-    "medical": {"n": "أغراض طبية", "co2": 40},
-    "study": {"n": "مستلزمات دراسية", "co2": 15},
-    "office": {"n": "أدوات مكتبية", "co2": 15},
-    "books": {"n": "كتب", "co2": 10},
-    "electronics": {"n": "أجهزة إلكترونية", "co2": 80},
-    "kitchen": {"n": "أدوات المطبخ", "co2": 30},
-    "events": {"n": "مناسبات وضيافة", "co2": 60},
-    "camping": {"n": "كشتة ورحلات", "co2": 45},
-    "travel": {"n": "سفر", "co2": 35},
-    "kids": {"n": "أطفال", "co2": 70},
-    "sports": {"n": "رياضة", "co2": 30},
-    "garden": {"n": "الحديقة والزراعة", "co2": 20},
-    "cleaning": {"n": "تنظيف", "co2": 20},
-    "car": {"n": "السيارة", "co2": 30},
-    "other": {"n": "أخرى", "co2": 20},
+    "tools": {"n": "عدة وأدوات"},
+    "ladders": {"n": "سلالم"},
+    "medical": {"n": "أغراض طبية"},
+    "study": {"n": "مستلزمات دراسية"},
+    "office": {"n": "أدوات مكتبية"},
+    "books": {"n": "كتب"},
+    "electronics": {"n": "أجهزة إلكترونية"},
+    "kitchen": {"n": "أدوات المطبخ"},
+    "events": {"n": "مناسبات وضيافة"},
+    "camping": {"n": "كشتة ورحلات"},
+    "travel": {"n": "سفر"},
+    "kids": {"n": "أطفال"},
+    "sports": {"n": "رياضة"},
+    "garden": {"n": "الحديقة والزراعة"},
+    "cleaning": {"n": "تنظيف"},
+    "car": {"n": "السيارة"},
+    "other": {"n": "أخرى"},
 }
 ANS = {"buy": "بشتري واحد", "rent": "بستأجر", "skip": "بستغني"}
 COLL = {"held": "عند صاحب الغرض لين يرجع", "returned": "رجع للمستعير كامل", "transferred": "صار لصاحب الغرض"}
@@ -45,14 +45,9 @@ STATUS = {
     "returning": "بانتظار تأكيد الإرجاع", "returned": "رجع", "rejected": "اعتذار",
     "cancelled": "ملغي", "lost": "ما رجع",
 }
-CALL_NUM = "0500000000"
 RADIUS = 3000  # المتر: تشوف أغراض وحاجات اللي ساكنين حولك بهالمسافة
-
-# الجيران التجريبيين: مكانهم محسوب من مكانك أنت (كم متر شمال وشرق)، عشان يطلعون جيرانك وين ما كان بيتك.
-# والزائر والحسابات التجريبية يشوفون الموقع من حي العزيزية.
-DEMO_HOOD = "العزيزية"
-DEMO_BASE = (24.41474, 39.50755)
-GUEST = {"id": "", "name": "ضيف", "g": "x", "guest": True, "hood": DEMO_HOOD}
+SESSION_DAYS = 30
+GUEST = {"id": "", "name": "ضيف", "g": "x", "guest": True, "hood": None, "loc": None}
 
 
 # ---------- التواريخ ----------
@@ -99,101 +94,10 @@ def new_id(prefix: str) -> str:
     return prefix + uuid.uuid4().hex[:8]
 
 
-# ---------- البيانات التجريبية ----------
-def seed() -> dict:
-    users = [
-        {"id": "u1", "name": "محمد", "g": "m", "home": "شارع 14، بيت 7", "off": (120, -80)},
-        {"id": "u2", "name": "سعد العتيبي", "g": "m", "home": "شارع 12، بيت 3", "off": (-260, 310)},
-        {"id": "u3", "name": "خالد الشمري", "g": "m", "home": "شارع 14، بيت 19", "off": (430, 150)},
-        {"id": "u4", "name": "أبو ناصر", "g": "m", "home": "شارع 9، بيت 2", "simple": True, "off": (-150, -520)},
-        {"id": "u5", "name": "نورة الحربي", "g": "f", "home": "شارع 11، بيت 5", "womenOnly": True, "off": (680, -300)},
-        {"id": "u6", "name": "أم سلطان", "g": "f", "home": "شارع 9، بيت 8", "womenOnly": True, "off": (-610, 240)},
-    ]
-    users = [{"simple": False, "womenOnly": False, "hood": DEMO_HOOD, "loc": None, "verified": "demo", "demo": True, **u} for u in users]
-    rows = [
-        ("i1", "u2", "دريل بوش مع الشاحن", "tools", "دريل لاسلكي مع شاحن وعلبة رؤوس. البطارية تكفي شغل يوم كامل.", 450, True, 3),
-        ("i2", "u3", "سلم ألمنيوم 3 متر", "ladders", "سلم قابل للطي، يوصل للسقف العادي. خفيف ويدخل في السيارة.", 380, False, 2),
-        ("i3", "u4", "طقم كراسي مناسبات (20 كرسي)", "events", "كراسي بلاستيك قوية مع أغطية قماش بيضاء. تنفع للعزايم والعزاء.", 1400, True, 3),
-        ("i4", "u2", "خيمة كشتة 6 أشخاص", "camping", "خيمة مع أوتادها وغطاء أرضي. تنركب في ربع ساعة.", 750, True, 5),
-        ("i5", "u1", "طاولة قابلة للطي", "events", "طاولة 180 سم تنطوي لنصين. تشيل بوفيه عزيمة كامل.", 220, False, 4),
-        ("i6", "u3", "عربية أطفال قابلة للطي", "kids", "عربية خفيفة تنطوي بيد وحدة. نظيفة ومغسول قماشها.", 900, True, 7),
-        ("i7", "u4", "عدة مفكات ومفاتيح", "tools", "شنطة فيها مفكات بأحجام ومفاتيح ربط وزردية.", 180, False, 5),
-        ("i8", "u1", "دلال وترامس ضيافة", "events", "دلتين وأربع ترامس وصينية فناجيل.", 300, False, 3),
-        ("i9", "u3", "منفاخ هواء للكفرات", "tools", "منفاخ كهربائي يشتغل على ولاعة السيارة مع مقياس ضغط.", 160, False, 2),
-        ("i10", "u5", "ماكينة خياطة", "other", "ماكينة خياطة منزلية مع خيوط وإبر وكتيب الاستخدام.", 650, True, 4),
-        ("i11", "u6", "كرسي سيارة للأطفال", "kids", "كرسي من الولادة لين 4 سنوات، مع غطاء ينغسل.", 550, False, 7),
-        ("i12", "u5", "طقم صحون ضيافة كبير", "kitchen", "صحون وصواني تكفي 30 شخص.", 400, False, 3),
-        ("i13", "u4", "كرسي متحرك قابل للطي", "medical", "كرسي متحرك خفيف ينطوي ويدخل شنطة السيارة. مناسب للعمرة والمستشفى.", 1200, True, 14),
-        ("i14", "u6", "جهاز قياس ضغط", "medical", "جهاز رقمي للزند مع البطاريات والشنطة.", 180, False, 7),
-        ("i15", "u3", "آلة حاسبة علمية", "study", "كاسيو fx-991، تنفع للثانوي والجامعة.", 120, False, 10),
-        ("i16", "u2", "طابعة ليزر", "office", "طابعة أبيض وأسود مع ورق A4. تنفع للبحوث والأوراق الرسمية.", 700, True, 3),
-        ("i17", "u5", "شنطة سفر كبيرة", "travel", "شنطة 28 إنش بعجلات وقفل أرقام.", 350, False, 14),
-        ("i18", "u1", "مكنسة بخار", "cleaning", "تنظّف السجاد والكنب بالبخار. معها رؤوس إضافية.", 600, True, 2),
-    ]
-    items = [{"id": i, "owner": o, "name": n, "cat": c, "desc": d, "value": v, "coll": co, "dep": deposit(v) if co else 0,
-              "maxDays": m, "photo": None, "cleanedOn": None, "aud": "women" if i in ("i10", "i12", "i14") else "all"}
-             for i, o, n, c, d, v, co, m in rows]
-    by_id = {x["id"]: x for x in items}
-    reqs = []
-    hist = [("i1", "u3", -48, "buy", "ok"), ("i2", "u1", -44, "buy", "ok"), ("i3", "u2", -40, "skip", "ok"),
-            ("i4", "u3", -35, "buy", "ok"), ("i6", "u4", -31, "rent", "ok"), ("i7", "u2", -27, "buy", "ok"),
-            ("i5", "u4", -22, "skip", "ok"), ("i9", "u1", -19, "buy", "ok"), ("i3", "u1", -15, "rent", "ok"),
-            ("i6", "u2", -12, "buy", "damaged"), ("i2", "u4", -10, "buy", "ok"), ("i10", "u6", -9, "skip", "ok"),
-            ("i4", "u4", -8, "skip", "ok"), ("i11", "u5", -7, "buy", "ok"), ("i1", "u4", -6, "buy", "ok")]
-    for k, (it, b, d, ans, cond) in enumerate(hist):
-        i = by_id[it]
-        reqs.append({
-            "id": f"h{k}", "item": it, "borrower": b, "status": "returned", "from": add_days(d), "due": add_days(d + 2),
-            "returnedOn": add_days(d + 2), "place": "mosque" if k % 3 == 0 else "door", "spot": None,
-            "code": gen_code(), "retCode": gen_code(), "answer": ans, "cond": cond, "clean": cond == "ok",
-            "cnote": "قماش المظلة فيه شق صغير." if cond == "damaged" else "",
-            "out": [f"ph:{i['cat']}:وقت الاستلام:out"] * 2, "in": [f"ph:{i['cat']}:وقت الإرجاع:in"] * 2,
-            "coll": ({"desc": f"مبلغ {i['dep']} ريال", "photo": None,
-                      "status": "transferred" if cond == "damaged" else "returned"} if i["coll"] else None),
-            "rb": True, "rl": True,
-        })
-        if cond == "ok":
-            i["cleanedOn"] = add_days(d + 2)
-    base = {"spot": None, "coll": None, "out": [], "in": [], "rb": False, "rl": False}
-    reqs += [
-        {**base, "id": "r1", "item": "i1", "borrower": "u1", "status": "active", "from": add_days(-4), "due": add_days(-1),
-         "place": "door", "code": "6230", "out": ["ph:tools:وقت الاستلام:out"] * 2,
-         "coll": {"desc": f"مبلغ {by_id['i1']['dep']} ريال", "photo": None, "status": "held"}},
-        {**base, "id": "r2", "item": "i5", "borrower": "u3", "status": "pending", "from": add_days(1), "due": add_days(3), "place": "door"},
-        {**base, "id": "r3", "item": "i2", "borrower": "u1", "status": "approved", "from": add_days(0), "due": add_days(1),
-         "place": "mosque", "code": "4821"},
-        {**base, "id": "r4", "item": "i8", "borrower": "u4", "status": "returning", "from": add_days(-3), "due": add_days(0),
-         "place": "door", "code": "1175", "retCode": "3917", "answer": "buy", "clean": True,
-         "out": ["ph:events:وقت الاستلام:out"] * 2, "in": ["ph:events:وقت الإرجاع:in"] * 2},
-        {**base, "id": "r5", "item": "i3", "borrower": "u3", "status": "active", "from": add_days(-1), "due": add_days(1),
-         "place": "mosque", "code": "5508", "out": ["ph:events:وقت الاستلام:out"] * 2,
-         "coll": {"desc": f"مبلغ {by_id['i3']['dep']} ريال", "photo": None, "status": "held"}},
-        {**base, "id": "r6", "item": "i12", "borrower": "u6", "status": "approved", "from": add_days(1), "due": add_days(3),
-         "place": "shop", "code": "2290"},
-    ]
-    needs = [
-        {"id": "n1", "by": "u2", "cat": "ladders", "name": "سلم 2 متر", "date": add_days(3), "note": "أركّب لمبة الحوش.", "offers": [], "status": "open", "women": False},
-        {"id": "n2", "by": "u4", "cat": "events", "name": "طاولة قابلة للطي", "date": add_days(2), "note": "عندي عزيمة يوم الجمعة.", "offers": [], "status": "open", "women": False},
-        {"id": "n3", "by": "u1", "cat": "camping", "name": "خيمة", "date": add_days(6), "note": "نبي نطلع كشتة الأسبوع الجاي.", "offers": [{"item": "i4", "by": "u2"}], "status": "open", "women": False},
-        {"id": "n4", "by": "u6", "cat": "kids", "name": "عربية أطفال خفيفة", "date": add_days(5), "note": "مسافرين عمرة ونحتاجها أسبوع.", "offers": [], "status": "open", "women": True},
-        {"id": "n5", "by": "u3", "cat": "study", "name": "لوحة رسم هندسي", "date": add_days(4), "note": "مشروع مادة الرسم الهندسي لولدي.", "offers": [], "status": "open", "women": False},
-    ]
-    ratings = [{"to": t, "from": f, "s": s} for t, f, s in [
-        ("u2", "u1", 5), ("u2", "u3", 5), ("u2", "u4", 4), ("u3", "u1", 4), ("u3", "u2", 5), ("u4", "u3", 5),
-        ("u4", "u2", 4), ("u1", "u2", 5), ("u1", "u3", 5), ("u1", "u4", 4), ("u5", "u6", 5), ("u6", "u5", 5)]]
-    now, h = time.time(), 3600
-    msgs = [
-        ("i2-u1-u3", "u3", "حياك يا محمد، السلم جاهز. نتقابل عند مسجد الحي بعد العصر؟", now - 5 * h),
-        ("i2-u1-u3", "u1", "تمام، بعد العصر مباشرة.", now - 4.6 * h),
-        ("i2-u1-u3", "u3", "أبشر، ولا تنسى تصوّره وقت الاستلام.", now - 4.5 * h),
-        ("i1-u1-u2", "u2", "هلا محمد، الدريل للحين عندك؟ أحتاجه بكرة الصبح.", now - 2 * h),
-        ("i12-u5-u6", "u5", "الصحون جاهزة، أحطها لك في بقالة الحي بكرة؟", now - 3 * h),
-        ("i12-u5-u6", "u6", "الله يجزاك خير، تمام.", now - 2.8 * h),
-    ]
-    msgs = [{"id": f"m{k}", "t": t, "from": f, "text": x, "item": None, "loc": None, "at": at} for k, (t, f, x, at) in enumerate(msgs)]
-    read = {"u3": {"i2-u1-u3": now}, "u5": {"i12-u5-u6": now}, "u6": {"i12-u5-u6": now}}
-    return {"v": 2, "users": users, "items": items, "reqs": reqs, "needs": needs, "ratings": ratings,
-            "msgs": msgs, "read": read, "invites": [], "sessions": {}}
+# ---------- قاعدة فاضية ----------
+def empty() -> dict:
+    return {"v": 3, "users": [], "items": [], "reqs": [], "needs": [], "ratings": [],
+            "msgs": [], "read": {}, "invites": [], "sessions": {}}
 
 
 # ---------- القراءة والكتابة ----------
@@ -201,11 +105,11 @@ def load() -> dict:
     if DB_PATH.exists():
         try:
             data = json.loads(DB_PATH.read_text(encoding="utf-8"))
-            if data.get("v") == 2:
+            if data.get("v") == 3:
                 return data
         except (OSError, json.JSONDecodeError):
             pass
-    data = seed()
+    data = empty()
     save(data)
     return data
 
@@ -215,16 +119,6 @@ def save(db: dict) -> None:
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(db, f, ensure_ascii=False, indent=1)
     os.replace(tmp, DB_PATH)
-
-
-def reset(db: dict | None = None) -> dict:
-    """يرجّع البيانات التجريبية، ويخلّي الحسابات الحقيقية (بدون أغراضها وطلباتها)."""
-    data = seed()
-    if db:
-        data["users"] += [u for u in db["users"] if not u.get("demo")]
-        data["sessions"] = db.get("sessions", {})
-    save(data)
-    return data
 
 
 # ---------- الحسابات ----------
@@ -258,7 +152,7 @@ def create_user(db, name: str, username: str, pw: str, g: str):
     uid = new_id("u")
     db["users"].append({"id": uid, "name": name, "g": g, "user": uname, "salt": salt, "pw": _hash(pw, salt),
                         "home": "", "hood": None, "loc": None, "verified": None, "simple": False,
-                        "womenOnly": False, "demo": False, "joined": today().isoformat()})
+                        "womenOnly": False, "joined": today().isoformat()})
     return uid, None
 
 
@@ -271,13 +165,17 @@ def check_login(db, username: str, pw: str):
 
 
 def new_session(db, uid: str) -> str:
-    token = secrets.token_urlsafe(18)
-    db.setdefault("sessions", {})[token] = uid
+    token = secrets.token_urlsafe(24)
+    db.setdefault("sessions", {})[token] = {"uid": uid, "exp": time.time() + SESSION_DAYS * 86400}
     return token
 
 
 def session_uid(db, token):
-    return db.get("sessions", {}).get(token) if token else None
+    """مين صاحب رمز الجلسة، إذا الرمز صحيح وما انتهى."""
+    s = db.get("sessions", {}).get(token) if token else None
+    if isinstance(s, dict) and s.get("exp", 0) > time.time():
+        return s["uid"]
+    return None
 
 
 def end_session(db, token):
@@ -285,38 +183,19 @@ def end_session(db, token):
 
 
 # ---------- المسافة والمكان ----------
-def _offset(base, off):
-    n, e = off
-    lat = base[0] + n / 110570
-    return (lat, base[1] + e / (111320 * math.cos(math.radians(base[0]))))
-
-
-def base_of(viewer):
-    """المكان اللي نحسب منه: بيتك أنت، أو حي العزيزية للزائر والحسابات التجريبية."""
-    if viewer and not viewer.get("demo") and not viewer.get("guest") and viewer.get("loc"):
-        return tuple(viewer["loc"]), viewer.get("hood") or ""
-    return DEMO_BASE, DEMO_HOOD
-
-
 def loc_of(db, viewer, uid):
     u = user(db, uid)
-    if u.get("demo"):
-        return _offset(base_of(viewer)[0], u["off"])
     return tuple(u["loc"]) if u.get("loc") else None
 
 
 def hood_of(db, viewer, uid=None):
-    """اسم الحي اللي يطلع: الجيران التجريبيين ياخذون اسم حيّك."""
-    if uid is None or uid == (viewer or {}).get("id"):
-        return base_of(viewer)[1] if not (viewer or {}).get("loc") else viewer.get("hood") or ""
-    u = user(db, uid)
-    return base_of(viewer)[1] if u.get("demo") else (u.get("hood") or "")
+    """اسم حي المستخدم (أو الشخص اللي رقمه uid)."""
+    u = viewer if uid is None else user(db, uid)
+    return (u or {}).get("hood") or ""
 
 
 def my_loc(db, viewer):
-    if viewer.get("guest"):
-        return DEMO_BASE
-    return loc_of(db, viewer, viewer["id"]) or base_of(viewer)[0]
+    return tuple(viewer["loc"]) if viewer.get("loc") else None
 
 
 def meters(a, b) -> float:
@@ -327,8 +206,8 @@ def meters(a, b) -> float:
 
 def dist(db, viewer, uid):
     """كم متر بينك وبين بيت الشخص."""
-    other = loc_of(db, viewer, uid)
-    return meters(my_loc(db, viewer), other) if other else None
+    a, b = my_loc(db, viewer), loc_of(db, viewer, uid)
+    return meters(a, b) if a and b else None
 
 
 def dist_txt(m) -> str:
@@ -375,8 +254,8 @@ def late(r) -> int:
 
 
 def same_hood(db, me, other_id):
-    """جارك = ساكن حولك بمسافة RADIUS أو أقل."""
-    if other_id == me.get("id"):
+    """جارك = ساكن حولك بمسافة RADIUS أو أقل. الضيف يتصفح أغراض المدينة كلها."""
+    if other_id == me.get("id") or me.get("guest"):
         return True
     m = dist(db, me, other_id)
     return m is not None and m <= RADIUS
@@ -462,28 +341,25 @@ def send_msg(db, k, uid, text="", item_id=None, loc=None):
 
 # ---------- الميزان ----------
 def mizan(db, period="all"):
+    """عدّاد التوفير: نحسب قيمة الغرض بس لو المستعير قال إنه كان بيشتريه."""
     t = today().isoformat()
     rs = [r for r in db["reqs"] if r["status"] == "returned" and r.get("answer")
           and (period == "all" or diff(t, r["returnedOn"]) <= 30)]
     c = {"buy": 0, "rent": 0, "skip": 0}
-    by, sar, co2, fsar, fco2 = {}, 0, 0, 0, 0
+    by, sar, fsar = {}, 0, 0
     for r in rs:
         i = item(db, r["item"])
         if not i:
             continue
-        k = i["cat"]
         c[r["answer"]] += 1
-        b = by.setdefault(k, {"n": 0, "buy": 0, "sar": 0, "co2": 0})
+        b = by.setdefault(i["cat"], {"n": 0, "buy": 0, "sar": 0})
         b["n"] += 1
         fsar += i["value"]
-        fco2 += CATS[k]["co2"]
         if r["answer"] == "buy":
             b["buy"] += 1
             b["sar"] += i["value"]
-            b["co2"] += CATS[k]["co2"]
             sar += i["value"]
-            co2 += CATS[k]["co2"]
-    return {"total": len(rs), **c, "sar": sar, "co2": co2, "fsar": fsar, "fco2": fco2, "by": by}
+    return {"total": len(rs), **c, "sar": sar, "fsar": fsar, "by": by}
 
 
 # ---------- التنبيهات ----------

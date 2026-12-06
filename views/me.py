@@ -29,16 +29,13 @@ def page():
             if wo != bool(u.get("womenOnly")):
                 u["womenOnly"] = wo
                 commit("تفعّل" if wo else "انطفى")
-        if u.get("demo"):
-            ui.md(f'<p><b>بيتك: {ui.esc(u.get("home") or "")}، حي {ui.esc(hood)}</b></p><p class="hint">هذا حساب تجريبي، ومكانه محسوب من حي العزيزية للعرض.</p>')
-        else:
-            ui.md(f'<p><b>بيتك: {ui.esc(u.get("home") or "")}، حي {ui.esc(hood)}</b></p><p class="hint">حددته بالضبط على الخريطة. جيرانك يشوفون كم يبعد عنهم بس، مو مكانه.</p>')
-            with st.container(horizontal=True):
-                if st.button("عدّل اسمك وموقع بيتك"):
-                    st.session_state["show-hood"] = not st.session_state.get("show-hood", False)
-                    st.rerun()
-                if st.button("اطلع من الحساب", key="me-out"):
-                    logout()
+        ui.md(f'<p><b>بيتك: {ui.esc(u.get("home") or "")}، حي {ui.esc(hood)}</b></p><p class="hint">حددته بالضبط على الخريطة. جيرانك يشوفون كم يبعد عنهم بس، مو مكانه.</p>')
+        with st.container(horizontal=True):
+            if st.button("عدّل اسمك وموقع بيتك"):
+                st.session_state["show-hood"] = not st.session_state.get("show-hood", False)
+                st.rerun()
+            if st.button("اطلع من الحساب", key="me-out"):
+                logout()
     with right, st.container(key="box-invite"):
         ui.md('<h2>ادعُ أقاربك ومعارفك في الحي</h2><p class="hint">كل ما زاد الجيران في الموقع، زادت الأغراض اللي تلقاها.</p>')
         who = st.text_input("اسم اللي بتدعوه", max_chars=40, placeholder="مثلاً: أخوي فهد")
@@ -57,7 +54,7 @@ def page():
         mine = [x for x in d["invites"] if x["by"] == u["id"]]
         if mine:
             ui.md('<ul class="list">' + "".join(f"<li>{ui.esc(x['who'])} · {store.fmt_short(x['on'])}</li>" for x in mine) + "</ul>")
-    if st.session_state.get("show-hood") and not u.get("demo"):
+    if st.session_state.get("show-hood"):
         with st.container(key="box-home"):
             ui.md("<h2>عدّل بياناتك</h2>")
             name = st.text_input("اسمك", value=u["name"], max_chars=30, key="me-name")
@@ -80,15 +77,7 @@ def page():
     with left, st.container(key="box-gloss"):
         ui.md('<h2>قاموس استعارة</h2><dl class="gloss">' + "".join(f"<div><dt>{t}</dt><dd>{dsc}</dd></div>" for t, dsc in ui.TERMS.values()) + "</dl>")
     with right:
-        ui.md('<div class="callout"><b>وش اللي تجريبي في هالنسخة؟</b><ul class="list"><li>فيه حسابات تجريبية جاهزة للعرض، وتقدر تنشئ حسابك الحقيقي.</li>'
-              '<li>البيانات محفوظة في ملف <code>data/db.json</code> على الجهاز اللي يشغّل الموقع، ويتشاركها كل اللي يفتحونه.</li>'
-              '<li>التنبيهات داخل الموقع، ما توصل رسالة جوال.</li><li>رقم الاتصال وأرقام الكربون تجريبية.</li></ul></div>')
-        if u.get("demo"):
-            with st.container(key="box-tools"):
-                ui.md('<b>أدوات العرض</b><p class="hint">ترجّع كل البيانات التجريبية زي أول مرة. تطلع للحسابات التجريبية بس.</p>')
-                with st.container(horizontal=True):
-                    if st.button("رجّع البيانات التجريبية", key="danger-reset"):
-                        st.session_state.db = store.reset(d)
-                        commit("رجعت البيانات التجريبية")
-                    if st.button("اطلع من الحساب"):
-                        logout()
+        ui.md('<div class="callout"><b>خصوصيتك</b><ul class="list"><li>مكان بيتك ما يطلع لأحد. جيرانك يشوفون كم يبعد عنهم بس.</li>'
+              '<li>رقم البيت يطلع للي توافق تسلّمه غرض عند بيتك.</li>'
+              '<li>اسمك ما يطلع في «اطلب بدون حرج» إلا للي تقبل عرضه.</li>'
+              '<li>كلمة السر محفوظة مشفّرة، وما أحد يقدر يشوفها.</li></ul></div>')

@@ -5,7 +5,7 @@
 import streamlit as st
 
 from core import store, ui
-from core.session import db, go, login, logout, me
+from core.session import COOKIE, cookie_script, db, go, me
 from views import add, alerts, chat, item, items, login as auth, me as me_view, mine, mizan, needs
 
 st.set_page_config(page_title="استعارة", page_icon=":material/handshake:", layout="wide", initial_sidebar_state="collapsed")
@@ -14,23 +14,26 @@ st.set_page_config(page_title="استعارة", page_icon=":material/handshake:"
 st.session_state.db = store.load()
 d = db()
 
-# نرجّع المستخدم لحسابه وصفحته إذا حدّث الصفحة (رمز الجلسة محفوظ في الرابط ?s=)
-if "uid" not in st.session_state:
-    uid = store.session_uid(d, st.query_params.get("s"))
+# نرجّع المستخدم لحسابه إذا حدّث الصفحة (رمز الجلسة محفوظ في كوكي بالمتصفح)
+if "uid" not in st.session_state and "_cookie" not in st.session_state:
+    uid = store.session_uid(d, st.context.cookies.get(COOKIE))
     if uid:
         st.session_state.uid = uid
+if "s" in st.query_params:  # روابط قديمة كان فيها رمز الجلسة
+    del st.query_params["s"]
 if "page" not in st.session_state:
     st.session_state.page = st.query_params.get("p", "items")
 
 u = me()
 guest = bool(u.get("guest"))
-no_home = not guest and not u.get("demo") and not u.get("loc")
+no_home = not guest and not u.get("loc")
 ui.inject(simple=bool(not guest and u.get("simple")))
+cookie_script()
 
 # ---------- الشريط العلوي ----------
 with st.container(key="topbar", horizontal=True, vertical_alignment="center"):
     hood = store.hood_of(d, u)
-    hood_html = f'<span class="hood">حي {ui.esc(hood)}، المدينة المنورة{"" if guest else "<span class=vbadge>مؤكَّد</span>"}</span>' if hood and not no_home else ""
+    hood_html = f'<span class="hood">حي {ui.esc(hood)}، المدينة المنورة</span>' if hood and not no_home else ""
     ui.md(f'<div class="topin"><span class="mark">استعارة<i></i></span>{hood_html}</div>')
     st.space("stretch")
     if guest:
@@ -39,17 +42,6 @@ with st.container(key="topbar", horizontal=True, vertical_alignment="center"):
             go("auth", auth_tab="login")
         if st.button("أنشئ حساب", key="teal-top-signup"):
             go("auth", auth_tab="signup")
-    elif u.get("demo"):
-        ui.md('<div class="swl"><p>حساب تجريبي</p></div>')
-        ids = [x["id"] for x in d["users"] if x.get("demo")]
-        pick = st.selectbox("تجربة بحساب", ids, index=ids.index(u["id"]), format_func=lambda i: store.user(d, i)["name"],
-                            label_visibility="collapsed", key="switch")
-        if pick != u["id"]:
-            login(pick)
-            st.session_state["_toast"] = f"صرت تشوف الموقع كـ{store.user(d, pick)['name']}"
-            st.rerun()
-        if st.button("اطلع", key="ghost-top-out"):
-            logout()
     else:
         ui.md(f'<div class="swl"><p>{ui.esc(u["name"])}</p></div>')
 
@@ -88,4 +80,4 @@ with st.container(key="navbar", horizontal=True):
 VIEWS = {"items": items.page, "item": item.page, "add": add.page, "needs": needs.page, "mine": mine.page,
          "chats": chat.page, "mizan": mizan.page, "alerts": alerts.page, "me": me_view.page}
 VIEWS.get(page, items.page)()
-ui.md('<p class="foot">استعارة · مشروع فريق SoildX في المدينة المنورة · الحسابات التجريبية وأرقامها للعرض · حدود الأحياء من بيانات مفتوحة</p>')
+ui.md('<p class="foot">استعارة · منصة لتبادل الأغراض بين جيران المدينة المنورة · فريق SoildX · حدود الأحياء من بيانات مفتوحة</p>')

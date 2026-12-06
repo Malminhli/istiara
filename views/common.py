@@ -117,7 +117,8 @@ def item_card(it, prefix="g"):
     if it["owner"] == u["id"]:
         owner = "غرضك"
     else:
-        owner = f'{store.user(d, it["owner"])["name"]} · يبعد {store.dist_txt(store.dist(d, u, it["owner"]))}'
+        far = store.dist(d, u, it["owner"])
+        owner = store.user(d, it["owner"])["name"] + (f" · يبعد {store.dist_txt(far)}" if far is not None else "")
     with st.container(key=f"card-{prefix}-{it['id']}"):
         ui.md(f'<div class="card-in"><div class="pic">{ui.pic(it)}</div><div class="cb"><div class="meta">{store.CATS[it["cat"]]["n"]}</div>'
               f'<h3>{ui.esc(it["name"])}</h3><p class="own">{ui.esc(owner)}</p>{ui.tags(d, it)}</div></div>')

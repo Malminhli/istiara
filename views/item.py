@@ -23,7 +23,8 @@ def page():
         ui.md(f'<div class="bigpic">{ui.pic(it)}</div>')
     with right:
         r = store.avg_rating(d, it["owner"])
-        far = "" if mine else f'<div><dt>كم يبعد عني</dt><dd>{store.dist_txt(store.dist(d, u, it["owner"]))}</dd></div>'
+        m = None if mine else store.dist(d, u, it["owner"])
+        far = f'<div><dt>كم يبعد عني</dt><dd>{store.dist_txt(m)}</dd></div>' if m is not None else ""
         notes = ""
         if it.get("cleanedOn"):
             notes += f'<div class="note fix"><b>نظيف</b><p>آخر تنظيف تأكد منه المعير {store.fmt_long(it["cleanedOn"])}.</p></div>'

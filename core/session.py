@@ -37,23 +37,38 @@ def go(page: str, **state):
     st.rerun()
 
 
+COOKIE = "istiara_s"
+
+
 def login(uid: str):
-    """يفتح جلسة للحساب، ويحفظ رمزها في الرابط عشان ما تطلع لو حدّثت الصفحة."""
-    old = st.query_params.get("s")
+    """يفتح جلسة للحساب ويحفظ رمزها في كوكي بالمتصفح (مو في الرابط، عشان لو أرسلت الرابط لأحد ما يدخل حسابك)."""
+    old = st.context.cookies.get(COOKIE)
     if old:
         store.end_session(db(), old)
     token = store.new_session(db(), uid)
     st.session_state.uid = uid
-    st.query_params["s"] = token
+    st.session_state["_cookie"] = token
     store.save(db())
 
 
 def logout():
-    store.end_session(db(), st.query_params.get("s"))
+    store.end_session(db(), st.context.cookies.get(COOKIE))
     store.save(db())
-    for k in ("uid", "page"):
-        st.session_state.pop(k, None)
+    st.session_state.pop("uid", None)
+    st.session_state["_cookie"] = ""
     st.query_params.clear()
     st.session_state.page = "items"
     st.session_state["_toast"] = "طلعت من حسابك"
     st.rerun()
+
+
+def cookie_script():
+    """يكتب أو يمسح كوكي الجلسة. يشتغل في الدورة اللي بعد الدخول أو الخروج."""
+    token = st.session_state.pop("_cookie", None)
+    if token is None:
+        return
+    import streamlit.components.v1 as components
+    age = store.SESSION_DAYS * 86400 if token else 0
+    with st.container(key="cookiejar"):
+        components.html(f"<script>window.parent.document.cookie = '{COOKIE}={token}; path=/; max-age={age}; SameSite=Lax; Secure';</script>",
+                        height=0)

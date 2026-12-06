@@ -16,7 +16,8 @@ def page():
     with st.container(key="hero"):
         left, right = st.columns([1.25, 1], gap="large", vertical_alignment="center")
         with left:
-            ui.md(f'<h1>وش تحتاج تستلف اليوم؟</h1><p class="sub">أغراض جيرانك في حي {ui.esc(hood)} وحوله، والأقرب لك أول. استعر الغرض لكم يوم ورجّعه، '
+            where = "أغراض أهل المدينة المنورة" if u.get("guest") else f"أغراض جيرانك في حي {ui.esc(hood)} وحوله، والأقرب لك أول"
+            ui.md(f'<h1>وش تحتاج تستلف اليوم؟</h1><p class="sub">{where}. استعر الغرض لكم يوم ورجّعه، '
                   'بدل ما تشتري نسخة تستخدمها مرة في السنة.</p>')
             if not u.get("simple"):
                 with st.container(horizontal=True):
@@ -25,16 +26,13 @@ def page():
                     if st.button("ما لقيت اللي تبيه؟", key="ghost-needs"):
                         go("needs")
         with right:
-            ui.md(f'<div class="gwrap"><i class="tq" aria-hidden="true"></i><div class="glass"><span class="lbl">حي {ui.esc(hood)} لين اليوم</span>'
+            ui.md(f'<div class="gwrap"><i class="tq" aria-hidden="true"></i><div class="glass"><span class="lbl">{"المدينة المنورة" if u.get("guest") else "حي " + ui.esc(hood)} لين اليوم</span>'
                   f'<div class="gstats"><div><b>{len(vis)}</b><span>غرض معروض</span></div><div><b>{free}</b><span>متاح الحين</span></div>'
-                  f'<div><b>{m["buy"]}</b><span>شراء انلغى فعلاً</span></div></div><span class="gnote">بيانات تجريبية</span></div></div>')
+                  f'<div><b>{m["sar"]:,}</b><span>ريال وفّرها الحي</span></div></div></div></div>')
         ui.md(ui.PIXELS)
 
-    if u.get("simple"):
-        ui.md(f'<div class="call"><div><b>تبي أحد يطلب عنك؟</b><p>اتصل على الرقم ونطلب لك الغرض، أو خلّ أحد عيالك يطلب من حسابه.</p></div>'
-              f'<div><span class="num">{store.CALL_NUM}</span><p class="hint">رقم تجريبي</p></div></div>')
     if u.get("guest"):
-        ui.md('<div class="note fix"><b>تتصفح كضيف</b><p>تشوف أغراض حي العزيزية كمثال. أنشئ حساب وحدد بيتك عشان تشوف أغراض جيرانك أنت، وتقدر تستلف.</p></div>')
+        ui.md('<div class="note fix"><b>تتصفح كضيف</b><p>تشوف الأغراض المعروضة في المدينة. أنشئ حساب وحدد بيتك عشان نرتّبها لك من الأقرب ونكتب كم تبعد عنك، وتقدر تستلف.</p></div>')
     if u["g"] == "f" and u.get("womenOnly"):
         ui.md('<div class="note fix"><b>وضع النساء فقط مفعّل</b><p>تشوفين أغراض النساء بس. تقدرين تطفّينه من «حسابي».</p></div>')
 
@@ -53,7 +51,9 @@ def page():
     cat, view = st.session_state.get("cat", "all"), st.session_state.get("view", "grid")
 
     if not vis:
-        ui.md('<div class="note bad"><b>ما فيه أغراض حولك لين الحين</b><p>ادعُ جيرانك من «حسابي»، أو انشر حاجتك في «اطلب بدون حرج».</p></div>')
+        msg = ("ما أحد عرض غرض لين الحين. أنشئ حساب وكن أول واحد يعرض غرض لجيرانه." if u.get("guest")
+               else "كن أول واحد يعرض غرض لجيرانه، وادعُ جيرانك من «حسابي»، أو انشر حاجتك في «اطلب بدون حرج».")
+        ui.md(f'<div class="note fix"><b>ما فيه أغراض حولك لين الحين</b><p>{msg}</p></div>')
         return
     items = [i for i in vis if (cat == "all" or i["cat"] == cat) and (not only_free or not store.busy(d, i["id"]))
              and (not q or q in f"{i['name']} {i['desc']} {store.CATS[i['cat']]['n']}")]
@@ -79,7 +79,8 @@ def page():
                         who = store.user(d, b["borrower"])["name"]
                         sub = f"لـ{who} · يستلمه {store.fmt_short(b['from'])}" if b["status"] == "approved" else f"عند {who} · يرجع {store.fmt_short(b['due'])}"
                     else:
-                        sub = "غرضك" if it["owner"] == u["id"] else f'{store.user(d, it["owner"])["name"]} · يبعد {store.dist_txt(store.dist(d, u, it["owner"]))}'
+                        far = store.dist(d, u, it["owner"])
+                        sub = "غرضك" if it["owner"] == u["id"] else store.user(d, it["owner"])["name"] + (f" · يبعد {store.dist_txt(far)}" if far is not None else "")
                     with st.container(key=f"bc-{it['id']}"):
                         ui.md(f'<div class="bc"><div class="rqpic">{ui.pic(it)}</div><div><b>{ui.esc(it["name"])}</b><span>{ui.esc(sub)}</span></div></div>')
                         if st.button(f"افتح {it['name']}", key=f"bco-{it['id']}"):

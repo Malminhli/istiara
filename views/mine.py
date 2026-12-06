@@ -84,7 +84,6 @@ def actions(d, u, r, it, o, bor):
             ui.explain("code")
             with st.container(key=f"codein-{rid}"):
                 code = st.text_input("رمز التسليم", max_chars=4, key=f"rc-{rid}", width=200)
-            ui.md(f'<p class="demo">وضع العرض: الرمز عند {ui.esc(o["name"])} وهو {r["code"]}</p>')
             photos = ui.photo_inputs(f"out-{rid}", 2, "الصورة", it["cat"])
             err = st.empty()
             if st.button("أكّد الاستلام", key=f"rcv-{rid}", type="primary"):
@@ -140,7 +139,6 @@ def actions(d, u, r, it, o, bor):
                   + ('<p class="hint">المستعير يقول إنه نظّف الغرض.</p>' if r.get("clean") else ""))
             with st.container(key=f"codein-{rid}"):
                 code = st.text_input("رمز الإرجاع", max_chars=4, key=f"cc-{rid}", width=200)
-            ui.md(f'<p class="demo">وضع العرض: الرمز {r["retCode"]}</p>')
             cond = st.radio("حالة الغرض", ["ok", "damaged"], format_func=lambda x: "رجع سليم" if x == "ok" else "فيه ضرر", index=None, horizontal=True, key=f"cond-{rid}")
             clean = st.checkbox("تأكدت إنه نظيف (تطلع عليه شارة «نظيف»)", value=bool(r.get("clean")), key=f"ck-{rid}")
             note = st.text_input("ملاحظة (اختياري)", max_chars=120, placeholder="مثلاً: خدش في الجنب", key=f"cn-{rid}")

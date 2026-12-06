@@ -39,7 +39,7 @@ TERMS = {
     "code": ("رمز التسليم", "أربعة أرقام يعطيها المعير للمستعير وقت ما يسلّمه الغرض. لما يكتبها المستعير في الموقع، يتأكد إن التسليم صار فعلاً."),
     "retcode": ("رمز الإرجاع", "نفس فكرة رمز التسليم بالعكس: المستعير يعطيه للمعير وقت ما يرجّع الغرض."),
     "sira": ("سيرة الغرض", "سجل كل مرة انستعار فيها الغرض: مين استعاره، ومتى، وصوره وقت الاستلام ووقت الإرجاع."),
-    "mizan": ("ميزان الأثر", "حساب الفلوس والتلوث اللي وفّرها الحي. ما نحسب الاستعارة إلا لو المستعير قال إنه كان بيشتري الغرض."),
+    "mizan": ("عدّاد التوفير", "حساب الفلوس اللي وفّرها الحي. ما نحسب الاستعارة إلا لو المستعير قال إنه كان بيشتري الغرض."),
     "anon": ("اطلب بدون حرج", "تنشر حاجتك للحي بدون اسمك. اللي عنده الغرض يعرض عليك، واسمك ما يطلع إلا للي تقبل عرضه."),
     "place": ("نقطة التسليم", "المكان اللي تسلّم وتستلم فيه: عند البيت، أو مكان عام مثل المسجد والبقالة، أو نقطة تحددها بالضبط على الخريطة."),
     "aud": ("مين يشوف الغرض", "صاحب الغرض يختار: يشوفه الكل، أو النساء بس، أو الرجال بس. اللي ما يشوفونه ما يقدرون يطلبونه."),
@@ -202,6 +202,7 @@ a{color:var(--v6)}
 .codebox span{display:block;font-size:13px;color:var(--t1);font-weight:700;margin-bottom:6px}
 .codebox p{flex:1 1 220px;color:var(--l100)!important;font-size:15px!important}
 .far{margin-top:8px!important;display:inline-block;background:var(--t05);color:var(--t9);border-radius:999px;padding:3px 12px;font-size:15px!important}.far b{color:var(--t9)}
+.st-key-cookiejar{display:none!important}
 .coll{display:flex;gap:12px;align-items:center;background:var(--page);border-radius:12px;padding:10px}
 .coll img{width:56px;height:42px;object-fit:cover;border-radius:6px;flex:none}.coll b{display:block;color:var(--ink)}.coll span{font-size:14px;color:var(--mut)}
 .ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.ba figure{margin:0}
@@ -296,7 +297,7 @@ def _file_uri(name):
 
 
 def img_src(photo):
-    """الصورة إما ملف مرفوع، أو صورة تجريبية مكتوبة كذا: ph:النوع:الكلام:out/in"""
+    """الصورة ملف مرفوع، أو رسمة بسيطة للنوع مكتوبة كذا: ph:النوع:الكلام:out/in"""
     if not photo:
         return None
     if photo.startswith("ph:"):
@@ -326,9 +327,7 @@ def save_upload(f):
 
 
 def photo_inputs(key, n=2, label="الصورة", cat="other"):
-    """يطلب n صور، أو صور تجريبية للعرض (مثل زر «صورة تجريبية» في نسخة HTML)."""
-    if st.toggle("صور تجريبية", key=f"{key}-demo", help="للعرض: يحط صور تجريبية بدل ما ترفع صور حقيقية"):
-        return [f"ph:{cat}:{label}:out"] * n
+    """يطلب n صور حقيقية (من الكاميرا أو المعرض)."""
     cols = st.columns(n)
     files = [c.file_uploader(f"{label} {k + 1}" if n > 1 else label, type=["jpg", "jpeg", "png", "webp"], key=f"{key}-{k}")
              for k, c in enumerate(cols)]

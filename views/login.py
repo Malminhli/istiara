@@ -1,11 +1,11 @@
-"""الحساب: تسجيل الدخول، وإنشاء حساب جديد، والحسابات التجريبية، وتحديد موقع البيت أول مرة."""
+"""الحساب: تسجيل الدخول، وإنشاء حساب جديد، وتحديد موقع البيت أول مرة."""
 import streamlit as st
 
 from core import store, ui
 from core.session import commit, db, go, login, me
 from views.common import home_picker
 
-TABS = [("login", "سجّل دخول"), ("signup", "حساب جديد"), ("demo", "حسابات تجريبية")]
+TABS = [("login", "سجّل دخول"), ("signup", "حساب جديد")]
 
 
 def page():
@@ -23,10 +23,8 @@ def page():
             st.rerun()
         if tab == "login":
             login_form(d)
-        elif tab == "signup":
-            signup_form(d)
         else:
-            demo_list(d)
+            signup_form(d)
     with right:
         ui.md('<div class="callout"><b>وش يقدر يسوي الضيف؟</b><p>يشوف الأغراض وحاجات الجيران والميزان. '
               'أما الاستعارة، وعرض أغراضك، ونشر حاجتك، والمحادثة، فتحتاج حساب.</p></div>'
@@ -69,15 +67,6 @@ def signup_form(d):
         for k in ("su-pw", "su-pw2"):
             st.session_state.pop(k, None)
         go("items", _toast=f"انشأ حسابك يا {name.strip()}. باقي تحدد بيتك")
-
-
-def demo_list(d):
-    ui.md('<p class="hint">للعرض والتجربة: ادخل بحساب جاهز بدون كلمة سر، وبدّل بينها من أعلى الصفحة عشان تجرّب الطرفين.</p>')
-    for u in [x for x in d["users"] if x.get("demo")]:
-        extra = " · الوضع المبسّط" if u.get("simple") else " · نساء فقط" if u.get("womenOnly") else ""
-        if st.button(f"{u['name']}{extra}", key=f"demo-{u['id']}", width="stretch"):
-            login(u["id"])
-            go("items", _toast=f"دخلت بحساب {u['name']} التجريبي")
 
 
 def location_page():

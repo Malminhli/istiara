@@ -46,15 +46,12 @@ def page():
     with right:
         with st.container(key="box-photo"):
             ui.md("<b>صورة الغرض</b>")
-            if st.toggle("صورة تجريبية", key="add-demo"):
-                st.session_state["add-photo"] = f"ph:{cat}:{(name.strip() or 'صورة الغرض')[:18].replace(':', ' ')}:out"
-            else:
-                f = st.file_uploader("ارفع صورة", type=["jpg", "jpeg", "png", "webp"], key="add-file")
-                if f is not None and st.session_state.get("add-file-id") != f.file_id:
-                    st.session_state["add-photo"] = ui.save_upload(f)
-                    st.session_state["add-file-id"] = f.file_id
-                elif f is None:
-                    st.session_state.pop("add-photo", None)
+            f = st.file_uploader("ارفع صورة (اختياري)", type=["jpg", "jpeg", "png", "webp"], key="add-file")
+            if f is not None and st.session_state.get("add-file-id") != f.file_id:
+                st.session_state["add-photo"] = ui.save_upload(f)
+                st.session_state["add-file-id"] = f.file_id
+            elif f is None:
+                st.session_state.pop("add-photo", None)
             if st.session_state.get("add-photo"):
                 ui.md(f'<div class="bigpic"><img src="{ui.img_src(st.session_state["add-photo"])}" alt=""></div>')
         ui.md('<div class="callout"><b>ليش الصورة مهمة؟</b><p>الصورة تخلي جيرانك يعرفون الغرض قبل ما يطلبونه، وتصير أول صفحة في سيرته.</p></div>'

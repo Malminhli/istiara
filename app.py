@@ -2,6 +2,8 @@
 
 التشغيل:  streamlit run app.py
 """
+import os
+
 import streamlit as st
 
 from core import store, ui
@@ -10,7 +12,17 @@ from views import add, alerts, chat, item, items, login as auth, me as me_view, 
 
 st.set_page_config(page_title="استعارة", page_icon=":material/handshake:", layout="wide", initial_sidebar_state="collapsed")
 
-# قاعدة البيانات تنقرا من الملف كل مرة، عشان كل اللي فاتحين الموقع يشوفون نفس البيانات
+
+def database_url():
+    """رابط قاعدة البيانات من أسرار Streamlit (DATABASE_URL). بدونه تنحفظ البيانات في ملف على الجهاز."""
+    try:
+        return st.secrets.get("DATABASE_URL") or os.environ.get("DATABASE_URL")
+    except Exception:  # ما فيه ملف أسرار
+        return os.environ.get("DATABASE_URL")
+
+
+store.configure(database_url())
+# البيانات تنقرا كل مرة، عشان كل اللي فاتحين الموقع يشوفون نفس البيانات
 st.session_state.db = store.load()
 d = db()
 
@@ -24,60 +36,69 @@ if "s" in st.query_params:  # روابط قديمة كان فيها رمز ال�
 if "page" not in st.session_state:
     st.session_state.page = st.query_params.get("p", "items")
 
-u = me()
-guest = bool(u.get("guest"))
-no_home = not guest and not u.get("loc")
-ui.inject(simple=bool(not guest and u.get("simple")))
-cookie_script()
 
-# ---------- الشريط العلوي ----------
-with st.container(key="topbar", horizontal=True, vertical_alignment="center"):
-    hood = store.hood_of(d, u)
-    hood_html = f'<span class="hood">حي {ui.esc(hood)}، المدينة المنورة</span>' if hood and not no_home else ""
-    ui.md(f'<div class="topin"><span class="mark">استعارة<i></i></span>{hood_html}</div>')
-    st.space("stretch")
+def main():
+    u = me()
+    guest = bool(u.get("guest"))
+    no_home = not guest and not u.get("loc")
+    ui.inject(simple=bool(not guest and u.get("simple")))
+    cookie_script()
+
+    # ---------- الشريط العلوي ----------
+    with st.container(key="topbar", horizontal=True, vertical_alignment="center"):
+        hood = store.hood_of(d, u)
+        hood_html = f'<span class="hood">حي {ui.esc(hood)}، المدينة المنورة</span>' if hood and not no_home else ""
+        ui.md(f'<div class="topin"><span class="mark">استعارة<i></i></span>{hood_html}</div>')
+        st.space("stretch")
+        if guest:
+            ui.md('<div class="swl"><p>تتصفح كضيف</p></div>')
+            if st.button("سجّل دخول", key="ghost-top-login"):
+                go("auth", auth_tab="login")
+            if st.button("أنشئ حساب", key="teal-top-signup"):
+                go("auth", auth_tab="signup")
+        else:
+            ui.md(f'<div class="swl"><p>{ui.esc(u["name"])}</p></div>')
+
+    if msg := st.session_state.pop("_toast", None):
+        st.toast(msg)
+
+    page = st.session_state.page
+    if page == "auth" and guest:
+        auth.page()
+        st.stop()
+    if no_home:
+        auth.location_page()
+        st.stop()
+
+    # ---------- التبويبات ----------
     if guest:
-        ui.md('<div class="swl"><p>تتصفح كضيف</p></div>')
-        if st.button("سجّل دخول", key="ghost-top-login"):
-            go("auth", auth_tab="login")
-        if st.button("أنشئ حساب", key="teal-top-signup"):
-            go("auth", auth_tab="signup")
+        TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mizan", "الميزان")]
+        if page not in ("items", "item", "needs", "mizan"):  # طلباتي والمحادثات وحسابي تحتاج حساب
+            go("auth", auth_tab="login", _toast="هالصفحة تحتاج حساب")
     else:
-        ui.md(f'<div class="swl"><p>{ui.esc(u["name"])}</p></div>')
+        n_alerts = len(store.notes(d, u))
+        n_unread = store.unread_all(d, u["id"])
+        TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mine", "طلباتي"),
+                ("chats", "المحادثات" + (f" :red-background[{n_unread}]" if n_unread else "")), ("mizan", "الميزان"),
+                ("alerts", "التنبيهات" + (f" :red-background[{n_alerts}]" if n_alerts else "")), ("me", "حسابي")]
+        if u.get("simple"):
+            TABS = [t for t in TABS if t[0] in ("items", "mine", "chats", "me")]
+        if page == "auth":
+            page = st.session_state.page = "items"
+    current = {"item": "items", "add": "items"}.get(page, page)
+    with st.container(key="navbar", horizontal=True):
+        for key, label in TABS:
+            if st.button(label, key=("navon-" if key == current else "nav-") + key, type="tertiary"):
+                go(key)
 
-if msg := st.session_state.pop("_toast", None):
-    st.toast(msg)
+    VIEWS = {"items": items.page, "item": item.page, "add": add.page, "needs": needs.page, "mine": mine.page,
+             "chats": chat.page, "mizan": mizan.page, "alerts": alerts.page, "me": me_view.page}
+    VIEWS.get(page, items.page)()
+    ui.md('<p class="foot">استعارة · منصة لتبادل الأغراض بين جيران المدينة المنورة · فريق SoildX · حدود الأحياء من بيانات مفتوحة</p>')
 
-page = st.session_state.page
-if page == "auth" and guest:
-    auth.page()
-    st.stop()
-if no_home:
-    auth.location_page()
-    st.stop()
 
-# ---------- التبويبات ----------
-if guest:
-    TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mizan", "الميزان")]
-    if page not in ("items", "item", "needs", "mizan"):  # طلباتي والمحادثات وحسابي تحتاج حساب
-        go("auth", auth_tab="login", _toast="هالصفحة تحتاج حساب")
-else:
-    n_alerts = len(store.notes(d, u))
-    n_unread = store.unread_all(d, u["id"])
-    TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mine", "طلباتي"),
-            ("chats", "المحادثات" + (f" :red-background[{n_unread}]" if n_unread else "")), ("mizan", "الميزان"),
-            ("alerts", "التنبيهات" + (f" :red-background[{n_alerts}]" if n_alerts else "")), ("me", "حسابي")]
-    if u.get("simple"):
-        TABS = [t for t in TABS if t[0] in ("items", "mine", "chats", "me")]
-    if page == "auth":
-        page = st.session_state.page = "items"
-current = {"item": "items", "add": "items"}.get(page, page)
-with st.container(key="navbar", horizontal=True):
-    for key, label in TABS:
-        if st.button(label, key=("navon-" if key == current else "nav-") + key, type="tertiary"):
-            go(key)
-
-VIEWS = {"items": items.page, "item": item.page, "add": add.page, "needs": needs.page, "mine": mine.page,
-         "chats": chat.page, "mizan": mizan.page, "alerts": alerts.page, "me": me_view.page}
-VIEWS.get(page, items.page)()
-ui.md('<p class="foot">استعارة · منصة لتبادل الأغراض بين جيران المدينة المنورة · فريق SoildX · حدود الأحياء من بيانات مفتوحة</p>')
+try:
+    main()
+except store.Conflict:
+    st.session_state["_toast"] = "صار تحديث من جار ثاني بنفس اللحظة، فما انحفظ آخر شي سويته. جرّب مرة ثانية."
+    st.rerun()

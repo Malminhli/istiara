@@ -3,3 +3,4 @@ data/uploads/*
 !data/uploads/.gitkeep
 __pycache__/
 .venv/
+.streamlit/secrets.toml

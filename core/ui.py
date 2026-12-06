@@ -292,8 +292,8 @@ def ph_svg(cat, tag, tone="out"):
 
 @lru_cache(maxsize=256)
 def _file_uri(name):
-    p = store.UPLOADS / name
-    return "data:image/jpeg;base64," + base64.b64encode(p.read_bytes()).decode() if p.exists() else None
+    data = store.get_photo(name)
+    return "data:image/jpeg;base64," + base64.b64encode(data).decode() if data else None
 
 
 def img_src(photo):
@@ -322,7 +322,9 @@ def save_upload(f):
     im = Image.open(io.BytesIO(f.getvalue())).convert("RGB")
     im.thumbnail((640, 640))
     name = store.new_id("p") + ".jpg"
-    im.save(store.UPLOADS / name, "JPEG", quality=80)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=80)
+    store.put_photo(name, buf.getvalue())
     return name
 
 

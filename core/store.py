@@ -1,4 +1,8 @@
-"""قاعدة بيانات «استعارة»: ملف JSON واحد يتشاركه كل المستخدمين، مع الحسابات والمسافة ومنطق الطلبات."""
+"""قاعدة بيانات «استعارة»: الحسابات والمسافة ومنطق الطلبات.
+
+البيانات تنحفظ في قاعدة بيانات Postgres إذا فيه رابط (DATABASE_URL في أسرار Streamlit)،
+وإذا ما فيه (مثلاً وأنت تشغّله على جهازك) تنحفظ في ملف data/db.json.
+"""
 import hashlib
 import json
 import math
@@ -101,7 +105,48 @@ def empty() -> dict:
 
 
 # ---------- القراءة والكتابة ----------
+class Conflict(Exception):
+    """شخص ثاني حفظ تغييرات بنفس اللحظة. نعيد تحميل البيانات ونخلي المستخدم يحاول مرة ثانية بدل ما نمسح تعديله."""
+
+
+_DB = {"url": None, "engine": None, "tables": None}
+
+
+def configure(url: str | None):
+    """يحدد وين تنحفظ البيانات: رابط Postgres، أو None للملف."""
+    if url and url.startswith(("postgres://", "postgresql://")):
+        url = "postgresql+psycopg://" + url.split("://", 1)[1]
+    if url != _DB["url"]:
+        _DB.update(url=url, engine=None, tables=None)
+
+
+def _sql():
+    """يفتح الاتصال بقاعدة البيانات مرة وحدة، وينشئ الجداول إذا ما كانت موجودة."""
+    if _DB["engine"] is None:
+        import sqlalchemy as sa
+        eng = sa.create_engine(_DB["url"], pool_pre_ping=True, pool_recycle=240)
+        md = sa.MetaData()
+        state = sa.Table("istiara_state", md, sa.Column("id", sa.Integer, primary_key=True),
+                         sa.Column("data", sa.Text, nullable=False), sa.Column("version", sa.Integer, nullable=False))
+        photos = sa.Table("istiara_photos", md, sa.Column("name", sa.String(64), primary_key=True),
+                          sa.Column("data", sa.LargeBinary, nullable=False))
+        md.create_all(eng)
+        _DB.update(engine=eng, tables=(state, photos))
+    return _DB["engine"], _DB["tables"]
+
+
 def load() -> dict:
+    if _DB["url"]:
+        import sqlalchemy as sa
+        eng, (state, _) = _sql()
+        with eng.begin() as c:
+            row = c.execute(sa.select(state.c.data, state.c.version).where(state.c.id == 1)).first()
+            if row is None:
+                c.execute(sa.insert(state).values(id=1, data=json.dumps(empty(), ensure_ascii=False), version=1))
+                row = (json.dumps(empty()), 1)
+        data = json.loads(row[0])
+        data["_ver"] = row[1]
+        return data
     if DB_PATH.exists():
         try:
             data = json.loads(DB_PATH.read_text(encoding="utf-8"))
@@ -115,10 +160,42 @@ def load() -> dict:
 
 
 def save(db: dict) -> None:
+    payload = {k: v for k, v in db.items() if k != "_ver"}
+    if _DB["url"]:
+        import sqlalchemy as sa
+        eng, (state, _) = _sql()
+        ver = db.get("_ver", 0)
+        with eng.begin() as c:
+            res = c.execute(sa.update(state).where(state.c.id == 1, state.c.version == ver)
+                            .values(data=json.dumps(payload, ensure_ascii=False), version=ver + 1))
+        if res.rowcount != 1:
+            raise Conflict()
+        db["_ver"] = ver + 1
+        return
     fd, tmp = tempfile.mkstemp(dir=DATA, suffix=".json")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(db, f, ensure_ascii=False, indent=1)
+        json.dump(payload, f, ensure_ascii=False, indent=1)
     os.replace(tmp, DB_PATH)
+
+
+def put_photo(name: str, data: bytes) -> None:
+    if _DB["url"]:
+        import sqlalchemy as sa
+        eng, (_, photos) = _sql()
+        with eng.begin() as c:
+            c.execute(sa.insert(photos).values(name=name, data=data))
+        return
+    (UPLOADS / name).write_bytes(data)
+
+
+def get_photo(name: str) -> bytes | None:
+    if _DB["url"]:
+        import sqlalchemy as sa
+        eng, (_, photos) = _sql()
+        with eng.connect() as c:
+            return c.execute(sa.select(photos.c.data).where(photos.c.name == name)).scalar()
+    p = UPLOADS / name
+    return p.read_bytes() if p.exists() else None
 
 
 # ---------- الحسابات ----------

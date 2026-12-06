@@ -2,3 +2,5 @@ streamlit>=1.68
 folium>=0.17
 streamlit-folium>=0.28
 Pillow>=10.0
+sqlalchemy>=2.0
+psycopg[binary]>=3.1

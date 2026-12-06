@@ -4,6 +4,8 @@
 
 المشروع مكتوب كامل بـ **Python + Streamlit**، بنظام تصميم MSA وخط IBM Plex Sans Arabic.
 
+> توزيع المهام على الفريق وشرح كل ملف ودالة: [`TASKS.md`](TASKS.md)
+
 ## التشغيل (Arch Linux أو أي لينكس)
 
 ```bash

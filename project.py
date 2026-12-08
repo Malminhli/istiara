@@ -195,7 +195,7 @@ def ask_number(message, low, high):
         text = input(message).strip()
         if text.isdigit() and low <= int(text) <= high:
             return int(text)
-        print(f"  ⚠ اكتب رقم من {low} إلى {high}")
+        print(f"  اكتب رقم من {low} إلى {high}")
 
 
 def choose_from(title, options):
@@ -234,10 +234,10 @@ def signup_screen(data):
     hood = choose_from("وين ساكن؟", list(HOODS))
     error = create_account(data, username, name, password, hood)
     if error:
-        print("  ✗", error)
+        print("  " + error)
         return None
     save_data(data)
-    print("  ✓ تم إنشاء الحساب، حيّاك!")
+    print("  تم إنشاء الحساب، حيّاك!")
     return username.strip().lower()
 
 
@@ -245,9 +245,9 @@ def login_screen(data):
     print("\n===== تسجيل الدخول =====")
     username = login(data, input("اسم المستخدم: "), getpass("كلمة المرور: "))
     if username is None:
-        print("  ✗ اسم المستخدم أو كلمة المرور غلط")
+        print("  اسم المستخدم أو كلمة المرور غلط")
     else:
-        print(f"  ✓ أهلاً {data['users'][username]['name']}")
+        print(f"  أهلاً {data['users'][username]['name']}")
     return username
 
 
@@ -276,13 +276,13 @@ def user_menu(data, username):
     if choice == 1:
         name = input("اسم الغرض: ").strip()
         if not name:
-            print("  ✗ لازم تكتب اسم الغرض")
+            print("  لازم تكتب اسم الغرض")
             return username
         category = choose_from("التصنيف:", CATEGORIES)
         value = ask_number("قيمته التقريبية بالريال: ", 1, 100000)
         item = add_item(data, username, name, category, value)
         save_data(data)
-        print(f"  ✓ انضاف «{item['name']}»، ومبلغ الضمان {item['deposit']} ريال")
+        print(f"  انضاف «{item['name']}»، ومبلغ الضمان {item['deposit']} ريال")
 
     elif choice == 2:
         pairs = nearby_items(data, user["hood"], username)
@@ -295,12 +295,12 @@ def user_menu(data, username):
         item = find_item(data, ask_number("رقم الغرض: ", 1, 100000))
         reason = can_borrow(item, username)
         if reason:
-            print("  ✗", reason)
+            print("  " + reason)
         else:
             owner = data["users"][item["owner"]]
             borrow_item(item, username)
             save_data(data)
-            print(f"  ✓ استعرت «{item['name']}» من {owner['name']} (حي {owner['hood']})")
+            print(f"  استعرت «{item['name']}» من {owner['name']} (حي {owner['hood']})")
             print(f"    سلّمه مبلغ الضمان {item['deposit']} ريال، ويرجع لك لما ترجّع الغرض")
 
     elif choice == 4:
@@ -313,7 +313,7 @@ def user_menu(data, username):
             answer = input("لو ما استعرته، كنت بتشتريه؟ (نعم/لا): ").strip()
             return_item(data, picked, answer == "نعم")
             save_data(data)
-            print("  ✓ رجع الغرض لصاحبه، واسترجعت مبلغ الضمان")
+            print("  رجع الغرض لصاحبه، واسترجعت مبلغ الضمان")
 
     elif choice == 5:
         savings_report(data)
@@ -352,7 +352,7 @@ def main():
             savings_report(data)
         else:
             save_data(data)
-            print("مع السلامة 👋")
+            print("مع السلامة")
             break
 
 

@@ -76,9 +76,9 @@ def spot_map(center, point=None, hood=None, editable=True, zoom=None, label="ن�
     m = _base(center, zoom or (18 if point else 16))
     if d:
         for r in d["rings"]:
-            folium.Polygon(r, color="#137a6f", weight=3, fill=True, fill_color="#57e3d8", fill_opacity=0.08, interactive=False).add_to(m)
+            folium.Polygon(r, color="#1f5e45", weight=3, fill=True, fill_color="#c9a44c", fill_opacity=0.08, interactive=False).add_to(m)
     if point:
-        folium.Marker(point, icon=folium.Icon(color="purple", icon="home" if label == "بيتك" else "map-marker", prefix="fa"),
+        folium.Marker(point, icon=folium.Icon(color="darkgreen", icon="home" if label == "بيتك" else "map-marker", prefix="fa"),
                       tooltip=label if editable else "المكان").add_to(m)
     folium.LayerControl(position="topright").add_to(m)
     return m

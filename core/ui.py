@@ -59,7 +59,7 @@ RAWSHAN = 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;700&family=Reem+Kufi:wght@400;700&display=swap');
-:root{--v6:#1f5e45;--v5:#2a6f54;--v4:#3b7f63;--v7:#174a36;--v9:#10362a;--l50:#eef4f0;--l100:#eadfc8;--l200:#d3e2d9;--tint:#f3ecdd;--t4:#c9a44c;--t2:#e3cc8e;--t1:#f3e6c2;--t05:#faf3e1;--t7:#7a5a12;--t9:#5e4710;--r1:#fdebeb;--r2:#f2b8b5;--r7:#b3261e;--r9:#5a1f1b;--o1:#f6e6d6;--o7:#7a4b2a;--ink:#2b2118;--body:#3a2f25;--mut:#6b5d4e;--faint:#7d6f60;--page:#f8f4eb;--line:#e2d8c3;--s1:#1f5e45;--s2:#c9a44c;--s3:#7a4b2a;--s4:#8fae9c;--wood:#7a4b2a;--sand:#eadfc8;--gold:#c9a44c;--sh:0 2px 11px rgba(60,40,20,.08);--sans:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;--kufi:"Reem Kufi","IBM Plex Sans Arabic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--padx:PADX;--star:url("STAR");--rawshan:url("RAWSHAN")}
+:root{--v6:#1f5e45;--v5:#2a6f54;--v4:#3b7f63;--v7:#174a36;--v9:#10362a;--l50:#eef4f0;--l100:#eadfc8;--l200:#d3e2d9;--tint:#f3ecdd;--t4:#c9a44c;--t2:#e3cc8e;--t1:#f3e6c2;--t05:#faf3e1;--t7:#7a5a12;--t9:#5e4710;--r1:#fdebeb;--r2:#f2b8b5;--r7:#b3261e;--r9:#5a1f1b;--o1:#f6e6d6;--o7:#7a4b2a;--ink:#2b2118;--body:#3a2f25;--mut:#6b5d4e;--faint:#7d6f60;--page:#f8f4eb;--line:#e2d8c3;--s1:#1f5e45;--s2:#c9a44c;--s3:#7a4b2a;--s4:#8fae9c;--wood:#7a4b2a;--wood9:#4a2e1a;--wood1:#efe2d3;--woodl:#d8c4ad;--sand:#eadfc8;--gold:#c9a44c;--sh:0 2px 11px rgba(60,40,20,.08);--sans:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;--kufi:"Reem Kufi","IBM Plex Sans Arabic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--padx:PADX;--star:url("STAR");--rawshan:url("RAWSHAN")}
 html,body,.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:var(--page)!important}
 .stApp{direction:rtl;color:var(--body);font-family:var(--sans)}
 .stApp p,.stApp label,.stApp input,.stApp textarea,.stApp button,.stApp li,.stApp td,.stApp th,.stApp dt,.stApp dd,.stApp b{font-family:var(--sans)!important}
@@ -253,9 +253,9 @@ a{color:var(--v6)}
 [data-testid="stToast"]{background:var(--ink)!important;color:#fff!important;border-radius:12px!important}
 [data-testid="stToast"] p{color:#fff!important;font-weight:700!important}
 /* ---- هوية المدينة: النجمة الثمانية والرواشين ---- */
-.st-key-topbar{background:var(--v9) var(--star) 0 0/72px 72px!important}
+.st-key-topbar{background:var(--wood9) var(--star) 0 0/72px 72px!important}
 .station,.st-key-hero{background-color:var(--v6)!important;background-image:var(--star)!important;background-size:96px 96px!important;padding-bottom:calc(clamp(28px,5vw,56px) + 16px)!important}
-.station::after,.st-key-hero::after{content:"";position:absolute;inset:auto 0 0 0;height:16px;background:var(--wood) var(--rawshan) 0 0/16px 16px;border-top:2px solid var(--gold);z-index:2}
+.station::after,.st-key-hero::after{content:"";position:absolute;inset:auto 0 0 0;height:20px;background:var(--wood) var(--rawshan) 0 0/20px 20px;border-top:2px solid var(--gold);z-index:2}
 .tq{background:var(--gold);clip-path:polygon(50% 0,64% 21%,85% 15%,79% 36%,100% 50%,79% 64%,85% 85%,64% 79%,50% 100%,36% 79%,15% 85%,21% 64%,0 50%,21% 36%,15% 15%,36% 21%);border-radius:0;width:64px;height:64px;top:-22px;left:-18px}
 .px{display:none}
 .glass .lbl{color:var(--gold)}
@@ -263,6 +263,19 @@ a{color:var(--v6)}
 .st-key-navbar{border-bottom:2px solid var(--sand)}
 .stApp .st-key-navbar [class*="st-key-navon"] .stButton button{border-bottom-color:var(--gold)!important}
 .foot{border-top:1px solid var(--line);margin-top:8px}
+/* ---- لمسات البني الخشبي ---- */
+.stApp h2{color:var(--wood9)!important}
+.meta{color:var(--wood)}
+.pill{background:var(--wood1);color:var(--wood9)}
+.stButton button,.stFormSubmitButton button,.stLinkButton a,[data-testid="stPopover"] button{border-color:var(--woodl)!important;color:var(--wood)!important}
+.stButton button:hover,.stFormSubmitButton button:hover{border-color:var(--wood)!important}
+.stApp [class*="st-key-chips"] .stButton button{border-color:var(--woodl)!important;color:var(--wood9)!important}
+.stApp [class*="st-key-seg"] .stButton button{color:var(--wood)!important}
+.stApp .st-key-navbar .stButton button{color:var(--wood)!important}
+[class*="st-key-card-"]{border-color:var(--wood1)}
+[class*="st-key-card-"]:hover{border-color:var(--woodl)}
+.callout{background:var(--wood1)}
+.foot{color:var(--wood)}
 @media(max-width:640px){.bar{grid-template-columns:minmax(0,1fr) max-content}.bar .track{grid-column:1/-1;grid-row:2}.steps li{flex-direction:column;align-items:flex-start;gap:4px;font-size:13px}.ba{grid-template-columns:minmax(0,1fr)}.msg{max-width:88%}.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 """.replace("PADX", PADX).replace("STAR", STAR).replace("RAWSHAN", RAWSHAN)

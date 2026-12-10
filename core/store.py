@@ -5,6 +5,7 @@
 """
 import hashlib
 import json
+import threading
 import math
 import os
 import re
@@ -136,17 +137,39 @@ def _sql():
     return _DB["engine"], _DB["tables"]
 
 
+# نسخة من البيانات في ذاكرة السيرفر: كل الحفظ يمر من هنا، فما نحتاج نجيبها من قاعدة البيانات مع كل ضغطة.
+# نتأكد منها من القاعدة كل CACHE_SECONDS ثانية (لو أحد عدّل من مكان ثاني)، والحفظ نفسه محمي برقم النسخة (Conflict).
+CACHE_SECONDS = 20
+_CACHE = {"ver": None, "text": None, "at": 0.0}
+_LOCK = threading.Lock()
+
+
+def _remember(text, ver):
+    with _LOCK:
+        _CACHE.update(ver=ver, text=text, at=time.monotonic())
+
+
+def forget_cache():
+    with _LOCK:
+        _CACHE.update(ver=None, text=None, at=0.0)
+
+
 def load() -> dict:
     if _DB["url"]:
-        import sqlalchemy as sa
-        eng, (state, _) = _sql()
-        with eng.begin() as c:
-            row = c.execute(sa.select(state.c.data, state.c.version).where(state.c.id == 1)).first()
-            if row is None:
-                c.execute(sa.insert(state).values(id=1, data=json.dumps(empty(), ensure_ascii=False), version=1))
-                row = (json.dumps(empty()), 1)
-        data = json.loads(row[0])
-        data["_ver"] = row[1]
+        with _LOCK:
+            text, ver, at = _CACHE["text"], _CACHE["ver"], _CACHE["at"]
+        if text is None or time.monotonic() - at > CACHE_SECONDS:
+            import sqlalchemy as sa
+            eng, (state, _) = _sql()
+            with eng.begin() as c:
+                row = c.execute(sa.select(state.c.data, state.c.version).where(state.c.id == 1)).first()
+                if row is None:
+                    c.execute(sa.insert(state).values(id=1, data=json.dumps(empty(), ensure_ascii=False), version=1))
+                    row = (json.dumps(empty()), 1)
+            text, ver = row[0], row[1]
+            _remember(text, ver)
+        data = json.loads(text)  # نسخة جديدة لكل تشغيل، فالتعديلات اللي ما انحفظت ما تأثر على غيرها
+        data["_ver"] = ver
         return data
     if DB_PATH.exists():
         try:
@@ -166,12 +189,15 @@ def save(db: dict) -> None:
         import sqlalchemy as sa
         eng, (state, _) = _sql()
         ver = db.get("_ver", 0)
+        text = json.dumps(payload, ensure_ascii=False)
         with eng.begin() as c:
             res = c.execute(sa.update(state).where(state.c.id == 1, state.c.version == ver)
-                            .values(data=json.dumps(payload, ensure_ascii=False), version=ver + 1))
+                            .values(data=text, version=ver + 1))
         if res.rowcount != 1:
+            forget_cache()  # أحد ثاني حفظ قبلنا: المرة الجاية نجيب الجديد من القاعدة
             raise Conflict()
         db["_ver"] = ver + 1
+        _remember(text, ver + 1)
         return
     fd, tmp = tempfile.mkstemp(dir=DATA, suffix=".json")
     with os.fdopen(fd, "w", encoding="utf-8") as f:

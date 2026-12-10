@@ -110,7 +110,7 @@ def main():
         if "auth" in st.query_params:  # تبويب الدخول/الحساب الجديد ما له داعي في الرابط بعد ما دخل
             del st.query_params["auth"]
     current = {"item": "items", "add": "items"}.get(page, page)
-    with st.container(key="navbar"):
+    with st.container(key="navbar", horizontal=True):
         if clicked := widgets.nav(TABS, current, badges):
             # نفس go(clicked) بس بدون إعادة تشغيل زيادة: الصفحة الجديدة تنرسم في نفس الدورة
             page = st.session_state.page = clicked

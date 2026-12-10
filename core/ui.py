@@ -564,7 +564,15 @@ def _tone_css():
     return "\n".join(out)
 
 
-CSS = CSS.replace("FXCSS", _FX.replace("CHIPS", _tone_css()) + _LUX)
+# الجوال: نوقف الحركات اللي تدور بلا نهاية والضبابية (blur)، لأنها تشغّل المعالج طول الوقت وتثقّل التمرير.
+_PHONE_PERF = """
+@media (max-width:640px){
+.station::before,.st-key-hero::before,.tq,.glass .lbl::before,.stApp [class*="st-key-teal"] .stButton button::after{animation:none!important}
+.st-key-navbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#fff!important}
+.glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(42,19,97,.55)!important}
+}
+"""
+CSS = CSS.replace("FXCSS", _FX.replace("CHIPS", _tone_css()) + _LUX + _PHONE_PERF)
 
 # الوضع المبسط: خط أكبر، وأزرار أعلى، والأغراض في عمود واحد على الجوال عشان الخط الكبير ياخذ راحته
 SIMPLE_CSS = """<style>.stApp p,.stApp li{font-size:19px!important}.stButton button{font-size:19px!important;min-height:56px}.cb h3{font-size:21px!important}.meta{font-size:15px}.hint{font-size:17px}.own{font-size:16px}.pill{font-size:15px}

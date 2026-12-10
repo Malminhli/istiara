@@ -594,7 +594,8 @@ _PHONE_PERF = """
 @media (prefers-reduced-motion:reduce){[class*="st-key-page-"],[class*="st-key-page-"] *,.st-key-navbar *{animation:none!important}}
 
 /* ---- الظهور مع النزول ---- */
-.rv{opacity:0;transform:translateY(30px) scale(.985);filter:blur(2px);transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms),transform .8s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms),filter .8s ease var(--rv-d,0ms);animation:none!important}
+.rv{opacity:0;transform:translateY(30px) scale(.985);filter:blur(2px);transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms),transform .8s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms),filter .8s ease var(--rv-d,0ms)}
+.rv:not(.rv-in){animation:none!important}
 .rv.rv-in{opacity:1;transform:none;filter:none}
 #rv-progress{position:fixed;top:0;right:0;left:0;height:3px;z-index:100000;background:linear-gradient(270deg,var(--t4),var(--v6) 70%,var(--v9));transform:scaleX(0);transform-origin:right;pointer-events:none;transition:transform .1s linear}
 #rv-top{position:fixed;left:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:100000;width:46px;height:46px;border-radius:50%;border:0;background:var(--v6);color:#fff;font:700 22px/1 var(--sans);box-shadow:0 10px 24px -8px rgba(42,19,97,.6);opacity:0;transform:translateY(16px) scale(.8);transition:opacity .3s ease,transform .3s cubic-bezier(.3,1.4,.5,1);pointer-events:none;cursor:pointer}
@@ -621,6 +622,31 @@ _PHONE_PERF = """
 .step:active,.why .w:active{transform:scale(.98)}
 @media (max-width:900px){.steps4,.why{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important;filter:none!important}}
+/* ---- بطاقات «كيف تشتغل» و«ليش استعارة» تتحرك ---- */
+/* ليش استعارة: التدرج يتموّج، والمربع الشفاف يدور ويطفو، ولمعة تمر كل شوي */
+.why .w{background-size:220% 220%!important;animation:mv-grad 9s ease-in-out infinite,mv-bob 6s ease-in-out infinite}
+.why .w1{animation-delay:0s,0s}.why .w2{animation-delay:-2s,-1.5s}.why .w3{animation-delay:-4s,-3s}.why .w4{animation-delay:-6s,-4.5s}
+.why .w::after{animation:mv-spin 14s linear infinite}
+.why .w::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 48%,transparent 66%);transform:translateX(120%);animation:mv-sweep 5.5s ease-in-out infinite;pointer-events:none}
+.why .w2::before{animation-delay:1.4s}.why .w3::before{animation-delay:2.8s}.why .w4::before{animation-delay:4.2s}
+.why .w b,.why .w span{z-index:1}
+@keyframes mv-grad{0%,100%{background-position:0% 30%}50%{background-position:100% 70%}}
+@keyframes mv-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes mv-spin{from{transform:rotate(20deg)}to{transform:rotate(380deg)}}
+@keyframes mv-sweep{0%,55%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+/* كيف تشتغل: الأيقونة تتمايل، والرقم الكبير ينبض، وحد ملوّن يمشي حول البطاقة */
+.step .ic{animation:mv-wiggle 4s ease-in-out infinite}
+.step:nth-child(2) .ic{animation-delay:-1s}.step:nth-child(3) .ic{animation-delay:-2s}.step:nth-child(4) .ic{animation-delay:-3s}
+.step::before{animation:mv-num 4s ease-in-out infinite}
+.step:nth-child(2)::before{animation-delay:-1s}.step:nth-child(3)::before{animation-delay:-2s}.step:nth-child(4)::before{animation-delay:-3s}
+.step::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--mv-a,0deg),transparent 0 70%,var(--t4) 80%,var(--v6) 90%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:mv-ring 5s linear infinite;pointer-events:none}
+.step:nth-child(2)::after{animation-delay:-1.25s}.step:nth-child(3)::after{animation-delay:-2.5s}.step:nth-child(4)::after{animation-delay:-3.75s}
+@property --mv-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes mv-ring{to{--mv-a:360deg}}
+@keyframes mv-wiggle{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4px) rotate(-6deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-2px) rotate(5deg)}}
+@keyframes mv-num{0%,100%{transform:translateY(0);color:var(--l50)}50%{transform:translateY(4px);color:var(--l200)}}
+@media (prefers-reduced-motion:reduce){.why .w,.why .w::after,.why .w::before,.step .ic,.step::before,.step::after{animation:none!important}}
+
 """
 CSS = CSS.replace("FXCSS", _FX.replace("CHIPS", _tone_css()) + _LUX + _PHONE_PERF)
 

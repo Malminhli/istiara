@@ -27,7 +27,7 @@ def page():
     top = max(m["fsar"], 1)
     with st.container(key="box-honest"):
         ui.md('<h2>الحساب الصادق مقابل الحساب المبالغ</h2><p class="hint">أغلب المنصات تعتبر كل استعارة شراء انلغى. إحنا نحسب بس اللي قالوا «بشتري واحد».</p>'
-              + ui.bar("الحساب المبالغ", "كل استعارة = شراء", 100, f"{m['fsar']:,} ريال", "#d9cbb0")
+              + ui.bar("الحساب المبالغ", "كل استعارة = شراء", 100, f"{m['fsar']:,} ريال", "#c9c4d9")
               + ui.bar("الحساب الصادق", "بس جواب «بشتري واحد»", m["sar"] / top * 100, f"{m['sar']:,} ريال"))
     with st.container(key="box-answers"):
         rows = "".join(ui.bar(store.ANS[k], f"{m[k]} من {m['total']} استعارة", m[k] / m["total"] * 100,

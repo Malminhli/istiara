@@ -1,7 +1,7 @@
-"""حسابي: النقاط والأوسمة، والاهتمامات الخاصة، وتعديل الاسم وموقع البيت، والإعدادات (الوضع المبسط، نساء فقط)، ودعوة الأقارب، وأغراضي، والقاموس، وأدوات العرض."""
+"""حسابي: النقاط والأوسمة، والاهتمامات الخاصة، وإعدادات الحساب (الصورة والاسم وكلمة السر)، وموقع البيت، والإعدادات (الوضع المبسط، نساء فقط)، ودعوة الأقارب، وأغراضي، والقاموس، وأدوات العرض."""
 import streamlit as st
 
-from core import orgs, rewards, store, ui
+from core import account, avatars, orgs, rewards, store, theme, ui
 from core.session import commit, db, go, logout, me
 from views.common import grid, home_picker
 from views.login import save_location
@@ -13,8 +13,7 @@ def page():
     lent = sum(1 for r in d["reqs"] if r["status"] == "returned" and (store.item(d, r["item"]) or {}).get("owner") == u["id"])
     bor = sum(1 for r in d["reqs"] if r["status"] == "returned" and r["borrower"] == u["id"])
     rs = rewards.stats(d, u["id"])
-    initial = u["name"].replace("أبو ", "").replace("أم ", "")[:1]
-    ui.station(f'<div class="prof"><div class="avatar" aria-hidden="true">{ui.esc(initial)}</div><div><h1>{ui.esc(u["name"])}</h1>{orgs.badge_html(u)}'
+    ui.station(f'<div class="prof">{avatars.html(u, size=104)}<div><h1>{ui.esc(u["name"])}</h1>{orgs.badge_html(u)}'
                f'<p class="sub" style="margin-top:4px!important">{ui.esc(u.get("home") or "")} · {ui.hood_label(hood)}{" · @" + ui.esc(u["user"]) if u.get("user") else ""}</p><div class="pstats">'
                f'<div><b>{store.avg_rating(d, u["id"]) or "—"}</b><span>تقييمك من 5</span></div><div><b>{lent}</b><span>مرة سلّفت</span></div>'
                f'<div><b>{bor}</b><span>مرة استعرت</span></div><div><b>{rs["points"]:,}</b><span>نقطة</span></div></div></div></div>')
@@ -25,6 +24,7 @@ def page():
         if simple != bool(u.get("simple")):
             u["simple"] = simple
             commit("تفعّل" if simple else "انطفى")
+        theme.toggle("thm-me", "الوضع الليلي")
         if u["g"] == "f":
             wo = st.toggle("نساء فقط: تشوفين أغراض النساء بس، وأغراضك الجديدة تنعرض للنساء", value=bool(u.get("womenOnly")), help=ui.TERMS["women"][1])
             if wo != bool(u.get("womenOnly")):
@@ -32,7 +32,7 @@ def page():
                 commit("تفعّل" if wo else "انطفى")
         ui.md(f'<p><b>بيتك: {ui.esc(u.get("home") or "")}، {ui.hood_label(hood)}</b></p><p class="hint">حددته بالضبط على الخريطة. جيرانك يشوفون كم يبعد عنهم بس، مو مكانه.</p>')
         with st.container(horizontal=True):
-            if st.button("عدّل اسمك وموقع بيتك"):
+            if st.button("عدّل موقع بيتك"):
                 st.session_state["show-hood"] = not st.session_state.get("show-hood", False)
                 st.rerun()
             if st.button("اطلع من الحساب", key="me-out"):
@@ -56,13 +56,10 @@ def page():
         if mine:
             ui.md('<ul class="list">' + "".join(f"<li>{ui.esc(x['who'])} · {store.fmt_short(x['on'])}</li>" for x in mine) + "</ul>")
     rewards_box(d, u, rs)
+    account_box(d, u)
     if st.session_state.get("show-hood"):
         with st.container(key="box-home"):
-            ui.md("<h2>عدّل بياناتك</h2>")
-            name = st.text_input("اسمك", value=u["name"], max_chars=30, key="me-name")
-            if name.strip() and name.strip() != u["name"] and st.button("احفظ الاسم", key="me-name-save"):
-                u["name"] = name.strip()
-                commit("تغيّر اسمك")
+            ui.md("<h2>عدّل موقع بيتك</h2>")
             res = home_picker("home", {"loc": u.get("loc"), "hood": u.get("hood"), "home": u.get("home")})
             save_location(d, u, res, "احفظ موقع بيتي")
     my_items = [i for i in d["items"] if i["owner"] == u["id"]]
@@ -136,3 +133,71 @@ def interests_box(d, u):
         if ints and st.button("امسح اهتماماتي", key="me-clear-ints"):
             rewards.clear_interests(d, u["id"])
             commit("انمسحت اهتماماتك")
+
+
+def account_box(d, u):
+    """إعدادات الحساب: الصورة، والاسم (أو اسم المنشأة)، وكلمة السر."""
+    org = orgs.is_org(u)
+    with st.container(key="box-account"):
+        ui.md(ui.section("إعدادات الحساب", "حسابك", "صورتك واسمك يطلعون لجيرانك في الأغراض والمحادثات والميزان."))
+        left, right = st.columns(2, gap="large")
+        with left:
+            photo_box(d, u, org)
+            with st.form("acc-name", border=False):
+                name = st.text_input("اسم المنشأة" if org else "اسمك", value=u["name"], max_chars=account.NAME_MAX,
+                                     help=f"من {account.NAME_MIN} إلى {account.NAME_MAX} حرف. هذا الاسم اللي يشوفه الناس.")
+                save = st.form_submit_button("احفظ الاسم", type="primary")
+                if save:
+                    e = account.change_name(d, u["id"], name)
+                    if e:
+                        ui.md(f'<p class="err">{ui.esc(e)}</p>')
+                    else:
+                        commit("تغيّر اسم المنشأة" if org else "تغيّر اسمك")
+        with right:
+            ui.md('<h3>كلمة السر</h3><p class="hint">عشان نتأكد إنه أنت، اكتب كلمة السر الحالية أول.</p>')
+            with st.form("acc-pw", border=False, clear_on_submit=True):
+                old = st.text_input("كلمة السر الحالية", type="password", autocomplete="current-password")
+                new = st.text_input("كلمة السر الجديدة", type="password", autocomplete="new-password",
+                                    help=f"{account.PW_MIN} خانات أو أكثر.")
+                again = st.text_input("أكّد كلمة السر الجديدة", type="password", autocomplete="new-password")
+                if st.form_submit_button("غيّر كلمة السر", type="primary"):
+                    e = account.change_password(d, u["id"], old, new, again)
+                    if e:
+                        ui.md(f'<p class="err">{ui.esc(e)}</p>')
+                    else:
+                        commit("تغيّرت كلمة السر. استخدم الجديدة المرة الجاية.")
+
+
+def photo_box(d, u, org):
+    """«غيّر صورتك»: ترفع صورة (نقصها مربع ونصغّرها)، أو ترجع للأفتار التلقائي."""
+    ui.md(f"<h3>{'شعار المنشأة' if org else 'صورتك'}</h3>")
+    has = bool(u.get("avatar"))
+    now = "صورتك المرفوعة." if has else ("الشعار التلقائي للمنشآت." if org else "الأفتار التلقائي لحسابك.")
+    ui.md(f'<div class="avprev">{avatars.html(u, size=88)}<p class="hint">{now} تقدر ترفع صورة PNG أو JPG أو WEBP، '
+          'أقل من 3 ميقا، ونقصها مربع من النص.</p></div>')
+    v = st.session_state.get("av-v", 0)  # نغيّر المفتاح بعد الحفظ عشان يفضى مكان الرفع
+    f = st.file_uploader("غيّر الشعار" if org else "غيّر صورتك", type=avatars.TYPES, key=f"av-up-{v}", max_upload_size=3)
+    if f is not None:
+        data = f.getvalue()
+        try:
+            out = avatars.process(data)
+        except ValueError as e:
+            ui.md(f'<p class="err">{ui.esc(e)}</p>')
+            out = None
+        if out:
+            ui.md(f'<div class="avprev">{avatars.html(u, size=88, src=avatars.preview_uri(out))}'
+                  '<p class="hint">كذا بتطلع صورتك. تطلع لجيرانك في الأغراض والمحادثات.</p></div>')
+            with st.container(horizontal=True):
+                if st.button("احفظ الصورة", type="primary", key="av-save"):
+                    e = avatars.set_photo(d, u["id"], data)
+                    if e:
+                        ui.md(f'<p class="err">{ui.esc(e)}</p>')
+                    else:
+                        st.session_state["av-v"] = v + 1
+                        commit("تغيّرت صورتك")
+                if st.button("لا، خلها مثل ما هي", key="av-cancel"):
+                    st.session_state["av-v"] = v + 1
+                    st.rerun()
+    if has and st.button("ارجع للأفتار التلقائي", key="av-reset"):
+        if avatars.clear_photo(d, u["id"]):
+            commit("رجعت للأفتار التلقائي")

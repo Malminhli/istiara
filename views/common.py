@@ -108,9 +108,9 @@ def view_location(loc, title=""):
 
 def item_card(it, prefix="g"):
     """بطاقة الغرض بنفس شكل نسخة HTML، والبطاقة كلها تنضغط."""
-    from core import orgs  # شارة «منشأة» أو «من استعارة» لصاحب الغرض
+    from core import avatars, orgs  # شارة «منشأة» أو «من استعارة»، وأفتار صاحب الغرض
     d, u = db(), me()
-    badge = ""
+    badge = av = ""
     if it["owner"] == u["id"]:
         owner = "غرضك"
     else:
@@ -118,10 +118,11 @@ def item_card(it, prefix="g"):
         ou = store.user(d, it["owner"])
         owner = ou["name"] + (f" · يبعد {far}" if far else "")
         badge = orgs.badge_html(ou)
+        av = avatars.html(ou, size=28, ring=False)
     badge = f'<div style="margin-top:2px">{badge}</div>' if badge else ""
     with st.container(key=f"card-{prefix}-{it['id']}"):
         ui.md(f'<div class="card-in"><div class="pic">{ui.pic(it)}</div><div class="cb"><div class="meta">{store.CATS[it["cat"]]["n"]}</div>'
-              f'<h3>{ui.esc(it["name"])}</h3><p class="own">{ui.esc(owner)}</p>{badge}{ui.tags(d, it)}</div></div>')
+              f'<h3>{ui.esc(it["name"])}</h3><p class="own" style="display:flex;align-items:center;gap:6px">{av}{ui.esc(owner)}</p>{badge}{ui.tags(d, it)}</div></div>')
         if st.button(f"افتح {it['name']}", key=f"open-{prefix}-{it['id']}"):
             go("item", item=it["id"])
 

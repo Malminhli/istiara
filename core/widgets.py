@@ -30,50 +30,25 @@ def _icon(name):
     return f":material/{name}:" if name else None
 
 
-# ---------- حفظ الاختيار في الرابط ----------
-def _url(key, keys, current):
-    """الاختيار ينحفظ في الرابط (?cat=tools)، فلو حدّث الصفحة يرجع نفس الفلتر.
-    يرجع القيمة من الرابط مرة وحدة بس: أول ما ينرسم الزر في الصفحة اللي انفتح عليها الموقع."""
-    done = st.session_state.setdefault("_wg_url", set())
-    q = st.query_params.get(key)
-    if key not in done:
-        done.add(key)
-        boot = st.session_state.get("_boot_page")
-        if boot and boot == st.session_state.get("page") and q in keys and q != current:
-            return q
-    default = keys[0] if keys else None
-    if current == default or current not in keys:
-        if q is not None and current == default:
-            del st.query_params[key]
-    elif q != current:
-        st.query_params[key] = current
-    return None
-
-
+# ---------- الاختيار والرابط ----------
+# الاختيار ينحفظ في session_state بس. الرابط (?cat=tools) يكتبه core.session.sync_url() في آخر الدورة،
+# ويرجع منه core.session.from_url() أول ما ينفتح الموقع ومع زر الرجوع في المتصفح.
 def _pick(key, val, default):
     """on_click: نغيّر الاختيار قبل ما تنرسم الصفحة، فما نحتاج إعادة تشغيل ثانية."""
     st.session_state[STATE.get(key, key)] = val
-    if val == default:
-        st.query_params.pop(key, None)
-    else:
-        st.query_params[key] = val
 
 
 def _buttons(prefix, key, options, current, icons=None):
     keys = [v for v, _ in options]
-    restored = _url(key, keys, current)
-    if restored:
-        st.session_state[STATE.get(key, key)] = restored
-        current = restored
     for val, label in options:
         st.button(label, key=f"{prefix}{key}-{val}", type="primary" if val == current else "secondary",
                   icon=_icon((icons or {}).get(val)), on_click=_pick, args=(key, val, keys[0]))
-    return restored
+    return None
 
 
 # ---------- مفتاح التبديل ----------
 def seg(options, current, key):
-    """يرجّع المفتاح اللي رجع من الرابط أول مرة (إن وجد)، وغير كذا None: الضغطة نفسها تغيّر الاختيار في on_click."""
+    """يرجّع None دايم: الضغطة نفسها تغيّر الاختيار في on_click (الصفحات القديمة تتعامل مع القيمة لو رجعت شي)."""
     with st.container(key=f"seg{key}", horizontal=True):
         return _buttons("seg", key, options, current)
 
@@ -86,8 +61,8 @@ def chips(options, current, key):
 
 # ---------- الشريط العلوي ----------
 def _go(page):
+    """on_click للتبويب: الرابط الجديد ينكتب في آخر الدورة، فيصير خطوة في تاريخ المتصفح."""
     st.session_state.page = page
-    st.query_params["p"] = page
 
 
 def nav(tabs, current, badges=None):

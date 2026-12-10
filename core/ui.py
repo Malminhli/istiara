@@ -720,6 +720,11 @@ REVEAL_JS = """
 
 def inject(simple=False):
     st.markdown(CSS, unsafe_allow_html=True)
+    # داخل الدالة عشان ما يصير استيراد دائري (هالوحدات تستورد ui)
+    from core import avatars, backgrounds, theme
+    theme.inject()
+    backgrounds.inject()
+    avatars.inject()
     # الظهور مع النزول، وشريط التقدم، وزر «لفوق»: سكربت واحد للصفحة كلها، وما ياخذ مكان
     st.html(f"<script>{REVEAL_JS}</script>", unsafe_allow_javascript=True)
     if simple:

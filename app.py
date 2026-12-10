@@ -6,10 +6,22 @@ import os
 
 import streamlit as st
 
-from core import celebrate, store, ui, widgets
-from core.session import COOKIE, cookie_script, db, go, me, restore_guest_area, set_guest_area
+from core import avatars, celebrate, fx, store, theme, ui, widgets
+from core.session import (COOKIE, cookie_script, db, from_url, go, history_script, is_history_nav, me, restore_guest_area,
+                          set_guest_area, sync_url)
 from streamlit_js_eval import streamlit_js_eval
 from views import add, alerts, chat, item, items, login as auth, me as me_view, mine, mizan, needs
+
+_front = []  # app.py ينعاد تشغيله كل دورة، فهالقائمة تبدأ فاضية كل مرة
+
+
+def front_scripts():
+    """حركة اللمس (core/fx.py) وسكربت زر الرجوع: مرة وحدة في كل دورة، وبدري قبل أي تغيير في الرابط."""
+    if not _front:
+        _front.append(1)
+        fx.inject()
+        history_script()
+
 
 READ_COOKIE = f"(document.cookie.split('; ').find(c => c.startsWith('{COOKIE}=')) || '{COOKIE}=').split('=')[1]"
 
@@ -33,6 +45,7 @@ d = db()
 # Streamlit Cloud ما يوصّل الكوكيز للبايثون، فنقراها بجافاسكربت من المتصفح نفسه (أول مرة بس في كل جلسة).
 if "uid" not in st.session_state and "_cookie" not in st.session_state and "_ck_read" not in st.session_state:
     ui.inject()
+    front_scripts()
     with st.container(key="cookiejar"):
         token = streamlit_js_eval(js_expressions=READ_COOKIE, key="ck-read")
     if token is None and not st.session_state.get("_ck_wait"):
@@ -45,9 +58,9 @@ if "uid" not in st.session_state and "_cookie" not in st.session_state and "_ck_
         st.session_state.uid = uid
 if "s" in st.query_params:  # روابط قديمة كان فيها رمز الجلسة
     del st.query_params["s"]
-if "page" not in st.session_state:
-    st.session_state.page = st.query_params.get("p", "items")
-    st.session_state["_boot_page"] = st.session_state.page  # الصفحة اللي انفتح عليها الموقع: فلاترها ترجع من الرابط
+if "page" not in st.session_state or is_history_nav():
+    # أول ما ينفتح الموقع، أو ضغط رجوع/تقدم في المتصفح: الصفحة وفلاترها من الرابط
+    from_url()
 restore_guest_area()  # الضيف اللي اختار حيّه قبل، ينحفظ اختياره في الرابط
 
 
@@ -57,6 +70,7 @@ def main():
     no_home = not guest and not u.get("loc")
     no_area = guest and not u.get("loc")  # ضيف لسه ما اختار حيّه
     ui.inject(simple=bool(not guest and u.get("simple")))
+    front_scripts()
     cookie_script()
 
     # ---------- الشريط العلوي ----------
@@ -65,6 +79,7 @@ def main():
         hood_html = f'<span class="hood">{ui.hood_label(hood)}، المدينة المنورة</span>' if not (no_home or no_area) else ""
         ui.md(f'<div class="topin"><span class="mark">استعارة<i></i></span>{hood_html}</div>')
         st.space("stretch")
+        theme.toggle("thm-top")
         if guest:
             if not no_area and st.button("غيّر الحي", key="ghost-top-area", type="tertiary"):
                 set_guest_area(None, None)
@@ -75,7 +90,10 @@ def main():
             if st.button("أنشئ حساب", key="teal-top-signup"):
                 go("auth", auth_tab="signup")
         else:
-            ui.md(f'<div class="swl"><p>{ui.esc(u["name"])}</p></div>')
+            with st.container(key="topme", horizontal=True, vertical_alignment="center"):
+                ui.md(f'<div class="topme">{avatars.html(u, size=36)}<span class="topme-n">{ui.esc(u["name"])}</span></div>')
+                if st.button(f"حسابي: {u['name']}", key="topme-go"):
+                    go("me")
 
     if msg := st.session_state.pop("_toast", None):
         st.toast(msg)
@@ -85,13 +103,13 @@ def main():
     page = st.session_state.page
     if page == "auth" and guest:
         auth.page()
-        st.stop()
+        return
     if no_area:
         auth.start_page()
-        st.stop()
+        return
     if no_home:
         auth.location_page()
-        st.stop()
+        return
 
     # ---------- التبويبات ----------
     if guest:
@@ -107,14 +125,11 @@ def main():
             TABS = [t for t in TABS if t[0] in ("items", "mine", "chats", "me")]
         if page == "auth":
             page = st.session_state.page = "items"
-        if "auth" in st.query_params:  # تبويب الدخول/الحساب الجديد ما له داعي في الرابط بعد ما دخل
-            del st.query_params["auth"]
     current = {"item": "items", "add": "items"}.get(page, page)
     with st.container(key="navbar", horizontal=True):
         if clicked := widgets.nav(TABS, current, badges):
             # نفس go(clicked) بس بدون إعادة تشغيل زيادة: الصفحة الجديدة تنرسم في نفس الدورة
             page = st.session_state.page = clicked
-            st.query_params["p"] = clicked
 
     VIEWS = {"items": items.page, "item": item.page, "add": add.page, "needs": needs.page, "mine": mine.page,
              "chats": chat.page, "mizan": mizan.page, "alerts": alerts.page, "me": me_view.page}
@@ -126,6 +141,7 @@ def main():
 
 try:
     main()
+    sync_url()  # الرابط مرة وحدة في آخر الدورة: صفحة جديدة = خطوة جديدة في تاريخ المتصفح (زر الرجوع)
 except store.Conflict:
     st.session_state["_toast"] = "صار تحديث من جار ثاني بنفس اللحظة، فما انحفظ آخر شي سويته. جرّب مرة ثانية."
     st.rerun()

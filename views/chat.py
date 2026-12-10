@@ -3,7 +3,7 @@ from datetime import datetime
 
 import streamlit as st
 
-from core import maps, store, ui
+from core import avatars, maps, store, ui
 from core.session import commit, db, go, me
 from views.common import spot_picker, view_location
 
@@ -14,6 +14,12 @@ DAYS = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس"
 def when(ts):
     t = datetime.fromtimestamp(ts)
     return f"{DAYS[t.weekday()]} {t.strftime('%I:%M').lstrip('0')} {'ص' if t.hour < 12 else 'م'}"
+
+
+def av_stack(o, it):
+    """صورة الشخص، وفوق زاويتها صورة صغيرة للغرض اللي تتكلمون عنه."""
+    thumb = f'<span class="avit">{ui.pic(it) if it else ui.ico("other")}</span>'
+    return f'<div class="avstack">{avatars.html(o, size=50)}{thumb}</div>'
 
 
 def page():
@@ -35,8 +41,8 @@ def page():
         n = store.unread_in(d, k, u["id"])
         badge = f'<span class="pill bad" style="margin-inline-start:auto">{n}</span>' if n else ""
         with st.container(key=f"bc-th-{k}"):
-            ui.md(f'<div class="bc" style="grid-template-columns:52px minmax(0,1fr) auto;background:#fff;border-radius:12px;box-shadow:var(--sh);padding:12px 14px">'
-                  f'<div class="rqpic">{ui.pic(it) if it else ui.ico("other")}</div><div><b>{ui.esc(o["name"])}</b> <span>· {ui.esc(it["name"] if it else "")}</span>'
+            ui.md(f'<div class="bc thc">'
+                  f'{av_stack(o, it)}<div><b>{ui.esc(o["name"])}</b> <span>· {ui.esc(it["name"] if it else "")}</span>'
                   f'<span style="display:block">{"أنت: " if last["from"] == u["id"] else ""}{ui.esc(txt)}</span></div>{badge}</div>')
             if st.button(f"افتح المحادثة مع {o['name']}", key=f"open-th-{k}"):
                 st.session_state.thread = k
@@ -59,7 +65,7 @@ def conversation(d, u, k):
         store.save(d)
     with st.container(key="box-chat"):
         with st.container(horizontal=True, vertical_alignment="center"):
-            ui.md(f'<div class="chath"><div class="rqpic">{ui.pic(it)}</div><div><b>{ui.esc(o["name"])}</b>'
+            ui.md(f'<div class="chath">{av_stack(o, it)}<div><b>{ui.esc(o["name"])}</b>'
                   f'<div class="meta">عن {ui.esc(it["name"])} · {store.rate_txt(d, oid)}</div></div></div>')
             if it["owner"] != u["id"]:
                 st.space("stretch")
@@ -69,7 +75,7 @@ def conversation(d, u, k):
             ms = sorted([m for m in d["msgs"] if m["t"] == k], key=lambda m: m["at"])
             if not ms:
                 ui.md(f'<p class="hint">ابدأ المحادثة مع {ui.esc(o["name"])}.</p>')
-            for m in ms:
+            for n, m in enumerate(ms):
                 mine = m["from"] == u["id"]
                 body = ui.esc(m["text"]) if m.get("text") and not m.get("loc") else ""
                 x_it = store.item(d, m["item"]) if m.get("item") else None
@@ -79,7 +85,12 @@ def conversation(d, u, k):
                     loc = m["loc"]
                     body += (f'<div class="loc"><b>موقع{" في حي " + ui.esc(loc["hood"]) if loc.get("hood") else ""}</b>'
                              f'{"<span>" + ui.esc(loc["note"]) + "</span>" if loc.get("note") else ""}</div>')
-                ui.md(f'<div class="msgs"><div class="msg {"me" if mine else ""}">{body}<time>{when(m["at"])}</time></div></div>')
+                bubble = f'<div class="msg {"me" if mine else ""}">{body}<time>{when(m["at"])}</time></div>'
+                if not mine:  # صورة الطرف الثاني جنب آخر رسالة من كل مجموعة رسائل متتالية
+                    last_of_run = n + 1 == len(ms) or ms[n + 1]["from"] != m["from"]
+                    side = avatars.html(o, size=30) if last_of_run else '<span class="ava-gap"></span>'
+                    bubble = f'<div class="ava-msg">{bubble}{side}</div>'
+                ui.md(f'<div class="msgs">{bubble}</div>')
                 if x_it and st.button(f"شوف {x_it['name']}", key=f"mi-{m['id']}", type="tertiary"):
                     go("item", item=x_it["id"])
                 if m.get("loc") and st.button("شوف الموقع على الخريطة", key=f"ml-{m['id']}", type="tertiary"):

@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 import streamlit as st
 
-from core import celebrate, rewards, store, ui
+from core import avatars, celebrate, orgs, rewards, store, ui
 from core.session import commit, db, go, me
 from views.common import need_account, spot_picker
 
@@ -37,7 +37,7 @@ def page():
               f'<h1>{ui.esc(it["name"])}</h1><p>{ui.esc(it["desc"])}</p>{ui.tags(d, it)}'
               f'<dl class="facts"><div><dt>القيمة التقريبية</dt><dd>{it["value"]:,} ريال</dd></div><div><dt>أقصى مدة</dt><dd>{store.day_txt(it["maxDays"])}</dd></div>'
               f'<div><dt>المعير</dt><dd>{f"{r} من 5" if r else "جديد"}</dd></div>'
-              f'{far}</dl>{notes}</div>')
+              f'{far}</dl>{owner_block(owner, mine, r)}{notes}</div>')
         if it.get("coll"):
             ui.explain("rahn")
         if u.get("guest"):
@@ -58,6 +58,16 @@ def page():
             else:
                 request_form(d, u, it, owner, k)
     sira(d, it)
+
+
+def owner_block(owner, mine, rating):
+    """صاحب الغرض: صورته واسمه وشارته (لو منشأة) وتقييمه."""
+    if mine:
+        return ""
+    bits = [f"تقييمه {rating} من 5" if rating else "معير جديد"]
+    badge = orgs.badge_html(owner)
+    return (f'<div class="ownerb">{avatars.html(owner, size=56)}<div><span class="meta">صاحب الغرض</span>'
+            f'<b>{ui.esc(owner["name"])}</b>{badge}<div class="meta">{" · ".join(bits)}</div></div></div>')
 
 
 def track_view(d, u, it, mine):

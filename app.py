@@ -91,7 +91,7 @@ def main():
                 go("auth", auth_tab="signup")
         else:
             with st.container(key="topme", horizontal=True, vertical_alignment="center"):
-                ui.md(f'<div class="topme">{avatars.html(u, size=36)}<span class="topme-n">{ui.esc(u["name"])}</span></div>')
+                ui.md(f'<div class="topme">{avatars.html(u, size=36, viewer=u)}<span class="topme-n">{ui.esc(u["name"])}</span></div>')
                 if st.button(f"حسابي: {u['name']}", key="topme-go"):
                     go("me")
 

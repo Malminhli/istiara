@@ -118,7 +118,7 @@ def item_card(it, prefix="g"):
         ou = store.user(d, it["owner"])
         owner = ou["name"] + (f" · يبعد {far}" if far else "")
         badge = orgs.badge_html(ou)
-        av = avatars.html(ou, size=28, ring=False)
+        av = avatars.html(ou, size=28, ring=False, viewer=u)
     badge = f'<div style="margin-top:2px">{badge}</div>' if badge else ""
     with st.container(key=f"card-{prefix}-{it['id']}"):
         ui.md(f'<div class="card-in"><div class="pic">{ui.pic(it)}</div><div class="cb"><div class="meta">{store.CATS[it["cat"]]["n"]}</div>'

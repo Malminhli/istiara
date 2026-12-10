@@ -88,7 +88,7 @@ def conversation(d, u, k):
                 bubble = f'<div class="msg {"me" if mine else ""}">{body}<time>{when(m["at"])}</time></div>'
                 if not mine:  # صورة الطرف الثاني جنب آخر رسالة من كل مجموعة رسائل متتالية
                     last_of_run = n + 1 == len(ms) or ms[n + 1]["from"] != m["from"]
-                    side = avatars.html(o, size=30) if last_of_run else '<span class="ava-gap"></span>'
+                    side = avatars.html(o, size=30, viewer=u) if last_of_run else '<span class="ava-gap"></span>'
                     bubble = f'<div class="ava-msg">{bubble}{side}</div>'
                 ui.md(f'<div class="msgs">{bubble}</div>')
                 if x_it and st.button(f"شوف {x_it['name']}", key=f"mi-{m['id']}", type="tertiary"):

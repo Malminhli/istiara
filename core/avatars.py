@@ -6,11 +6,18 @@
 الاستخدام:
     avatars.inject()                 # مرة وحدة في الصفحة (CSS)
     avatars.html(user, size=40)      # دائرة الأفتار مع الحلقة اللامعة
+
+الخصوصية: صورة المرأة المرفوعة تطلع للنساء ولها هي بس. الرجال والمنشآت والضيوف يشوفون أفتارها التلقائي.
+صور الرجال والمنشآت تطلع للكل. القاعدة كلها في can_see_photo().
+
+رسومات جاهزة (اختياري): لو حطيت صور في assets/avatars/ (man-light.png ... org-dark.png) تاخذ مكان
+الرسمة المرسومة بالكود لنفس النوع والوضع. اللي ما له ملف يبقى على الرسمة الحالية. التفاصيل في assets/avatars/README.md.
 """
 import base64
 import html as _html
 import io
 from functools import lru_cache
+from pathlib import Path
 
 from core import store
 
@@ -142,8 +149,33 @@ def _photo_uri(name):
     return "data:image/jpeg;base64," + base64.b64encode(data).decode() if data else None
 
 
-def photo_uri(user):
-    """رابط الصورة المرفوعة، أو None إذا ما فيه صورة (أو انحذف ملفها)."""
+def _viewer():
+    """اللي يشوف الصفحة الحين (أو ضيف لو ما فيه جلسة، مثلاً في سكربت)."""
+    try:
+        from core.session import me
+        return me()
+    except Exception:
+        return dict(store.GUEST)
+
+
+def can_see_photo(owner, viewer) -> bool:
+    """هل يشوف viewer صورة owner المرفوعة؟
+    صورة المرأة (مو منشأة) تطلع لها هي وللنساء بس. صور الرجال والمنشآت تطلع للكل."""
+    o, v = owner or {}, viewer or {}
+    if not o.get("avatar"):
+        return False
+    if o.get("g") != "f" or kind(o) == "o":
+        return True
+    if o.get("id") and v.get("id") == o.get("id"):
+        return True
+    return v.get("g") == "f" and not v.get("guest") and kind(v) != "o"
+
+
+def photo_uri(user, viewer=None):
+    """رابط الصورة المرفوعة، أو None إذا ما فيه صورة (أو انحذف ملفها، أو ما يحق لـviewer يشوفها).
+    viewer=None: المستخدم الحالي (session.me())."""
+    if not can_see_photo(user, _viewer() if viewer is None else viewer):
+        return None
     name = (user or {}).get("avatar")
     if not name or not isinstance(name, str):
         return None
@@ -153,23 +185,73 @@ def photo_uri(user):
         return None
 
 
-def html(user, size=40, ring=True, label=None, src=None) -> str:
-    """دائرة الأفتار: صورة الحساب إذا رفع وحدة، وإلا الرسمة التلقائية (فاتحة وغامقة).
-    ring: الحلقة اللامعة اللي تدور. src: لعرض صورة معيّنة (مثلاً معاينة قبل الحفظ)."""
+# ---------- رسومات جاهزة من assets/avatars ----------
+ART_DIR = Path(__file__).resolve().parent.parent / "assets" / "avatars"
+ART_NAMES = {"m": "man", "f": "woman", "o": "org"}
+ART_MODES = {"l": "light", "d": "dark"}
+ART_SIDE = 240  # نصغّر الملف لهذا المقاس (أكبر أفتار 120، والجوال يعرضه بدقة مضاعفة)
+
+
+@lru_cache(maxsize=1)
+def art() -> dict:
+    """الملفات الموجودة في assets/avatars، تنقرا مرة وحدة وتنحفظ data URI صغير: {(k, mode): uri}.
+    ملف ناقص أو خربان ينتجاهل وتبقى الرسمة الحالية."""
+    out = {}
+    for k, kn in ART_NAMES.items():
+        for m, mn in ART_MODES.items():
+            f = ART_DIR / f"{kn}-{mn}.png"
+            if not f.is_file():
+                continue
+            try:
+                from PIL import Image, ImageOps
+                im = Image.open(f)
+                im = im.convert("RGBA")
+                im = ImageOps.fit(im, (ART_SIDE, ART_SIDE), Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+                buf = io.BytesIO()
+                try:
+                    im.save(buf, "WEBP", quality=88, method=6)
+                    mime = "image/webp"
+                except Exception:  # Pillow بدون WEBP
+                    buf = io.BytesIO()
+                    im.save(buf, "PNG", optimize=True)
+                    mime = "image/png"
+                out[(k, m)] = f"data:{mime};base64," + base64.b64encode(buf.getvalue()).decode()
+            except Exception:
+                continue
+    return out
+
+
+def _art_css() -> str:
+    """الصور الجاهزة تنكتب مرة وحدة في الـCSS (خلفية لكلاس)، فما تتكرر في كل أفتار بالصفحة."""
+    return "".join(f'.ava-in .ava-art-{k}{m}{{background-image:url("{uri}")}}' for (k, m), uri in art().items())
+
+
+def _default(k: str) -> str:
+    """الأفتار التلقائي بنسختيه: صورة جاهزة لو موجودة، وإلا الرسمة."""
+    a = art()
+    return "".join(f'<i class="ava-{m} ava-art ava-art-{k}{m}"></i>' if (k, m) in a else svg(k, m) for m in ("l", "d"))
+
+
+def html(user, size=40, ring=True, label=None, src=None, viewer=None) -> str:
+    """دائرة الأفتار: صورة الحساب إذا رفع وحدة (ويحق لـviewer يشوفها)، وإلا الأفتار التلقائي (فاتح وغامق).
+    ring: الحلقة اللامعة اللي تدور. src: لعرض صورة معيّنة (مثلاً معاينة قبل الحفظ لصاحب الحساب).
+    viewer: اللي يشوف الصفحة؛ None يعني المستخدم الحالي (session.me())."""
     u = user or {}
     s = max(MIN, min(MAX, int(size or 40)))
     rw = 2 if s < 44 else 3 if s < 80 else 4
     name = label if label is not None else u.get("name") or ""
-    uri = src or photo_uri(u)
+    uri = src or photo_uri(u, viewer)
     if uri:
         inner = f'<img src="{uri}" alt="" loading="lazy" decoding="async">'
         cls = "ava-ph"
     else:
         k = kind(u)
-        inner = svg(k, "l") + svg(k, "d")
+        inner = _default(k)
         cls = f"ava-{k}"
     aria = f' role="img" aria-label="{_html.escape(str(name))}"' if name else ' aria-hidden="true"'
     ring_html = '<i class="ava-ring"></i>' if ring else ""
+    if s < 44:
+        cls += " sm"  # المقاسات الصغيرة: نقرّب الرسمة الجاهزة عشان الوجه يبان
     return (f'<span class="ava {cls}{"" if ring else " noring"}" style="--s:{s}px;--rw:{rw}px"{aria}>'
             f'<span class="ava-clip">{ring_html}<span class="ava-in">{inner}</span></span></span>')
 
@@ -250,6 +332,8 @@ CSS = """
  background:radial-gradient(circle at 32% 24%,#ffffff 0%,#f1edff 38%,#dcd3f7 100%)}
 .ava-o .ava-in{background:radial-gradient(circle at 32% 24%,#ffffff 0%,#e9fbf9 40%,#cdeeea 100%)}
 .ava-in svg,.ava-in img{display:block;width:100%;height:100%;object-fit:cover}
+.ava-in .ava-art{display:block;width:100%;height:100%;background:center/cover no-repeat}
+.ava.sm .ava-in .ava-art{background-size:135%;background-position:50% 28%}
 .ava-in .ava-d{display:none}
 .ava.noring{box-shadow:0 0 0 1.5px var(--l200,#d9d0f5),0 3px 10px -6px rgba(79,41,183,.5)}
 .ava.noring .ava-clip{padding:0}
@@ -263,6 +347,7 @@ DARK .ava-in{background:radial-gradient(circle at 32% 24%,#4a2aa6 0%,#2a1361 52%
 DARK .ava-o .ava-in{background:radial-gradient(circle at 32% 24%,#1f5f6a 0%,#1a2a5c 50%,#120836 100%)}
 DARK .ava-in .ava-l{display:none}
 DARK .ava-in .ava-d{display:block;filter:drop-shadow(0 0 1.5px rgba(87,227,216,.85))}
+DARK .ava-in .ava-art.ava-d{filter:none}
 DARK .ava-ring{background:conic-gradient(from 0deg,#6a45d6 0deg,#9b7cf2 70deg,#57e3d8 140deg,#e9fffd 175deg,#57e3d8 205deg,#9b7cf2 270deg,#6a45d6 360deg)}
 DARK .ava.noring{box-shadow:0 0 0 1.5px rgba(87,227,216,.35)}
 @media (prefers-reduced-motion:reduce){.ava,.ava *{animation:none!important;transition:none!important}.ava:hover,.ava:active{transform:none!important}}
@@ -308,4 +393,5 @@ def inject():
     """CSS الأفتار (style واحد). ينادى مرة وحدة مع ui.inject()."""
     import streamlit as st
     css = "\n".join(line for line in CSS.splitlines() if line.strip())  # سطر فاضي يقطع الـstyle في Markdown
+    css += "\n" + _art_css()
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)

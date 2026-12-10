@@ -13,7 +13,7 @@ def page():
     lent = sum(1 for r in d["reqs"] if r["status"] == "returned" and (store.item(d, r["item"]) or {}).get("owner") == u["id"])
     bor = sum(1 for r in d["reqs"] if r["status"] == "returned" and r["borrower"] == u["id"])
     rs = rewards.stats(d, u["id"])
-    ui.station(f'<div class="prof">{avatars.html(u, size=104)}<div><h1>{ui.esc(u["name"])}</h1>{orgs.badge_html(u)}'
+    ui.station(f'<div class="prof">{avatars.html(u, size=104, viewer=u)}<div><h1>{ui.esc(u["name"])}</h1>{orgs.badge_html(u)}'
                f'<p class="sub" style="margin-top:4px!important">{ui.esc(u.get("home") or "")} · {ui.hood_label(hood)}{" · @" + ui.esc(u["user"]) if u.get("user") else ""}</p><div class="pstats">'
                f'<div><b>{store.avg_rating(d, u["id"]) or "—"}</b><span>تقييمك من 5</span></div><div><b>{lent}</b><span>مرة سلّفت</span></div>'
                f'<div><b>{bor}</b><span>مرة استعرت</span></div><div><b>{rs["points"]:,}</b><span>نقطة</span></div></div></div></div>')
@@ -173,8 +173,10 @@ def photo_box(d, u, org):
     ui.md(f"<h3>{'شعار المنشأة' if org else 'صورتك'}</h3>")
     has = bool(u.get("avatar"))
     now = "صورتك المرفوعة." if has else ("الشعار التلقائي للمنشآت." if org else "الأفتار التلقائي لحسابك.")
-    ui.md(f'<div class="avprev">{avatars.html(u, size=88)}<p class="hint">{now} تقدر ترفع صورة PNG أو JPG أو WEBP، '
-          'أقل من 3 ميقا، ونقصها مربع من النص.</p></div>')
+    who = ("صورتك تطلع للبنات بس، والرجال يشوفون الأفتار التلقائي." if u.get("g") == "f" and not org
+           else "تطلع لجيرانك في الأغراض والمحادثات.")
+    ui.md(f'<div class="avprev">{avatars.html(u, size=88, viewer=u)}<p class="hint">{now} تقدر ترفع صورة PNG أو JPG أو WEBP، '
+          f'أقل من 3 ميقا، ونقصها مربع من النص.<br>{who}</p></div>')
     v = st.session_state.get("av-v", 0)  # نغيّر المفتاح بعد الحفظ عشان يفضى مكان الرفع
     f = st.file_uploader("غيّر الشعار" if org else "غيّر صورتك", type=avatars.TYPES, key=f"av-up-{v}", max_upload_size=3)
     if f is not None:
@@ -186,7 +188,7 @@ def photo_box(d, u, org):
             out = None
         if out:
             ui.md(f'<div class="avprev">{avatars.html(u, size=88, src=avatars.preview_uri(out))}'
-                  '<p class="hint">كذا بتطلع صورتك. تطلع لجيرانك في الأغراض والمحادثات.</p></div>')
+                  f'<p class="hint">كذا بتطلع صورتك. {who}</p></div>')
             with st.container(horizontal=True):
                 if st.button("احفظ الصورة", type="primary", key="av-save"):
                     e = avatars.set_photo(d, u["id"], data)

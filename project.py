@@ -19,20 +19,26 @@ RADIUS = 3000  # بالمتر: نعرض الأغراض اللي حولك بها�
 CATEGORIES = ["عدة وأدوات", "أغراض طبية", "مستلزمات دراسية", "أجهزة إلكترونية",
               "أدوات المطبخ", "كشتة ورحلات", "رياضة", "أخرى"]
 
+ACCOUNT_TYPES = ["فرد", "منشأة"]
+ORG_TYPES = ["جمعية خيرية", "مؤسسة", "أخرى"]
+
 
 # ============================================================
-#  فارس: حفظ البيانات والحسابات
+#  فارس: حفظ البيانات والحسابات ونوع الحساب
 # ============================================================
 
 def empty_data():
-    """بيانات جديدة فاضية، مع جارين وأغراضهم عشان نجرب البرنامج."""
+    """بيانات جديدة فاضية، مع جارين وجمعية وأغراضهم عشان نجرب البرنامج."""
     data = {"users": {}, "items": [], "saved": []}
     create_account(data, "fahad", "فهد", "123456", "قربان")
     create_account(data, "sara", "سارة", "123456", "بني ظفر")
+    create_account(data, "albir", "جمعية البر", "123456", "الجمعة", "منشأة", "جمعية خيرية")
     add_item(data, "fahad", "دريل كهربائي", "عدة وأدوات", 300)
     add_item(data, "fahad", "خيمة 6 أشخاص", "كشتة ورحلات", 450)
     add_item(data, "sara", "كرسي متحرك", "أغراض طبية", 800)
     add_item(data, "sara", "آلة حاسبة علمية", "مستلزمات دراسية", 90)
+    add_item(data, "albir", "سرير طبي", "أغراض طبية", 1500)
+    add_item(data, "albir", "عكازات طبية", "أغراض طبية", 200)
     return data
 
 
@@ -55,8 +61,8 @@ def hash_password(password, salt):
     return hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 120_000).hex()
 
 
-def create_account(data, username, name, password, hood):
-    """ينشئ حساب جديد. يرجّع رسالة خطأ، أو None إذا نجح."""
+def create_account(data, username, name, password, hood, kind="فرد", org_type=None):
+    """ينشئ حساب جديد (فرد أو منشأة). يرجّع رسالة خطأ، أو None إذا نجح."""
     username = username.strip().lower()
     if len(username) < 3:
         return "اسم المستخدم لازم 3 حروف أو أكثر"
@@ -64,13 +70,20 @@ def create_account(data, username, name, password, hood):
         return "اسم المستخدم مأخوذ"
     if len(password) < 6:
         return "كلمة المرور لازم 6 خانات أو أكثر"
+    if kind not in ACCOUNT_TYPES:
+        return "نوع الحساب غلط"
+    if kind == "منشأة" and org_type not in ORG_TYPES:
+        return "اختر نوع المنشأة"
     salt = os.urandom(16).hex()
     data["users"][username] = {
         "name": name,
         "salt": salt,
         "password": hash_password(password, salt),
         "hood": hood,
+        "type": kind,
     }
+    if kind == "منشأة":
+        data["users"][username]["org_type"] = org_type
     return None
 
 
@@ -85,8 +98,28 @@ def login(data, username, password):
     return None
 
 
+def is_org(user):
+    """هل الحساب منشأة؟ الحسابات القديمة بدون نوع نعتبرها أفراد."""
+    return user.get("type", "فرد") == "منشأة"
+
+
+def display_name(user):
+    """اسم صاحب الحساب، ونكتب «(منشأة)» جنب أسماء الجمعيات والمؤسسات."""
+    if is_org(user):
+        return f"{user['name']} (منشأة)"
+    return user["name"]
+
+
+def ask_account_type():
+    """يسأل عن نوع الحساب، ولو منشأة يسأل عن نوعها. يرجّع (النوع، نوع المنشأة)."""
+    kind = choose_from("نوع الحساب:", ACCOUNT_TYPES)
+    if kind == "منشأة":
+        return kind, choose_from("نوع المنشأة:", ORG_TYPES)
+    return kind, None
+
+
 # ============================================================
-#  ساري: الأحياء والمسافة
+#  ساري: الأحياء والمسافة، والجمعيات، والاقتراحات
 # ============================================================
 
 # إحداثيات وسط كل حي (خط العرض، خط الطول)
@@ -133,9 +166,46 @@ def nearby_items(data, hood, username=None):
     return result
 
 
+def items_in_category(pairs, category):
+    """من الأغراض القريبة، ياخذ اللي في تصنيف واحد بس (للبحث)."""
+    return [(m, item) for m, item in pairs if item["category"] == category]
+
+
+def org_accounts(data):
+    """أسماء مستخدمي الجمعيات والمؤسسات."""
+    return [username for username, user in data["users"].items() if is_org(user)]
+
+
+def available_items_of(data, username):
+    """أغراض الحساب اللي محد مستعيرها الحين."""
+    return [item for item in data["items"] if item["owner"] == username and item["borrower"] is None]
+
+
+def record_interest(user, category):
+    """نزيد عدّاد التصنيف عند المستخدم لما يبحث فيه أو يستعير منه (عشان «مقترح لك»)."""
+    interests = user.setdefault("interests", {})
+    interests[category] = interests.get(category, 0) + 1
+
+
+def suggestions(data, username, limit=5):
+    """«مقترح لك»: أغراض متاحة قريبة من التصنيفات اللي بحثت فيها أو استعرت منها قبل.
+    الأكثر اهتمام أول، وبعدين الأقرب."""
+    user = data["users"][username]
+    interests = user.get("interests", {})
+    pairs = [(m, item) for m, item in nearby_items(data, user["hood"], username)
+             if interests.get(item["category"], 0) > 0]
+    pairs.sort(key=lambda pair: (-interests[pair[1]["category"]], pair[0]))
+    return pairs[:limit]
+
+
 # ============================================================
-#  عماد: الأغراض وقواعد الإعارة
+#  عماد: الأغراض وقواعد الإعارة والنقاط والشارات
 # ============================================================
+
+POINTS_PER_ITEM = 10     # لكل غرض تعرضه
+POINTS_LENDER = 20       # لصاحب الغرض لكل إعارة رجعت
+POINTS_BORROWER = 10     # للمستعير لكل غرض رجّعه
+
 
 def deposit(value):
     """مبلغ الضمان: ربع قيمة الغرض، مقرّب لأقرب 50، وأقل شي 50 ريال."""
@@ -180,13 +250,45 @@ def borrow_item(item, username):
 
 
 def return_item(data, item, would_buy):
-    """يرجّع الغرض لصاحبه، ويسجّل هل وفّر المستعير شراه."""
-    data["saved"].append({"item": item["name"], "value": item["value"], "would_buy": would_buy})
+    """يرجّع الغرض لصاحبه، ويسجّل هل وفّر المستعير شراه، ومين المعير ومين المستعير (للنقاط)."""
+    data["saved"].append({"item": item["name"], "value": item["value"], "would_buy": would_buy,
+                          "lender": item["owner"], "borrower": item["borrower"]})
     item["borrower"] = None
 
 
+def count_items_offered(data, username):
+    return len([item for item in data["items"] if item["owner"] == username])
+
+
+def count_loans_given(data, username):
+    """كم إعارة رجعت لصاحبها وهو المعير. السجلات القديمة بدون اسم المعير ما تنحسب."""
+    return len([r for r in data["saved"] if r.get("lender") == username])
+
+
+def count_returns(data, username):
+    """كم غرض استعاره ورجّعه."""
+    return len([r for r in data["saved"] if r.get("borrower") == username])
+
+
+def points(data, username):
+    """النقاط تنحسب من البيانات كل مرة (ما نخزنها): العرض والإعارة والإرجاع."""
+    return (count_items_offered(data, username) * POINTS_PER_ITEM
+            + count_loans_given(data, username) * POINTS_LENDER
+            + count_returns(data, username) * POINTS_BORROWER)
+
+
+def badges(data, username):
+    """الشارات: «جار جديد» لكل حساب، و«جار كريم» من 3 إعارات، و«مستعير ملتزم» من 3 إرجاعات."""
+    result = ["جار جديد"]
+    if count_loans_given(data, username) >= 3:
+        result.append("جار كريم")
+    if count_returns(data, username) >= 3:
+        result.append("مستعير ملتزم")
+    return result
+
+
 # ============================================================
-#  محمد: القوائم والإدخال وعدّاد التوفير
+#  محمد: القوائم والإدخال وعدّاد التوفير وأفضل الجيران
 # ============================================================
 
 def ask_number(message, low, high):
@@ -220,19 +322,83 @@ def savings_report(data):
     print(f"وفّر الحي: {total} ريال")
 
 
-def show_items(pairs):
+def top_neighbors(data, limit=5):
+    """أفضل الجيران: أعلى 5 بالنقاط (وإذا تساوت النقاط نرتب بالاسم)."""
+    ranked = sorted(data["users"], key=lambda username: (-points(data, username), data["users"][username]["name"]))
+    return ranked[:limit]
+
+
+def leaderboard_screen(data):
+    print("\n===== أفضل الجيران =====")
+    for rank, username in enumerate(top_neighbors(data), start=1):
+        user = data["users"][username]
+        print(f"  {rank}) {display_name(user)} | {points(data, username)} نقطة | {'، '.join(badges(data, username))}")
+
+
+def points_screen(data, username):
+    print("\n===== نقاطي وشاراتي =====")
+    print(f"  الأغراض اللي عرضتها: {count_items_offered(data, username)} (+{POINTS_PER_ITEM} لكل غرض)")
+    print(f"  إعاراتك اللي رجعت لك: {count_loans_given(data, username)} (+{POINTS_LENDER} لكل إعارة)")
+    print(f"  الأغراض اللي استعرتها ورجّعتها: {count_returns(data, username)} (+{POINTS_BORROWER} لكل إرجاع)")
+    print(f"  مجموع نقاطك: {points(data, username)}")
+    print(f"  شاراتك: {'، '.join(badges(data, username))}")
+
+
+def show_items(data, pairs):
     for m, item in pairs:
-        print(f"  [{item['id']}] {item['name']} ({item['category']})"
+        owner = data["users"][item["owner"]]
+        print(f"  [{item['id']}] {item['name']} ({item['category']}) | من {display_name(owner)}"
               f" | الضمان {item['deposit']} ريال | يبعد عنك: {distance_text(m)}")
+
+
+def orgs_screen(data):
+    """الجمعيات والمؤسسات وأغراضها المتاحة."""
+    print("\n===== الجمعيات والمؤسسات =====")
+    orgs = org_accounts(data)
+    if not orgs:
+        print("  ما فيه جمعيات أو مؤسسات مسجلة لين الحين")
+    for username in orgs:
+        user = data["users"][username]
+        print(f"{display_name(user)} | {user.get('org_type', 'أخرى')} | حي {user['hood']}")
+        items = available_items_of(data, username)
+        if not items:
+            print("  ما عندها أغراض متاحة الحين")
+        for item in items:
+            print(f"  [{item['id']}] {item['name']} ({item['category']}) | الضمان {item['deposit']} ريال")
+
+
+def search_screen(data, username):
+    """تبحث في الأغراض القريبة بالتصنيف، ونحفظ التصنيف عشان نقترح لك بعدين."""
+    user = data["users"][username]
+    category = choose_from("وش تدور؟", CATEGORIES)
+    record_interest(user, category)
+    save_data(data)
+    pairs = items_in_category(nearby_items(data, user["hood"], username), category)
+    if not pairs:
+        print(f"  ما فيه أغراض متاحة قريبة في «{category}»")
+    show_items(data, pairs)
+
+
+def suggestions_screen(data, username):
+    print("\n===== مقترح لك =====")
+    print("(هالاقتراحات تطلع لك أنت بس، ومحد يشوف وش بحثت عنه أو وش استعرت)")
+    if not data["users"][username].get("interests"):
+        print("  ابحث عن غرض أو استعر أول، وبعدها نقترح لك أغراض تناسبك")
+        return
+    pairs = suggestions(data, username)
+    if not pairs:
+        print("  ما فيه أغراض متاحة قريبة من اللي يهمك الحين")
+    show_items(data, pairs)
 
 
 def signup_screen(data):
     print("\n===== إنشاء حساب =====")
-    name = input("اسمك: ").strip()
+    kind, org_type = ask_account_type()
+    name = input("اسم المنشأة: " if kind == "منشأة" else "اسمك: ").strip()
     username = input("اسم المستخدم: ")
     password = getpass("كلمة المرور: ")
-    hood = choose_from("وين ساكن؟", list(HOODS))
-    error = create_account(data, username, name, password, hood)
+    hood = choose_from("وين ساكن؟" if kind == "فرد" else "وين مكان المنشأة؟", list(HOODS))
+    error = create_account(data, username, name, password, hood, kind, org_type)
     if error:
         print("  " + error)
         return None
@@ -257,21 +423,26 @@ def guest_screen(data):
     print(f"\nالأغراض القريبة من {hood}:")
     if not pairs:
         print("  ما فيه أغراض قريبة حالياً")
-    show_items(pairs)
+    show_items(data, pairs)
     print("عشان تستعير لازم تسجّل دخول أو تنشئ حساب.")
 
 
 def user_menu(data, username):
     """قائمة المستخدم بعد تسجيل الدخول. ترجّع None لما يسجّل خروج."""
     user = data["users"][username]
-    print(f"\n===== {user['name']} | حي {user['hood']} =====")
+    print(f"\n===== {display_name(user)} | حي {user['hood']} | {points(data, username)} نقطة =====")
     print("1) أضف غرض للإعارة")
     print("2) الأغراض القريبة مني")
-    print("3) استعر غرض")
-    print("4) أرجع غرض")
-    print("5) عدّاد التوفير")
-    print("6) تسجيل خروج")
-    choice = ask_number("اختر: ", 1, 6)
+    print("3) ابحث بالتصنيف")
+    print("4) استعر غرض")
+    print("5) أرجع غرض")
+    print("6) مقترح لك")
+    print("7) الجمعيات والمؤسسات")
+    print("8) نقاطي وشاراتي")
+    print("9) أفضل الجيران")
+    print("10) عدّاد التوفير")
+    print("0) تسجيل خروج")
+    choice = ask_number("اختر: ", 0, 10)
 
     if choice == 1:
         name = input("اسم الغرض: ").strip()
@@ -283,15 +454,19 @@ def user_menu(data, username):
         item = add_item(data, username, name, category, value)
         save_data(data)
         print(f"  انضاف «{item['name']}»، ومبلغ الضمان {item['deposit']} ريال")
+        print(f"  كسبت {POINTS_PER_ITEM} نقاط")
 
     elif choice == 2:
         pairs = nearby_items(data, user["hood"], username)
         if not pairs:
             print("  ما فيه أغراض متاحة قريبة منك")
-        show_items(pairs)
+        show_items(data, pairs)
 
     elif choice == 3:
-        show_items(nearby_items(data, user["hood"], username))
+        search_screen(data, username)
+
+    elif choice == 4:
+        show_items(data, nearby_items(data, user["hood"], username))
         item = find_item(data, ask_number("رقم الغرض: ", 1, 100000))
         reason = can_borrow(item, username)
         if reason:
@@ -299,11 +474,12 @@ def user_menu(data, username):
         else:
             owner = data["users"][item["owner"]]
             borrow_item(item, username)
+            record_interest(user, item["category"])
             save_data(data)
-            print(f"  استعرت «{item['name']}» من {owner['name']} (حي {owner['hood']})")
+            print(f"  استعرت «{item['name']}» من {display_name(owner)} (حي {owner['hood']})")
             print(f"    سلّمه مبلغ الضمان {item['deposit']} ريال، ويرجع لك لما ترجّع الغرض")
 
-    elif choice == 4:
+    elif choice == 5:
         mine = [item for item in data["items"] if item["borrower"] == username]
         if not mine:
             print("  ما عندك أغراض مستعارة")
@@ -314,8 +490,21 @@ def user_menu(data, username):
             return_item(data, picked, answer == "نعم")
             save_data(data)
             print("  رجع الغرض لصاحبه، واسترجعت مبلغ الضمان")
+            print(f"  كسبت {POINTS_BORROWER} نقاط، وصاحب الغرض كسب {POINTS_LENDER}")
 
-    elif choice == 5:
+    elif choice == 6:
+        suggestions_screen(data, username)
+
+    elif choice == 7:
+        orgs_screen(data)
+
+    elif choice == 8:
+        points_screen(data, username)
+
+    elif choice == 9:
+        leaderboard_screen(data)
+
+    elif choice == 10:
         savings_report(data)
 
     else:
@@ -338,9 +527,11 @@ def main():
         print("1) إنشاء حساب")
         print("2) تسجيل الدخول")
         print("3) تصفّح كضيف")
-        print("4) عدّاد التوفير")
+        print("4) الجمعيات والمؤسسات")
+        print("5) أفضل الجيران")
+        print("6) عدّاد التوفير")
         print("0) خروج")
-        choice = ask_number("اختر: ", 0, 4)
+        choice = ask_number("اختر: ", 0, 6)
 
         if choice == 1:
             current = signup_screen(data)
@@ -349,6 +540,10 @@ def main():
         elif choice == 3:
             guest_screen(data)
         elif choice == 4:
+            orgs_screen(data)
+        elif choice == 5:
+            leaderboard_screen(data)
+        elif choice == 6:
             savings_report(data)
         else:
             save_data(data)

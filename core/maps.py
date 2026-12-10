@@ -64,16 +64,36 @@ def _base(location, zoom):
     m = folium.Map(location=location, zoom_start=zoom, tiles=None, control_scale=True, min_zoom=11, max_zoom=19)
     folium.TileLayer(STREETS, attr="© OpenStreetMap", name="شوارع", max_zoom=19).add_to(m)
     folium.TileLayer(SATELLITE, attr="Tiles © Esri", name="قمر صناعي (البيوت)", max_zoom=19).add_to(m)
-    LocateControl(strings={"title": "وين أنا تقريباً"}, flyTo=True, keepCurrentZoomLevel=False).add_to(m)
+    # زر «وين أنا»: يطلب موقعك من الجوال، ونحط الدبوس مكانك (الصفحة تقرأ last_located من الخريطة)
+    LocateControl(strings={"title": "وين أنا تقريباً", "popup": "أنت هنا تقريباً"}, flyTo=True, keepCurrentZoomLevel=False,
+                  showPopup=False, drawCircle=True, setView="once",
+                  locateOptions={"enableHighAccuracy": True, "maxZoom": 18}).add_to(m)
     return m
 
 
-def spot_map(center, point=None, hood=None, editable=True, zoom=None, label="نقطة التسليم"):
+def fresh_point(out, seen):
+    """النقطة الجديدة من الخريطة: ضغطة على الخريطة (last_clicked) أو زر «وين أنا» (last_located).
+    out: آخر شي رجّعته الخريطة، seen: قاموس نحفظ فيه آخر نقطة شفناها عشان ما نعيدها كل مرة.
+    يرجّع (خط عرض، خط طول) إذا فيه نقطة جديدة، أو None."""
+    new = None
+    for k in ("last_clicked", "last_located"):
+        v = (out or {}).get(k)
+        if v and v.get("lat") is not None and v.get("lng") is not None:
+            p = (round(v["lat"], 6), round(v["lng"], 6))
+            if seen.get(k) != p:
+                seen[k] = p
+                new = p
+    return new
+
+
+def spot_map(center, point=None, hood=None, editable=True, zoom=None, label="نقطة التسليم", follow_point=True):
     """خريطة بالشوارع والبيوت: قرّب تطلع الشوارع، واختر «قمر صناعي» تشوف البيوت.
-    center: وين تفتح الخريطة، point: الدبوس، hood: نرسم حدود الحي إذا اسمه موجود في بيانات الأحياء."""
+    center: وين تفتح الخريطة، point: الدبوس، hood: نرسم حدود الحي إذا اسمه موجود في بيانات الأحياء.
+    follow_point=False: تفتح على center حتى لو فيه دبوس (مثلاً لما يختار حي ثاني من القائمة)."""
     d = get(hood) if hood else None
-    center = point or center or (d["label"] if d else CENTER)
-    m = _base(center, zoom or (18 if point else 16))
+    if follow_point or not center:
+        center = point or center or (d["label"] if d else CENTER)
+    m = _base(center, zoom or (18 if point and follow_point else 16))
     if d:
         for r in d["rings"]:
             folium.Polygon(r, color="#137a6f", weight=3, fill=True, fill_color="#57e3d8", fill_opacity=0.08, interactive=False).add_to(m)

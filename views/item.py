@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 import streamlit as st
 
-from core import store, ui
+from core import rewards, store, ui
 from core.session import commit, db, go, me
 from views.common import need_account, spot_picker
 
@@ -18,6 +18,7 @@ def page():
         return
     owner = store.user(d, it["owner"])
     mine = it["owner"] == u["id"]
+    track_view(d, u, it, mine)
     left, right = st.columns(2, gap="large")
     with left:
         ui.md(f'<div class="bigpic">{ui.pic(it)}</div>')
@@ -56,6 +57,18 @@ def page():
             else:
                 request_form(d, u, it, owner, k)
     sira(d, it)
+
+
+def track_view(d, u, it, mine):
+    """نسجل اهتمامك بتصنيف الغرض (مرة وحدة لكل فتحة، مو مع كل ضغطة في الصفحة). خاص فيك، يطلع في «مقترح لك» بس."""
+    if u.get("guest") or mine or st.session_state.get("_viewed") == it["id"]:
+        return
+    st.session_state["_viewed"] = it["id"]
+    if rewards.record_view(d, u["id"], it["cat"]):
+        try:
+            store.save(d)
+        except store.Conflict:  # مو مهم لو ما انحفظ، ما نزعج المستخدم
+            pass
 
 
 def owner_box(d, it):
@@ -105,6 +118,7 @@ def request_form(d, u, it, owner, k):
             agree = st.checkbox(f"أوافق أدفع {it.get('dep', 0):,} ريال ضمان وقت الاستلام، ويرجع لي كامل لما أرجّع الغرض سليم",
                                 key=f"cd-{it['id']}")
             ui.md('<p class="hint">المبلغ يتسلم يد بيد أو بتحويل بينكم، والموقع يسجّله بس.</p>')
+        ui.md(f'<p class="hint" style="color:var(--t9);font-weight:700">رجّعه في وقته وتاخذ {rewards.ONTIME_PTS} نقاط.</p>')
         err = None
         with st.container(horizontal=True):
             send = st.button(f"أرسل الطلب لـ{owner['name']}", type="primary", key=f"send-{it['id']}")

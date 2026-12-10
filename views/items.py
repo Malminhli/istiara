@@ -1,9 +1,10 @@
 """الأغراض: كل أغراض الحي، بالبحث والتصنيف، أو كلوحة حالة (متاح، محجوز، تم التسليم)."""
 import streamlit as st
 
-from core import store, ui
+from core import orgs, store, ui
 from core.session import db, go, me
-from views.common import grid
+from views import foryou
+from views.common import grid, item_card
 
 
 def page():
@@ -27,18 +28,25 @@ def page():
                         go("needs")
         with right:
             ui.md(f'<div class="gwrap"><i class="tq" aria-hidden="true"></i><div class="glass"><span class="lbl">{ui.hood_label(hood)} لين اليوم</span>'
-                  f'<div class="gstats"><div><b>{len(vis)}</b><span>غرض معروض</span></div><div><b>{free}</b><span>متاح الحين</span></div>'
-                  f'<div><b>{m["sar"]:,}</b><span>ريال وفّرها الحي</span></div></div></div></div>')
+                  f'<div class="gstats"><div><b>{ui.count(len(vis))}</b><span>غرض معروض</span></div><div><b>{ui.count(free)}</b><span>متاح الحين</span></div>'
+                  f'<div><b>{ui.count(m["sar"])}</b><span>ريال وفّرها الحي</span></div></div></div></div>')
         ui.md(ui.PIXELS)
+
+    foryou.render(d, u)
 
     if u.get("guest"):
         ui.md('<div class="note fix"><b>تتصفح كضيف</b><p>المسافات تقريبية من وسط الحي اللي اخترته. أنشئ حساب وحدد بيتك بالضبط عشان تكون أدق، وتقدر تستلف.</p></div>')
     if u["g"] == "f" and u.get("womenOnly"):
         ui.md('<div class="note fix"><b>وضع النساء فقط مفعّل</b><p>تشوفين أغراض النساء بس. تقدرين تطفّينه من «حسابي».</p></div>')
 
-    with st.container(horizontal=True, vertical_alignment="center"):
+    official_row(d, u)
+    org_ids = org_section(d, u)
+
+    ui.md('<style>.st-key-filters{flex-wrap:wrap!important;row-gap:10px!important}.st-key-filters>div:not(:first-child){flex-shrink:0!important}.st-key-filters>[data-testid="stLayoutWrapper"]{min-width:max-content}</style>')
+    with st.container(horizontal=True, vertical_alignment="center", key="filters"):
         q = st.text_input("ابحث", placeholder="ابحث: دريل، كرسي متحرك، طابعة", label_visibility="collapsed", key="q", width=420)
         only_free = st.checkbox("المتاح بس", key="avail")
+        only_orgs = st.checkbox("المنشآت بس", key="orgonly")
         v = ui.seg([("grid", "الأغراض"), ("board", "لوحة الحالة")], st.session_state.get("view", "grid"), "view")
         if v:
             st.session_state.view = v
@@ -49,13 +57,24 @@ def page():
         st.session_state.cat = c
         st.rerun()
     cat, view = st.session_state.get("cat", "all"), st.session_state.get("view", "grid")
+    one_org = st.session_state.get("orgf")
+    if one_org and one_org not in org_ids:  # المنشأة ما عادت حولك
+        one_org = st.session_state.orgf = None
+    if one_org:
+        with st.container(horizontal=True, vertical_alignment="center", key="orgfbar"):
+            ui.md(f'<p class="hint"><b>تشوف أغراض {ui.esc(store.user(d, one_org)["name"])} بس.</b></p>')
+            if st.button("اعرض كل الأغراض", key="orgf-clear", type="tertiary"):
+                st.session_state.orgf = None
+                st.rerun()
 
     if not vis:
         msg = ("ما أحد عرض غرض لين الحين. أنشئ حساب وكن أول واحد يعرض غرض لجيرانه." if u.get("guest")
                else "كن أول واحد يعرض غرض لجيرانه، وادعُ جيرانك من «حسابي»، أو انشر حاجتك في «اطلب بدون حرج».")
         ui.md(f'<div class="note fix"><b>ما فيه أغراض حولك لين الحين</b><p>{msg}</p></div>')
         return
+    all_orgs = {o["id"] for o in orgs.list_orgs(d)}
     items = [i for i in vis if (cat == "all" or i["cat"] == cat) and (not only_free or not store.busy(d, i["id"]))
+             and (not only_orgs or i["owner"] in all_orgs) and (not one_org or i["owner"] == one_org)
              and (not q or q in f"{i['name']} {i['desc']} {store.CATS[i['cat']]['n']}")]
     items.sort(key=lambda i: (store.busy(d, i["id"]) is not None, store.dist(d, u, i["owner"]) or 0))
     if not items:
@@ -89,3 +108,61 @@ def page():
                     ui.md('<p class="hint" style="padding:4px">ما فيه شي هنا.</p>')
     else:
         grid(items, cols=3 if u.get("simple") else 4)
+
+
+ROW_CSS = """<style>
+.st-key-orgrow,.st-key-offrow{flex-wrap:nowrap!important;overflow-x:auto;gap:12px!important;padding:4px 2px 10px;scrollbar-width:thin}
+.st-key-orgrow>[data-testid="stLayoutWrapper"]{flex:none!important;width:260px!important}
+.st-key-offrow>[data-testid="stLayoutWrapper"]{flex:none!important;width:230px!important}
+.st-key-orgrow [class*="st-key-card-org-"],.st-key-offrow [class*="st-key-card-off-"]{height:100%}
+[class*="st-key-card-org-"].on,[class*="st-key-card-org-"]:has(.orgc.on){border-color:var(--v6)!important}
+.orgc{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:14px 14px 0}
+.orgc .avatar{width:48px;height:48px;font-size:22px;border-radius:10px}
+.orgc.off .avatar{background:var(--v9);color:var(--t4)}
+.orgc b{display:block;color:var(--ink);font-size:16px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orgc span{font-size:13px;color:var(--mut)}
+.orgf{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 14px}
+.st-key-orgrow{align-items:stretch!important}
+.rowh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+</style>"""
+
+
+def official_row(d, u):
+    """صف صغير لأغراض «استعارة» نفسها، يطلع بس إذا فيه أغراض رسمية تقدر تشوفها."""
+    xs = orgs.official_items(d, u)
+    if not xs:
+        return
+    xs.sort(key=lambda i: store.busy(d, i["id"]) is not None)
+    ui.md(ROW_CSS + '<div class="rowh"><h2>من استعارة</h2><p class="hint">أغراض يسلّفها موقع استعارة نفسه للحي.</p></div>')
+    with st.container(key="offrow", horizontal=True):
+        for it in xs[:10]:
+            item_card(it, "off")
+
+
+def org_section(d, u):
+    """«الجمعيات الخيرية والمؤسسات»: المنشآت اللي في حيّك أو حوله، وكم غرض متاح عندها.
+    تضغط على منشأة تشوف أغراضها بس. يرجّع أرقام المنشآت اللي طلعت."""
+    near = orgs.near_orgs(d, u)
+    if not near:
+        return set()
+    cur = st.session_state.get("orgf")
+    ui.md(ROW_CSS + '<div class="rowh"><h2>الجمعيات الخيرية والمؤسسات</h2>'
+          '<p class="hint">منشآت حولك تسلّف أغراضها للحي. اضغط على وحدة تشوف أغراضها.</p></div>')
+    with st.container(key="orgrow", horizontal=True):
+        for x in near:
+            o = x["user"]
+            initial = o["name"][:1]
+            far = store.far(d, u, o["id"])
+            sub = " · ".join(p for p in (ui.hood_label(o.get("hood")) if o.get("hood") else "", f"يبعد {far}" if far else "") if p)
+            free = x["free"]
+            count = ("ما عندها غرض متاح الحين" if not free else "غرض واحد متاح" if free == 1
+                     else "غرضين متاحين" if free == 2 else f"{free} أغراض متاحة" if free <= 10 else f"{free} غرض متاح")
+            on = " on" if cur == o["id"] else ""
+            with st.container(key=f"card-org-{o['id']}"):
+                ui.md(f'<div class="orgc{on}"><div class="avatar" aria-hidden="true">{ui.esc(initial)}</div>'
+                      f'<div><b>{ui.esc(o["name"])}</b><span>{sub}</span></div></div>'
+                      f'<div class="orgf">{orgs.badge_html(o)}<span class="pill {"ok" if free else ""}">{count}</span></div>')
+                if st.button(f"اعرض أغراض {o['name']}", key=f"orgpick-{o['id']}"):
+                    st.session_state.orgf = None if on else o["id"]
+                    st.rerun()
+    return {x["user"]["id"] for x in near}

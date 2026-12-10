@@ -360,7 +360,7 @@ def can_see(db, me, it) -> bool:
         return False
     if aud == "men" and me["g"] != "m":
         return False
-    if me["g"] == "f" and me.get("womenOnly") and owner["g"] != "f":
+    if me["g"] == "f" and me.get("womenOnly") and owner["g"] not in ("f", "o"):
         return False
     return True
 
@@ -375,7 +375,7 @@ def can_see_need(db, me, n) -> bool:
         return not n.get("women")
     if n.get("women") and me["g"] != "f":
         return False
-    if me["g"] == "f" and me.get("womenOnly") and by["g"] != "f":
+    if me["g"] == "f" and me.get("womenOnly") and by["g"] not in ("f", "o"):
         return False
     return True
 

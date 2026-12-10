@@ -34,6 +34,33 @@ ICON = {
     "other": '<rect x="10" y="22" width="44" height="30" rx="3"/><path d="M10 22l8-10h28l8 10M32 22v10"/>',
 }
 
+# لون هادي لكل نوع: (خلفية فاتحة، لون الرسمة). كلها من نفس عائلة البنفسجي والفيروزي، والرسمة غامقة كفاية تنقرا على الخلفية.
+TONES = {
+    "tools": ("#ece7fc", "#4f29b7"),        # بنفسجي
+    "office": ("#e8e8f8", "#3f3d9e"),       # نيلي
+    "study": ("#e4edfb", "#2457b5"),        # أزرق
+    "electronics": ("#dff3f8", "#0a6a85"),  # سماوي
+    "travel": ("#e4f9f6", "#137a6f"),       # فيروزي
+    "cleaning": ("#e1f6ee", "#0f7157"),     # نعناعي
+    "garden": ("#e6f4e6", "#2e7d32"),       # أخضر
+    "sports": ("#eef5dc", "#557a12"),       # ليموني
+    "camping": ("#f6f0d6", "#7a6210"),      # زيتي
+    "ladders": ("#fdf0d5", "#8a5300"),      # كهرماني
+    "kitchen": ("#fdebdc", "#a64a0b"),      # برتقالي
+    "books": ("#f9e6df", "#8f3a1f"),        # طوبي
+    "medical": ("#fdebeb", "#b3261e"),      # أحمر
+    "events": ("#fde8f1", "#8c1d4f"),       # وردي
+    "kids": ("#f5e6fb", "#82259e"),         # فوشي
+    "car": ("#e9ecf2", "#44506a"),          # رمادي مزرق
+    "other": ("#e7e5ee", "#4f29b7"),        # نفس الشكل القديم
+}
+
+
+def cat_tone(cat):
+    """(لون الخلفية، لون الرسمة) للنوع."""
+    return TONES.get(cat, TONES["other"])
+
+
 TERMS = {
     "rahn": ("مبلغ الضمان", "مبلغ يدفعه المستعير لصاحب الغرض الغالي وقت الاستلام. يرجع له كامل أول ما يرجّع الغرض سليم، وإذا ما رجع الغرض أو انكسر ياخذ صاحب الغرض المبلغ بدله."),
     "code": ("رمز التسليم", "أربعة أرقام يعطيها المعير للمستعير وقت ما يسلّمه الغرض. لما يكتبها المستعير في الموقع، يتأكد إن التسليم صار فعلاً."),
@@ -249,8 +276,85 @@ a{color:var(--v6)}
 [data-testid="stToast"]{background:var(--ink)!important;color:#fff!important;border-radius:12px!important}
 [data-testid="stToast"] p{color:#fff!important;font-weight:700!important}
 @media(max-width:640px){.bar{grid-template-columns:minmax(0,1fr) max-content}.bar .track{grid-column:1/-1;grid-row:2}.steps li{flex-direction:column;align-items:flex-start;gap:4px;font-size:13px}.ba{grid-template-columns:minmax(0,1fr)}.msg{max-width:88%}.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-</style>
+FXCSS</style>
 """.replace("PADX", PADX)
+
+# ---------- الحركة والألوان: دخول ناعم، رفعة عند المرور، لون لكل نوع، وعدّاد للأرقام ----------
+_FX = """
+@property --k{syntax:"<integer>";inherits:false;initial-value:0}
+@property --r{syntax:"<integer>";inherits:false;initial-value:0}
+@counter-style ist-pad3{system:extends decimal;pad:3 "0"}
+@keyframes ist-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ist-fade{from{opacity:0}to{opacity:1}}
+@keyframes ist-cnt{from{--k:0;--r:0}}
+@keyframes ist-cnt-th{from{--k:1;--r:0}}
+@keyframes ist-grow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes ist-float{0%,100%{transform:none}50%{transform:translateY(-6px) rotate(-4deg)}}
+@keyframes ist-shine{0%{transform:translateX(-120%) skewX(-20deg)}14%,100%{transform:translateX(320%) skewX(-20deg)}}
+@keyframes ist-ring{0%{outline:0 solid rgba(87,227,216,.6);outline-offset:0}100%{outline:10px solid rgba(87,227,216,0);outline-offset:3px}}
+/* لون النوع: الصورة أو الرسمة عليها كلاس ct-النوع، والحاوية تاخذ لونها من :has */
+.pic,.rqpic,.bigpic{background:var(--cb,var(--tint))!important;color:var(--ct,var(--v6))!important}
+.card-in .meta{color:var(--ct,var(--mut));display:flex;align-items:center;gap:6px}
+.card-in .meta::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--ct,var(--v6));flex:none}
+.stApp .cnt{font-size:inherit;color:inherit;font-weight:inherit;display:inline;font-variant-numeric:tabular-nums;counter-reset:k var(--k) r var(--r)}
+.cnt::after{content:counter(r);content:counter(r) / ""}
+.cnt.th::after{content:counter(k) "," counter(r,ist-pad3);content:counter(k) "," counter(r,ist-pad3) / ""}
+.cnt .cv{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* البطاقات والصفوف اللي تنضغط */
+[class*="st-key-card-"]{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease,border-color .2s ease}
+[class*="st-key-card-"]:hover{box-shadow:0 14px 32px rgba(40,20,90,.16);border-color:var(--l200);border-color:color-mix(in srgb,var(--ct,#4f29b7) 45%,#fff)}
+[class*="st-key-card-"]:has(button:focus-visible),[class*="st-key-bc-"]:has(button:focus-visible){outline:3px solid var(--v4);outline-offset:2px}
+.card-in .pic>*{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+[class*="st-key-bc-"]{transition:background .2s ease,box-shadow .2s ease,transform .2s ease}
+[class*="st-key-bc-"]:hover{box-shadow:inset -3px 0 0 var(--ct,var(--v6)),0 6px 16px rgba(40,20,90,.10)}
+.kpi{position:relative;transition:transform .25s ease,box-shadow .25s ease}
+.kpi::before{content:"";position:absolute;top:16px;left:16px;width:10px;height:10px;border-radius:2px;background:var(--s1)}
+.kpi:nth-child(2)::before{background:var(--s2)}.kpi:nth-child(3)::before{background:var(--s3)}.kpi:nth-child(4)::before{background:var(--s4)}
+.kpi:hover{box-shadow:0 12px 28px rgba(40,20,90,.14)}
+/* الأزرار: ضغطة محسوسة، وزر الإضافة الفيروزي يلمع بهدوء */
+.stButton button,.stFormSubmitButton button,.stLinkButton a,[data-testid="stPopover"] button{transition:transform .12s ease,background-color .2s ease,border-color .2s ease,color .2s ease}
+.stApp [class*="st-key-teal"] .stButton button{position:relative;overflow:hidden;isolation:isolate}
+.stApp [class*="st-key-teal"] .stButton button:hover{background:#6ff0e5!important;border-color:#6ff0e5!important}
+.stApp [class*="st-key-teal"] .stButton button::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:38%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));transform:translateX(-120%) skewX(-20deg);pointer-events:none;z-index:-1}
+/* أزرار الأنواع: لون النوع عند المرور والاختيار */
+CHIPS
+@media (prefers-reduced-motion:no-preference){
+[class*="st-key-card-"],[class*="st-key-box"],[class*="st-key-rq-"],[class*="st-key-need-"],[class*="st-key-al-"],[class*="st-key-tl-"],[class*="st-key-col3-"],.kpi,.gwrap,.note,.callout,.tbl,.facts div,.bigpic{animation:ist-rise .6s cubic-bezier(.2,.7,.2,1) backwards}
+[data-testid="stColumn"]:nth-child(2) [class*="st-key-card-"]{animation-delay:.07s}
+[data-testid="stColumn"]:nth-child(3) [class*="st-key-card-"],[data-testid="stColumn"]:nth-child(3) [class*="st-key-col3-"]{animation-delay:.14s}
+[data-testid="stColumn"]:nth-child(4) [class*="st-key-card-"]{animation-delay:.21s}
+[data-testid="stColumn"]:nth-child(2) [class*="st-key-col3-"],[data-testid="stColumn"]:nth-child(2) [class*="st-key-box"]{animation-delay:.07s}
+.kpi:nth-child(2){animation-delay:.07s}.kpi:nth-child(3){animation-delay:.14s}.kpi:nth-child(4){animation-delay:.21s}
+.facts div:nth-child(2){animation-delay:.06s}.facts div:nth-child(3){animation-delay:.12s}
+.gwrap{animation-delay:.1s}
+.gstats>div{animation:ist-rise .6s cubic-bezier(.2,.7,.2,1) .25s backwards}.gstats>div:nth-child(2){animation-delay:.35s}.gstats>div:nth-child(3){animation-delay:.45s}
+[class*="st-key-bc-"]{animation:ist-fade .5s ease backwards}
+.cnt{animation:ist-cnt 1.4s cubic-bezier(.15,.8,.25,1) .2s backwards}.cnt.th{animation-name:ist-cnt-th}
+.fill{transform-origin:right center;animation:ist-grow 1s cubic-bezier(.2,.7,.2,1) .2s backwards}
+.tq{animation:ist-float 7s ease-in-out infinite}
+[class*="st-key-card-"]:hover{transform:translateY(-5px)}
+[class*="st-key-card-"]:hover .pic>*{transform:scale(1.05)}
+[class*="st-key-card-"]:active{transform:translateY(-2px) scale(.985)}
+[class*="st-key-bc-"]:hover{transform:translateY(-2px)}
+.kpi:hover{transform:translateY(-3px)}
+.stButton button:active,.stFormSubmitButton button:active,.stLinkButton a:active,[data-testid="stPopover"] button:active{transform:scale(.96)}
+.stApp [class*="st-key-teal"] .stButton button{animation:ist-ring 2.4s ease-out 1.2s 3}
+.stApp [class*="st-key-teal"] .stButton button::after{animation:ist-shine 6s ease-in-out 2s infinite}
+}
+"""
+
+
+def _tone_css():
+    has = ":is(.pic,.rqpic,.bigpic,.card-in,[class*=\"st-key-card-\"],[class*=\"st-key-bc-\"]):has(.ct-{k})"
+    out = [has.format(k=k) + "{--cb:%s;--ct:%s}" % (bg, fg) for k, (bg, fg) in TONES.items()]
+    for k, (bg, fg) in TONES.items():
+        b = f'.stApp .st-key-chipcat-{k} .stButton button'
+        out.append(f'{b}:hover{{background:{bg}!important;border-color:{fg}!important;color:{fg}!important}}'
+                   f'.stApp .st-key-chipcat-{k} .stButton button[data-testid="stBaseButton-primary"]{{background:{fg}!important;border-color:{fg}!important;color:#fff!important}}')
+    return "\n".join(out)
+
+
+CSS = CSS.replace("FXCSS", _FX.replace("CHIPS", _tone_css()))
 
 SIMPLE_CSS = """<style>.stApp p,.stApp li{font-size:19px!important}.stButton button{font-size:19px!important;min-height:54px}.cb h3{font-size:21px!important}.meta{font-size:15px}.hint{font-size:16px}</style>"""
 
@@ -284,16 +388,37 @@ def station(inner, slim=True):
     md(f'<section class="station{" slim" if slim else ""}"><div class="in">{inner}</div>{PIXELS}</section>')
 
 
+def _ck(cat):
+    return cat if cat in ICON else "other"
+
+
 def ico(cat):
-    return f'<svg class="ico" viewBox="0 0 64 64" aria-hidden="true">{ICON.get(cat, ICON["other"])}</svg>'
+    """رسمة النوع. كلاس ct-النوع يلوّن الرسمة وخلفيتها بلون النوع (من CSS)."""
+    return f'<svg class="ico ct-{_ck(cat)}" viewBox="0 0 64 64" aria-hidden="true">{ICON.get(cat, ICON["other"])}</svg>'
+
+
+def count(n, suffix=""):
+    """رقم يعد من صفر لين قيمته (CSS بس). بدون دعم الحركة يطلع الرقم نفسه على طول.
+    مثال: ui.count(1900) يطلع 1,900 بعد ما يعد، و ui.count(60, "%") يطلع 60%."""
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        return esc(n) + esc(suffix)
+    if n < 0 or n >= 1_000_000:
+        num = f"{n:,}"
+    else:
+        k, r = divmod(n, 1000)
+        num = f'<span class="cnt{" th" if k else ""}" style="--k:{k};--r:{r}"><span class="cv">{n:,}</span></span>'
+    return f'<bdi dir="ltr">{num}{esc(suffix)}</bdi>' if suffix else num
 
 
 # ---------- الصور ----------
 def ph_svg(cat, tag, tone="out"):
-    bg = "#e4f9f6" if tone == "in" else "#e7e5ee"
+    cb, fg = cat_tone(cat)
+    bg = "#e4f9f6" if tone == "in" else cb
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><rect width="160" height="120" fill="{bg}"/>'
            f'<rect x="134" y="8" width="10" height="10" rx="1.5" fill="#d9d0f5"/><rect x="146" y="20" width="7" height="7" rx="1" fill="#57e3d8"/>'
-           f'<g transform="translate(52 16) scale(.875)" fill="none" stroke="#4f29b7" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">{ICON.get(cat, ICON["other"])}</g>'
+           f'<g transform="translate(52 16) scale(.875)" fill="none" stroke="{fg}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">{ICON.get(cat, ICON["other"])}</g>'
            f'<text x="80" y="108" font-size="11" text-anchor="middle" fill="#5e5975" font-family="sans-serif">{esc(tag)}</text></svg>')
     return "data:image/svg+xml;charset=utf-8," + urllib.parse.quote(svg)
 
@@ -316,7 +441,7 @@ def img_src(photo):
 
 def pic(it):
     src = img_src(it.get("photo"))
-    return f'<img src="{src}" alt="">' if src else ico(it["cat"])
+    return f'<img class="ct-{_ck(it.get("cat"))}" src="{src}" alt="">' if src else ico(it.get("cat"))
 
 
 def fig(cap, photos):

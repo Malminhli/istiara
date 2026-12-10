@@ -566,11 +566,32 @@ def _tone_css():
 
 # الجوال: نوقف الحركات اللي تدور بلا نهاية والضبابية (blur)، لأنها تشغّل المعالج طول الوقت وتثقّل التمرير.
 _PHONE_PERF = """
+/* الجوال: الحركات تبقى، بس نشيل الضبابية (blur) لأنها أثقل شي على المعالج */
 @media (max-width:640px){
-.station::before,.st-key-hero::before,.tq,.glass .lbl::before,.stApp [class*="st-key-teal"] .stButton button::after{animation:none!important}
 .st-key-navbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#fff!important}
 .glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(42,19,97,.55)!important}
 }
+/* ---- حركة مع كل ضغطة ---- */
+/* الصفحة الجديدة تدخل بنعومة */
+[class*="st-key-page-"]{animation:mv-page .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mv-page{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* خط التبويب المختار يتمدد من النص */
+.stApp .st-key-navbar [class*="st-key-navon"] .stButton button::after{animation:mv-line .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mv-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.stApp .st-key-navbar [class*="st-key-navon"] .stButton button [data-testid="stIconMaterial"]{animation:mv-pop .5s cubic-bezier(.3,1.6,.5,1) both}
+/* زر الاختيار والتصنيف المختار: ينبض لحظة ويتعبّى */
+.stApp [class*="st-key-seg"] [data-testid="stBaseButton-primary"],.stApp [class*="st-key-chips"] [data-testid="stBaseButton-primary"]{animation:mv-fill .45s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes mv-fill{0%{transform:scale(.9);filter:brightness(1.25)}60%{transform:scale(1.04)}100%{transform:none;filter:none}}
+.stApp [class*="st-key-chips"] [data-testid="stBaseButton-primary"] [data-testid="stIconMaterial"]{animation:mv-pop .55s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes mv-pop{0%{transform:scale(.4) rotate(-20deg)}70%{transform:scale(1.2) rotate(4deg)}100%{transform:none}}
+/* موجة عند اللمس على الأزرار */
+.stApp .stButton button,.stApp .stFormSubmitButton button{overflow:hidden}
+.stApp .stButton button:active::before,.stApp .stFormSubmitButton button:active::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at center,rgba(255,255,255,.45) 0,rgba(255,255,255,0) 60%);animation:mv-ripple .5s ease-out;pointer-events:none}
+@keyframes mv-ripple{from{transform:scale(.2);opacity:1}to{transform:scale(2.2);opacity:0}}
+/* بطاقات الأغراض تدخل وحدة ورا الثانية مع كل فلتر */
+[class*="st-key-page-"] [class*="st-key-card-"]{animation:mv-card .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mv-card{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){[class*="st-key-page-"],[class*="st-key-page-"] *,.st-key-navbar *{animation:none!important}}
 """
 CSS = CSS.replace("FXCSS", _FX.replace("CHIPS", _tone_css()) + _LUX + _PHONE_PERF)
 

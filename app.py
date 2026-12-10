@@ -118,7 +118,9 @@ def main():
 
     VIEWS = {"items": items.page, "item": item.page, "add": add.page, "needs": needs.page, "mine": mine.page,
              "chats": chat.page, "mizan": mizan.page, "alerts": alerts.page, "me": me_view.page}
-    VIEWS.get(page, items.page)()
+    # حاوية باسم الصفحة: لما تتغير الصفحة تنرسم من جديد، فتدخل بحركة (CSS في ui.py)
+    with st.container(key=f"page-{page}"):
+        VIEWS.get(page, items.page)()
     ui.md('<p class="foot">استعارة · منصة لتبادل الأغراض بين جيران المدينة المنورة · فريق SoildX · حدود الأحياء من بيانات مفتوحة</p>')
 
 

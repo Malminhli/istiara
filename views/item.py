@@ -3,13 +3,14 @@ from datetime import date, timedelta
 
 import streamlit as st
 
-from core import rewards, store, ui
+from core import celebrate, rewards, store, ui
 from core.session import commit, db, go, me
 from views.common import need_account, spot_picker
 
 
 def page():
     d, u = db(), me()
+    celebrate.flush()  # احتفال «وصل طلبك» أو «صار غرضك متاح» يطلع هنا مرة وحدة
     it = store.item(d, st.session_state.get("item"))
     if st.button("→ رجوع للأغراض", key="back-items", type="tertiary"):
         go("items")
@@ -135,13 +136,16 @@ def request_form(d, u, it, owner, k):
             if err:
                 ui.md(f'<p class="err">{ui.esc(err)}</p>')
                 return
-            d["reqs"].append({"id": store.new_id("r"), "item": it["id"], "borrower": u["id"], "status": "pending",
+            rid = store.new_id("r")
+            d["reqs"].append({"id": rid, "item": it["id"], "borrower": u["id"], "status": "pending",
                               "from": start.isoformat(), "due": end.isoformat(), "place": place,
                               "spot": {"lat": spot[0], "lon": spot[1], "note": spot_note.strip()} if spot else None,
                               "coll": {"desc": f"مبلغ {it.get('dep', 0)} ريال", "photo": None, "status": "held"} if it.get("coll") else None,
                               "out": [], "in": [], "rb": False, "rl": False})
             st.session_state.pop(f"spot-{it['id']}", None)
-            commit(f"وصل طلبك لـ{owner['name']}")
+            commit(rerun=False)  # نحتفل بعد ما ينحفظ بس
+            celebrate.celebrate("request", f"وصل طلبك لـ{owner['name']}", once=rid)
+            st.rerun()
 
 
 def sira(d, it):

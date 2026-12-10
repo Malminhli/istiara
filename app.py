@@ -6,7 +6,7 @@ import os
 
 import streamlit as st
 
-from core import store, ui
+from core import celebrate, store, ui, widgets
 from core.session import COOKIE, cookie_script, db, go, me, restore_guest_area, set_guest_area
 from streamlit_js_eval import streamlit_js_eval
 from views import add, alerts, chat, item, items, login as auth, me as me_view, mine, mizan, needs
@@ -47,6 +47,7 @@ if "s" in st.query_params:  # روابط قديمة كان فيها رمز ال�
     del st.query_params["s"]
 if "page" not in st.session_state:
     st.session_state.page = st.query_params.get("p", "items")
+    st.session_state["_boot_page"] = st.session_state.page  # الصفحة اللي انفتح عليها الموقع: فلاترها ترجع من الرابط
 restore_guest_area()  # الضيف اللي اختار حيّه قبل، ينحفظ اختياره في الرابط
 
 
@@ -78,6 +79,8 @@ def main():
 
     if msg := st.session_state.pop("_toast", None):
         st.toast(msg)
+    if not guest:
+        celebrate.show_new_badges(d, u)
 
     page = st.session_state.page
     if page == "auth" and guest:
@@ -93,23 +96,25 @@ def main():
     # ---------- التبويبات ----------
     if guest:
         TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mizan", "الميزان")]
+        badges = {}
         if page not in ("items", "item", "needs", "mizan"):  # طلباتي والمحادثات وحسابي تحتاج حساب
             go("auth", auth_tab="login", _toast="هالصفحة تحتاج حساب")
     else:
-        n_alerts = len(store.notes(d, u))
-        n_unread = store.unread_all(d, u["id"])
-        TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mine", "طلباتي"),
-                ("chats", "المحادثات" + (f" :red-background[{n_unread}]" if n_unread else "")), ("mizan", "الميزان"),
-                ("alerts", "التنبيهات" + (f" :red-background[{n_alerts}]" if n_alerts else "")), ("me", "حسابي")]
+        TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mine", "طلباتي"), ("chats", "المحادثات"),
+                ("mizan", "الميزان"), ("alerts", "التنبيهات"), ("me", "حسابي")]
+        badges = {"chats": store.unread_all(d, u["id"]), "alerts": len(store.notes(d, u))}
         if u.get("simple"):
             TABS = [t for t in TABS if t[0] in ("items", "mine", "chats", "me")]
         if page == "auth":
             page = st.session_state.page = "items"
+        if "auth" in st.query_params:  # تبويب الدخول/الحساب الجديد ما له داعي في الرابط بعد ما دخل
+            del st.query_params["auth"]
     current = {"item": "items", "add": "items"}.get(page, page)
-    with st.container(key="navbar", horizontal=True):
-        for key, label in TABS:
-            if st.button(label, key=("navon-" if key == current else "nav-") + key, type="tertiary"):
-                go(key)
+    with st.container(key="navbar"):
+        if clicked := widgets.nav(TABS, current, badges):
+            # نفس go(clicked) بس بدون إعادة تشغيل زيادة: الصفحة الجديدة تنرسم في نفس الدورة
+            page = st.session_state.page = clicked
+            st.query_params["p"] = clicked
 
     VIEWS = {"items": items.page, "item": item.page, "add": add.page, "needs": needs.page, "mine": mine.page,
              "chats": chat.page, "mizan": mizan.page, "alerts": alerts.page, "me": me_view.page}

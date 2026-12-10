@@ -70,7 +70,7 @@ def page():
     if not vis:
         msg = ("ما أحد عرض غرض لين الحين. أنشئ حساب وكن أول واحد يعرض غرض لجيرانه." if u.get("guest")
                else "كن أول واحد يعرض غرض لجيرانه، وادعُ جيرانك من «حسابي»، أو انشر حاجتك في «اطلب بدون حرج».")
-        ui.md(f'<div class="note fix"><b>ما فيه أغراض حولك لين الحين</b><p>{msg}</p></div>')
+        ui.md(ui.empty("ما فيه أغراض حولك لين الحين", msg, "other"))
         return
     all_orgs = {o["id"] for o in orgs.list_orgs(d)}
     items = [i for i in vis if (cat == "all" or i["cat"] == cat) and (not only_free or not store.busy(d, i["id"]))
@@ -133,7 +133,7 @@ def official_row(d, u):
     if not xs:
         return
     xs.sort(key=lambda i: store.busy(d, i["id"]) is not None)
-    ui.md(ROW_CSS + '<div class="rowh"><h2>من استعارة</h2><p class="hint">أغراض يسلّفها موقع استعارة نفسه للحي.</p></div>')
+    ui.md(ROW_CSS + ui.section("من استعارة", "من الموقع", "أغراض يسلّفها موقع استعارة نفسه للحي."))
     with st.container(key="offrow", horizontal=True):
         for it in xs[:10]:
             item_card(it, "off")
@@ -146,8 +146,7 @@ def org_section(d, u):
     if not near:
         return set()
     cur = st.session_state.get("orgf")
-    ui.md(ROW_CSS + '<div class="rowh"><h2>الجمعيات الخيرية والمؤسسات</h2>'
-          '<p class="hint">منشآت حولك تسلّف أغراضها للحي. اضغط على وحدة تشوف أغراضها.</p></div>')
+    ui.md(ROW_CSS + ui.section("الجمعيات الخيرية والمؤسسات", "قريب منك", "منشآت حولك تسلّف أغراضها للحي. اضغط على وحدة تشوف أغراضها."))
     with st.container(key="orgrow", horizontal=True):
         for x in near:
             o = x["user"]

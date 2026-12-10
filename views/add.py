@@ -1,12 +1,13 @@
 """إضافة غرض: الاسم، والنوع، والقيمة، ومين يشوفه، ومبلغ الضمان، والصورة."""
 import streamlit as st
 
-from core import store, ui
+from core import celebrate, store, ui
 from core.session import db, go, me
 
 
 def page():
     d, u = db(), me()
+    celebrate.flush()
     if st.button("→ رجوع للأغراض", key="back-add", type="tertiary"):
         go("items")
     left, right = st.columns(2, gap="large")
@@ -41,7 +42,7 @@ def page():
                                    "photo": photo, "cleanedOn": store.today().isoformat() if clean else None})
                 store.save(d)
                 st.session_state.pop("add-photo", None)
-                st.session_state["_toast"] = "صار غرضك متاح للحي"
+                celebrate.celebrate("add", "صار غرضك متاح للحي", once=iid)  # يطلع في صفحة الغرض
                 go("item", item=iid)
     with right:
         with st.container(key="box-photo"):

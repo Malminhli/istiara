@@ -1,13 +1,14 @@
 """طلباتي: كل طلب يمشي أربع خطوات: الطلب، والاستلام برمز وصورتين، والإرجاع برمز وصورتين وسؤال الميزان، والتقييم."""
 import streamlit as st
 
-from core import store, ui
+from core import celebrate, store, ui
 from core.session import commit, db, go, me
 from views.common import view_location
 
 
 def page():
     d, u = db(), me()
+    celebrate.flush()  # احتفال «رجع الغرض» يطلع هنا مرة وحدة
     tab = st.session_state.get("mine_tab", "b")
     t = ui.seg([("b", "أستعيرها"), ("l", "أسلّفها")], tab, "mine")
     if t:
@@ -155,7 +156,11 @@ def actions(d, u, r, it, o, bor):
                     if r.get("coll"):
                         r["coll"]["status"] = "transferred" if cond == "damaged" else "returned"
                     it["cleanedOn"] = store.today().isoformat() if clean and cond == "ok" else None
-                    commit("سجّلنا الضرر" if cond == "damaged" else "رجع الغرض سليم. انضاف لسيرته")
+                    if cond == "damaged":
+                        commit("سجّلنا الضرر")
+                    commit(rerun=False)  # نحتفل بعد ما ينحفظ بس
+                    celebrate.celebrate("return", "رجع الغرض سليم. انضاف لسيرته", once=f"ret-{rid}")
+                    st.rerun()
     elif s == "returned":
         if r.get("cond") == "damaged":
             ui.md(f'<div class="note bad"><b>رجع فيه ضرر</b><p>{ui.esc(r.get("cnote") or "المعير سجّل ضرر بدون ملاحظة.")}</p></div>')

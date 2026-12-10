@@ -146,9 +146,9 @@ a{color:var(--v6)}
 /* ---- الأزرار ---- */
 .stButton button,.stFormSubmitButton button,.stLinkButton a,[data-testid="stPopover"] button{font:700 16px/1.2 var(--sans)!important;min-height:44px;padding:10px 18px!important;border-radius:12px!important;border:2px solid var(--line)!important;background:#fff!important;color:var(--v6)!important;box-shadow:none!important}
 .stButton button p,.stFormSubmitButton button p,.stLinkButton a p,[data-testid="stPopover"] button p{font-weight:700!important;color:inherit!important;font-size:inherit!important}
-.stButton button:hover,.stFormSubmitButton button:hover{border-color:var(--v6)!important}
+@media (hover:hover){.stButton button:hover,.stFormSubmitButton button:hover{border-color:var(--v6)!important}}
 .stApp .stButton [data-testid="stBaseButton-primary"],.stApp [data-testid="stBaseButton-primaryFormSubmit"]{background:var(--v6)!important;border-color:var(--v6)!important;color:#fff!important}
-.stApp .stButton [data-testid="stBaseButton-primary"]:hover,.stApp [data-testid="stBaseButton-primaryFormSubmit"]:hover{background:var(--v7)!important;border-color:var(--v7)!important}
+@media (hover:hover){.stApp .stButton [data-testid="stBaseButton-primary"]:hover,.stApp [data-testid="stBaseButton-primaryFormSubmit"]:hover{background:var(--v7)!important;border-color:var(--v7)!important}}
 .stApp .stButton [data-testid="stBaseButton-tertiary"],.stApp [data-testid="stPopover"] [data-testid="stBaseButton-tertiary"]{border:0!important;background:none!important;color:var(--v6)!important;padding:8px 4px!important;min-height:36px!important}
 [data-testid="stBaseButton-tertiary"] p{font-size:14px!important;text-decoration:underline}
 .stApp [class*="st-key-teal"] .stButton button{background:var(--t4)!important;border-color:var(--t4)!important;color:var(--ink)!important}
@@ -169,11 +169,11 @@ a{color:var(--v6)}
 [class*="st-key-act-"]{border-top:1px solid var(--line);padding-top:14px;gap:12px!important}
 [class*="st-key-confirm"]{background:var(--t05)!important;border:2px solid var(--t2)}
 [class*="st-key-card-"]{background:#fff;border-radius:12px;box-shadow:var(--sh);overflow:hidden;position:relative;gap:0!important;border:1.5px solid transparent}
-[class*="st-key-card-"]:hover{border-color:var(--l200)}
+@media (hover:hover){[class*="st-key-card-"]:hover{border-color:var(--l200)}}
 [class*="st-key-card-"] [data-testid="stElementContainer"]:has(.stButton){position:absolute!important;inset:0;z-index:3;width:100%!important;height:100%}
 [class*="st-key-card-"] .stButton,[class*="st-key-card-"] .stButton button{width:100%!important;height:100%!important;opacity:0}
 [class*="st-key-bc-"]{background:var(--page);border-radius:10px;position:relative;gap:0!important}
-[class*="st-key-bc-"]:hover{background:var(--l50)}
+@media (hover:hover){[class*="st-key-bc-"]:hover{background:var(--l50)}}
 [class*="st-key-bc-"] [data-testid="stElementContainer"]:has(.stButton){position:absolute!important;inset:0;z-index:3;width:100%!important;height:100%}
 [class*="st-key-bc-"] .stButton,[class*="st-key-bc-"] .stButton button{width:100%!important;height:100%!important;opacity:0}
 [class*="st-key-col3-"]{background:#fff;border-radius:12px;box-shadow:var(--sh);padding:12px;gap:10px!important}
@@ -268,7 +268,7 @@ a{color:var(--v6)}
 .maplegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
 .foot{padding:20px 0 0;color:var(--faint);font-size:13px;text-align:center}
 .stApp [class*="st-key-rate-"] .stButton button{width:48px;height:48px;min-height:48px;border-radius:50%!important;padding:0!important;color:var(--ink)!important}
-.stApp [class*="st-key-rate-"] .stButton button:hover{background:var(--v6)!important;border-color:var(--v6)!important;color:#fff!important}
+@media (hover:hover){.stApp [class*="st-key-rate-"] .stButton button:hover{background:var(--v6)!important;border-color:var(--v6)!important;color:#fff!important}}
 [class*="st-key-codein"] input{font:700 24px var(--mono)!important;letter-spacing:.3em;text-align:center;direction:ltr}
 .st-key-msgsbox{border-radius:12px}
 [data-testid="stForm"]{border:0!important;padding:0!important}
@@ -302,19 +302,19 @@ _FX = """
 .cnt .cv{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* البطاقات والصفوف اللي تنضغط */
 [class*="st-key-card-"]{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease,border-color .2s ease}
-[class*="st-key-card-"]:hover{box-shadow:0 14px 32px rgba(40,20,90,.16);border-color:var(--l200);border-color:color-mix(in srgb,var(--ct,#4f29b7) 45%,#fff)}
+@media (hover:hover){[class*="st-key-card-"]:hover{box-shadow:0 14px 32px rgba(40,20,90,.16);border-color:var(--l200);border-color:color-mix(in srgb,var(--ct,#4f29b7) 45%,#fff)}}
 [class*="st-key-card-"]:has(button:focus-visible),[class*="st-key-bc-"]:has(button:focus-visible){outline:3px solid var(--v4);outline-offset:2px}
 .card-in .pic>*{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 [class*="st-key-bc-"]{transition:background .2s ease,box-shadow .2s ease,transform .2s ease}
-[class*="st-key-bc-"]:hover{box-shadow:inset -3px 0 0 var(--ct,var(--v6)),0 6px 16px rgba(40,20,90,.10)}
+@media (hover:hover){[class*="st-key-bc-"]:hover{box-shadow:inset -3px 0 0 var(--ct,var(--v6)),0 6px 16px rgba(40,20,90,.10)}}
 .kpi{position:relative;transition:transform .25s ease,box-shadow .25s ease}
 .kpi::before{content:"";position:absolute;top:16px;left:16px;width:10px;height:10px;border-radius:2px;background:var(--s1)}
 .kpi:nth-child(2)::before{background:var(--s2)}.kpi:nth-child(3)::before{background:var(--s3)}.kpi:nth-child(4)::before{background:var(--s4)}
-.kpi:hover{box-shadow:0 12px 28px rgba(40,20,90,.14)}
+@media (hover:hover){.kpi:hover{box-shadow:0 12px 28px rgba(40,20,90,.14)}}
 /* الأزرار: ضغطة محسوسة، وزر الإضافة الفيروزي يلمع بهدوء */
 .stButton button,.stFormSubmitButton button,.stLinkButton a,[data-testid="stPopover"] button{transition:transform .12s ease,background-color .2s ease,border-color .2s ease,color .2s ease}
 .stApp [class*="st-key-teal"] .stButton button{position:relative;overflow:hidden;isolation:isolate}
-.stApp [class*="st-key-teal"] .stButton button:hover{background:#6ff0e5!important;border-color:#6ff0e5!important}
+@media (hover:hover){.stApp [class*="st-key-teal"] .stButton button:hover{background:#6ff0e5!important;border-color:#6ff0e5!important}}
 .stApp [class*="st-key-teal"] .stButton button::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:38%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));transform:translateX(-120%) skewX(-20deg);pointer-events:none;z-index:-1}
 /* أزرار الأنواع: لون النوع عند المرور والاختيار */
 CHIPS
@@ -332,31 +332,245 @@ CHIPS
 .cnt{animation:ist-cnt 1.4s cubic-bezier(.15,.8,.25,1) .2s backwards}.cnt.th{animation-name:ist-cnt-th}
 .fill{transform-origin:right center;animation:ist-grow 1s cubic-bezier(.2,.7,.2,1) .2s backwards}
 .tq{animation:ist-float 7s ease-in-out infinite}
+@media (hover:hover){
 [class*="st-key-card-"]:hover{transform:translateY(-5px)}
 [class*="st-key-card-"]:hover .pic>*{transform:scale(1.05)}
-[class*="st-key-card-"]:active{transform:translateY(-2px) scale(.985)}
 [class*="st-key-bc-"]:hover{transform:translateY(-2px)}
 .kpi:hover{transform:translateY(-3px)}
-.stButton button:active,.stFormSubmitButton button:active,.stLinkButton a:active,[data-testid="stPopover"] button:active{transform:scale(.96)}
+}
+[class*="st-key-card-"]:active,[class*="st-key-bc-"]:active,.kpi:active{transform:scale(.97)}
+.stButton button:active,.stFormSubmitButton button:active,.stLinkButton a:active,[data-testid="stPopover"] button:active{transform:scale(.97)}
 .stApp [class*="st-key-teal"] .stButton button{animation:ist-ring 2.4s ease-out 1.2s 3}
 .stApp [class*="st-key-teal"] .stButton button::after{animation:ist-shine 6s ease-in-out 2s infinite}
 }
 """
 
+# ---------- الطبقة الفخمة: عمق ناعم، زجاج خفيف، ضغطة محسوسة على الجوال، ومسافات أريح ----------
+# كل التأثيرات بـ transform و opacity بس، والـ blur على عنصرين بس (الشريط والصندوق الزجاجي) عشان الجوال يبقى سريع.
+# ما نحط letter-spacing على العربي لأنه يقطّع الحروف المتصلة؛ التضييق على الأرقام بس.
+_LUX = """
+:root{--page:#f6f5fa;--hair:rgba(42,19,97,.08);--hair2:rgba(42,19,97,.14);--rad:18px;--rad-s:14px;
+--sh:0 1px 2px rgba(31,16,77,.05),0 6px 18px -6px rgba(42,19,97,.12);
+--sh-2:0 2px 4px rgba(31,16,77,.05),0 16px 34px -12px rgba(42,19,97,.24);
+--sh-3:0 4px 10px rgba(31,16,77,.06),0 28px 54px -18px rgba(42,19,97,.36);
+--ease:cubic-bezier(.2,.7,.2,1);--hero:radial-gradient(70% 90% at 100% 0%,rgba(87,227,216,.22),transparent 60%),radial-gradient(60% 90% at 0% 100%,rgba(122,86,232,.6),transparent 65%),linear-gradient(155deg,#5a34c4 0%,#4f29b7 38%,#3b1c8c 78%,#2a1361 100%)}
+[data-testid="stLayoutWrapper"]:has(>.st-key-cookiejar),[data-testid="stElementContainer"]:has(>[data-testid="stHtml"]>style:only-child){display:none!important}
+html,.stApp{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.stApp{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+.stApp button,.stApp a,.stApp [role="button"],.stApp label,.stApp summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.stApp ::selection{background:rgba(87,227,216,.35)}
+/* الخط: سطور أريح للعربي، والعناوين أكبر وأوضح */
+.stApp p{line-height:1.75}
+h1,h2,h3,h4{line-height:1.35!important}
+h1{font-size:clamp(28px,4.2vw,40px)!important}h2{font-size:clamp(20px,2.3vw,24px)!important}
+.hint{line-height:1.7}
+.gstats b,.kpi b,.pstats b,.served b,.facts dd,.val,.n,.pill,.call .num,.board-h .n,.cnt,.tbl td{font-variant-numeric:tabular-nums lining-nums}
+.gstats .cnt,.kpi .cnt,.pstats b,.served b{letter-spacing:-.02em}
+/* الشريط العلوي */
+.st-key-topbar{background:radial-gradient(60% 160% at 100% 0%,rgba(87,227,216,.16),transparent 60%),linear-gradient(180deg,#341a7c,#2a1361)!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.07);padding-top:max(8px,env(safe-area-inset-top))!important}
+.mark i{box-shadow:0 0 14px rgba(87,227,216,.75)}
+.hood{color:var(--t2)}
+/* التبويبات: زجاج خفيف ومؤشر ناعم تحت التبويب المختار */
+.st-key-navbar{background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--hair)!important;box-shadow:0 10px 24px -20px rgba(42,19,97,.45)}
+.stApp .st-key-navbar .stButton button{position:relative;transition:color .2s ease,background-color .2s ease!important}
+.stApp .st-key-navbar [class*="st-key-navon"] .stButton button{border-bottom-color:transparent!important}
+.stApp .st-key-navbar .stButton button::after{content:"";position:absolute;inset-inline:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,var(--v4),var(--v6));transform:scaleX(0);transition:transform .35s var(--ease)}
+.stApp .st-key-navbar [class*="st-key-navon"] .stButton button::after{transform:none}
+.stApp .st-key-navbar .stButton button:active{background:var(--l50)!important;color:var(--v6)!important}
+/* الواجهة البنفسجية: تدرج عميق، وهج يتحرك ببطء، ونقاط خفيفة */
+.station,.st-key-hero{background:var(--hero);isolation:isolate;border-radius:0 0 clamp(22px,3vw,36px) clamp(22px,3vw,36px);box-shadow:0 18px 40px -28px rgba(42,19,97,.7)}
+.station::before,.st-key-hero::before{content:"";position:absolute;inset:-45% -25%;z-index:0;pointer-events:none;background:radial-gradient(closest-side at 28% 38%,rgba(87,227,216,.20),transparent),radial-gradient(closest-side at 72% 64%,rgba(176,148,255,.30),transparent);will-change:transform}
+.station::after,.st-key-hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.3px);background-size:22px 22px;-webkit-mask-image:linear-gradient(200deg,#000 0%,transparent 55%);mask-image:linear-gradient(200deg,#000 0%,transparent 55%)}
+.station h1,.st-key-hero h1{font-size:clamp(30px,4.8vw,46px)!important;text-shadow:0 2px 22px rgba(16,6,48,.35)}
+.sub,.sub p{color:rgba(226,220,250,.92)!important;line-height:1.75!important}
+.px{opacity:.7}
+/* الصندوق الزجاجي للأرقام */
+.glass{border-radius:28px;padding:clamp(20px,2.6vw,28px);background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 55%),rgba(42,19,97,.34);box-shadow:0 30px 60px -22px rgba(10,3,36,.65),0 10px 24px -14px rgba(10,3,36,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.glass .lbl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--t1);background:rgba(87,227,216,.12);border:1px solid rgba(87,227,216,.28);padding:3px 12px 3px 14px;border-radius:999px}
+.glass .lbl::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--t4);box-shadow:0 0 0 3px rgba(87,227,216,.22);flex:none}
+.gstats{gap:0;margin-top:18px}
+.gstats>div{padding-inline:14px;border-inline-start:1px solid rgba(255,255,255,.14);min-width:0}
+.gstats>div:first-child{border-inline-start:0;padding-inline-start:0}
+.gstats b{font-size:clamp(28px,3.3vw,42px);white-space:nowrap;text-shadow:0 2px 18px rgba(87,227,216,.25)}
+.gstats span{display:block;margin-top:4px;font-size:13px;color:var(--l200)}
+.tq{border-radius:16px;background:linear-gradient(135deg,#8af3ea,#57e3d8 55%,#2fc9bd);box-shadow:0 14px 30px -10px rgba(87,227,216,.7)}
+/* صفحة حسابي */
+.avatar{border-radius:20px;background:linear-gradient(135deg,#8af3ea,#57e3d8 55%,#2fc9bd);box-shadow:0 12px 26px -10px rgba(87,227,216,.75),inset 0 1px 0 rgba(255,255,255,.6)}
+.pstats{gap:10px;margin-top:14px}
+.pstats>div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 16px;min-width:88px}
+.pstats span{font-size:13px;color:var(--l200)}
+/* الأزرار */
+.stButton button,.stFormSubmitButton button,.stLinkButton a,[data-testid="stPopover"] button{border-radius:14px!important;min-height:46px;transition:transform .16s var(--ease),background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease!important}
+.stApp .stButton [data-testid="stBaseButton-secondary"],.stApp .stLinkButton a,.stApp .stFormSubmitButton [data-testid="stBaseButton-secondaryFormSubmit"],.stApp [data-testid="stPopover"] [data-testid="stBaseButton-secondary"]{border:1px solid var(--hair2)!important;background:linear-gradient(180deg,#fff,#faf9fe)!important;box-shadow:0 1px 2px rgba(31,16,77,.06),0 4px 10px -6px rgba(42,19,97,.14)!important}
+.stApp .stButton [data-testid="stBaseButton-primary"],.stApp [data-testid="stBaseButton-primaryFormSubmit"]{background:linear-gradient(180deg,#6743d4 0%,#4f29b7 55%,#4622ab 100%)!important;border:1px solid #4622ab!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 22px -10px rgba(79,41,183,.75),0 2px 4px rgba(42,19,97,.16)!important}
+.stApp [class*="st-key-teal"] .stButton button{background:linear-gradient(180deg,#86f2e9,#57e3d8 60%,#46d4c9)!important;border:1px solid #46d4c9!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 26px -12px rgba(87,227,216,.9)!important}
+.stApp [class*="st-key-ghost"] .stButton button:not([data-testid="stBaseButton-tertiary"]){background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.34)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important}
+.stApp [class*="st-key-danger"] .stButton button{border:1px solid var(--r2)!important;box-shadow:0 1px 2px rgba(90,31,27,.08)!important}
+.stApp [class*="st-key-back"] .stButton button{box-shadow:none!important;background:none!important}
+@media (hover:hover){
+.stApp .stButton [data-testid="stBaseButton-secondary"]:hover,.stApp .stLinkButton a:hover{border-color:var(--l200)!important;box-shadow:0 2px 4px rgba(31,16,77,.06),0 10px 20px -10px rgba(42,19,97,.28)!important}
+.stApp .stButton [data-testid="stBaseButton-primary"]:hover,.stApp [data-testid="stBaseButton-primaryFormSubmit"]:hover{background:linear-gradient(180deg,#5b37c8,#45219f)!important}
+.stApp [class*="st-key-teal"] .stButton button:hover{background:linear-gradient(180deg,#9af6ee,#6ff0e5)!important}
+}
+.stApp .stButton [data-testid="stBaseButton-secondary"]:active,.stApp .stLinkButton a:active{background:var(--l50)!important;border-color:var(--l200)!important;box-shadow:0 1px 1px rgba(31,16,77,.06)!important}
+.stApp .stButton [data-testid="stBaseButton-primary"]:active,.stApp [data-testid="stBaseButton-primaryFormSubmit"]:active{background:linear-gradient(180deg,#4a26ad,#3b1c8c)!important;box-shadow:inset 0 2px 6px rgba(16,6,48,.35),0 2px 6px -2px rgba(79,41,183,.5)!important}
+.stApp [class*="st-key-teal"] .stButton button:active{background:#46d4c9!important;box-shadow:inset 0 2px 6px rgba(15,79,72,.3)!important}
+.stApp [class*="st-key-ghost"] .stButton button:not([data-testid="stBaseButton-tertiary"]):active{background:rgba(255,255,255,.18)!important}
+.stApp .stButton [data-testid="stBaseButton-tertiary"]:active{opacity:.6}
+.stApp .stButton button:focus-visible,.stApp .stFormSubmitButton button:focus-visible,.stApp .stLinkButton a:focus-visible,.stApp [data-testid="stPopover"] button:focus-visible{outline:2.5px solid var(--v4)!important;outline-offset:2px!important}
+.st-key-topbar .stButton button:focus-visible,.station .stButton button:focus-visible,.st-key-hero .stButton button:focus-visible{outline-color:var(--t4)!important}
+.stApp a:focus-visible,.stApp summary:focus-visible{outline:2.5px solid var(--v4);outline-offset:2px;border-radius:8px}
+/* الحقول */
+[data-testid="stTextInputRootElement"],[data-testid="stTextAreaRootElement"],[data-testid="stNumberInputContainer"],[data-testid="stDateInputField"],[data-testid="stSelectbox"] [role="group"]{border:1px solid var(--hair2)!important;border-radius:14px!important;min-height:48px;box-shadow:inset 0 1px 2px rgba(31,16,77,.04);transition:border-color .2s ease,box-shadow .2s ease}
+[data-testid="stTextInputRootElement"]:focus-within,[data-testid="stTextAreaRootElement"]:focus-within,[data-testid="stNumberInputContainer"]:focus-within,[data-testid="stSelectbox"] [role="group"]:focus-within{border-color:var(--v4)!important;outline:0!important;box-shadow:0 0 0 4px rgba(107,71,214,.14)}
+.st-key-topbar [data-testid="stSelectbox"] [role="group"]{border:1px solid rgba(255,255,255,.3)!important;background:rgba(255,255,255,.08)!important}
+/* الصناديق */
+[class*="st-key-box"],[class*="st-key-rq-"],[class*="st-key-need-"],[class*="st-key-al-"],[class*="st-key-tl-"]{border-radius:var(--rad);padding:clamp(18px,2.2vw,24px);box-shadow:0 0 0 1px var(--hair),var(--sh)}
+[class*="st-key-col3-"]{border-radius:var(--rad);padding:14px;background:linear-gradient(180deg,#fff,#faf9fe);box-shadow:0 0 0 1px var(--hair),var(--sh)}
+[class*="st-key-confirm"]{border:1px solid var(--t2)!important}
+[class*="st-key-act-"]{border-top:0;background:linear-gradient(90deg,transparent,var(--hair2) 15%,var(--hair2) 85%,transparent) top/100% 1px no-repeat}
+/* بطاقة الغرض */
+[class*="st-key-card-"]{border-radius:var(--rad);border:1px solid rgba(42,19,97,.07);box-shadow:var(--sh);transition:transform .3s var(--ease),box-shadow .3s ease,border-color .2s ease}
+@media (hover:hover){[class*="st-key-card-"]:hover{box-shadow:var(--sh-3)}}
+[class*="st-key-card-"]:active{box-shadow:0 1px 2px rgba(31,16,77,.08),0 4px 10px -6px rgba(42,19,97,.2);border-color:var(--l200);transition-duration:.12s}
+[data-testid="stColumn"]>[data-testid="stVerticalBlock"]:has(>[data-testid="stLayoutWrapper"]>[class*="st-key-card-g-"],>[data-testid="stLayoutWrapper"]>[class*="st-key-card-me-"]){height:100%}
+[data-testid="stLayoutWrapper"]:has(>[class*="st-key-card-"]){flex-grow:1}
+[class*="st-key-card-"]>[data-testid="stElementContainer"]:has(.card-in){flex:1 1 auto}
+[class*="st-key-card-"] [data-testid="stElementContainer"]:has(.card-in) :is(.stMarkdown,.stMarkdown>div,[data-testid="stMarkdownContainer"]){height:100%}
+.card-in{position:relative;display:flex;flex-direction:column;height:100%}
+.card-in .pic{position:relative;margin:6px 6px 0;border-radius:13px;isolation:isolate}
+.card-in .pic::after,.bigpic::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(120% 70% at 85% 0%,rgba(255,255,255,.42),transparent 55%),linear-gradient(180deg,transparent 60%,rgba(42,19,97,.07));box-shadow:inset 0 0 0 1px rgba(42,19,97,.06)}
+.bigpic{position:relative;border-radius:24px;box-shadow:0 0 0 1px var(--hair),var(--sh-2)}
+.cb{padding:12px 14px 14px;gap:5px;flex:1 1 auto;display:flex;flex-direction:column}
+.cb h3{line-height:1.4!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
+.card-in .meta{font-size:12.5px}
+.card-in .own{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-in .tags{margin-top:auto;padding-top:6px}
+.card-in .tags>.pill:first-child{position:absolute;top:16px;inset-inline-start:16px;z-index:2;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);box-shadow:0 6px 14px -6px rgba(42,19,97,.4),0 0 0 1px rgba(42,19,97,.05);padding:4px 11px 4px 10px}
+.card-in .tags>.pill:first-child::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.pill{line-height:1.5}
+.st-key-box-rewards [style*="dashed"]{border:1.5px dashed var(--hair2)!important;border-radius:16px!important;background:#fcfbff}
+.st-key-box-rewards [style*="var(--t05)"]{border:1px solid rgba(19,122,111,.22)!important;border-radius:16px!important;background:linear-gradient(160deg,#f1fdfb,#dff7f3)!important;box-shadow:0 10px 22px -14px rgba(19,122,111,.55)}
+.pstats>div{flex:0 0 auto}
+@media (max-width:640px){.pstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.pstats>div{min-width:0;padding:10px 8px;text-align:center}.pstats b{font-size:24px}.pstats span{font-size:12.5px}}
+.tags:has(>.pill.ok:first-child,>.pill.busy:first-child,>.pill.out:first-child) .pill[class="pill"]{background:linear-gradient(180deg,#341a7c,#2a1361);color:#fff;box-shadow:0 4px 10px -6px rgba(42,19,97,.8)}
+.pill.ok{background:var(--t05);color:var(--t7)}
+/* لوحة الحالة */
+[class*="st-key-bc-"]{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(31,16,77,.04)}
+[class*="st-key-bc-"]:active{background:var(--l50);box-shadow:inset -3px 0 0 var(--ct,var(--v6)),0 0 0 1px var(--l200);transition-duration:.12s}
+.bc .rqpic{border-radius:11px}
+.board-h{border-bottom:0;background:linear-gradient(90deg,transparent,var(--hair2) 12%,var(--hair2) 88%,transparent) bottom/100% 1px no-repeat;padding-bottom:12px}
+.board-h .n{background:var(--l50);color:var(--v6);border-radius:999px;padding:1px 10px;font-size:14px;font-weight:700}
+.dot{border-radius:50%;box-shadow:0 0 0 3px rgba(79,41,183,.08)}
+/* الأرقام والجداول */
+.kpi{border-radius:var(--rad);padding:20px 18px 16px;background:linear-gradient(180deg,#fff,#fbfaff);box-shadow:0 0 0 1px var(--hair),var(--sh);overflow:hidden}
+.kpi::after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(270deg,var(--s1),transparent 80%)}
+.kpi:nth-child(2)::after{background:linear-gradient(270deg,var(--s2),transparent 80%)}.kpi:nth-child(3)::after{background:linear-gradient(270deg,var(--s3),transparent 80%)}.kpi:nth-child(4)::after{background:linear-gradient(270deg,var(--s4),transparent 80%)}
+.kpi::before{border-radius:50%}
+.kpi b{color:var(--v9);margin-bottom:4px}
+.facts div{border-radius:14px;box-shadow:0 0 0 1px var(--hair),var(--sh)}
+.tbl{border-radius:var(--rad);box-shadow:0 0 0 1px var(--hair),var(--sh)}
+.tbl th{background:#faf9fe;font-size:13px;font-weight:700}
+.tbl th,.tbl td{border-bottom-color:var(--hair)!important;border-inline:0!important;border-top:0!important;padding:12px 14px}
+.tbl table{border:0!important}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr{transition:background-color .2s ease}
+.tbl tbody tr:active{background:var(--l50)}
+.st-key-box-leaders .tbl tbody tr:first-child td{background:linear-gradient(270deg,rgba(87,227,216,.12),transparent 70%)}
+.track{border-radius:999px;background:#efedf6;box-shadow:inset 0 1px 2px rgba(31,16,77,.06)}.fill{border-radius:999px;background-image:linear-gradient(180deg,rgba(255,255,255,.22),transparent)}
+/* تنبيهات وملاحظات */
+.note{border-width:1px;border-radius:16px;padding:16px 18px}
+.note.fix{background:linear-gradient(135deg,#f1fdfb,#e4f9f6);border-color:rgba(19,122,111,.18);box-shadow:inset -4px 0 0 var(--t4)}
+.note.bad{background:linear-gradient(135deg,#fff5f5,#fdebeb);box-shadow:inset -4px 0 0 var(--r7)}
+.callout{border-radius:var(--rad);background:linear-gradient(160deg,#fff,#f4f1fd);box-shadow:0 0 0 1px var(--hair),var(--sh);padding:18px 20px}
+.call{border-width:1px;border-radius:var(--rad);background:linear-gradient(135deg,#f1fdfb,#e4f9f6)}
+.codebox{border-radius:var(--rad);background:radial-gradient(80% 120% at 100% 0%,rgba(87,227,216,.16),transparent 60%),linear-gradient(160deg,#3b1c8c,#2a1361);box-shadow:var(--sh-2),inset 0 1px 0 rgba(255,255,255,.08)}
+.demo{border-radius:999px}
+.coll{border-radius:14px;box-shadow:0 0 0 1px var(--hair)}
+.msg{border-radius:18px;box-shadow:0 0 0 1px var(--hair),0 2px 6px -2px rgba(42,19,97,.12)}
+.msg.me{background:linear-gradient(180deg,#5d37c8,#4f29b7);box-shadow:0 6px 16px -8px rgba(79,41,183,.6)}
+.sirahead{border-bottom:0;background:linear-gradient(90deg,transparent,var(--hair2) 12%,var(--hair2) 88%,transparent) bottom/100% 1px no-repeat}
+.stApp hr{border:0!important;height:1px;background:linear-gradient(90deg,transparent,var(--hair2) 15%,var(--hair2) 85%,transparent);margin:8px 0}
+.foot{margin-top:8px;padding:24px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(90deg,transparent,var(--hair2) 20%,var(--hair2) 80%,transparent) top/100% 1px no-repeat}
+/* عناوين الأقسام والحالات الفاضية (ui.section و ui.empty) */
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--v6);margin-bottom:6px}
+.eyebrow::before{content:"";width:18px;height:3px;border-radius:3px;background:linear-gradient(270deg,var(--v6),var(--t4))}
+.sech{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:6px 16px}.sech .hint{margin-top:4px}
+.station .eyebrow,.st-key-hero .eyebrow{color:var(--t1)}
+.rowh{align-items:center;padding-top:6px}
+.empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:34px 20px;border-radius:var(--rad);background:radial-gradient(80% 100% at 50% 0%,rgba(87,227,216,.10),transparent 70%),#fff;box-shadow:0 0 0 1px var(--hair),var(--sh)}
+.empty .ei{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:var(--cb,var(--l50));color:var(--ct,var(--v6));box-shadow:0 10px 24px -12px rgba(42,19,97,.35);margin-bottom:6px}
+.empty .ei svg{width:40px;height:40px}.empty b{font-size:18px;color:var(--ink)}.empty p{max-width:44ch;color:var(--mut)}
+[class*="st-key-box-empty"]{align-items:center;text-align:center;padding:32px 22px!important;background:radial-gradient(80% 100% at 50% 0%,rgba(87,227,216,.10),transparent 70%),#fff}
+/* القطع الصغيرة */
+[class*="st-key-seg"]{border-radius:14px;padding:4px;background:#eceaf5;box-shadow:inset 0 1px 2px rgba(31,16,77,.08)}
+.stApp [class*="st-key-seg"] .stButton [data-testid="stBaseButton-secondary"]{box-shadow:none!important;background:transparent!important}
+.stApp [class*="st-key-seg"] .stButton [data-testid="stBaseButton-primary"]{background:#fff!important;color:var(--v6)!important;border:0!important;box-shadow:0 1px 2px rgba(31,16,77,.1),0 6px 14px -6px rgba(42,19,97,.3)!important}
+.stApp [class*="st-key-seg"] .stButton button:active{background:rgba(255,255,255,.6)!important}
+[class*="st-key-chips"]{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28px);mask-image:linear-gradient(90deg,transparent 0,#000 28px);padding:4px 2px 8px}
+[class*="st-key-chips"]::-webkit-scrollbar,.st-key-navbar::-webkit-scrollbar{display:none}
+.stApp [class*="st-key-chips"] .stButton button{border:1px solid var(--hair2)!important;min-height:42px!important;padding:0 16px!important;box-shadow:0 1px 2px rgba(31,16,77,.05)!important}
+.stApp [class*="st-key-chips"] .stButton [data-testid="stBaseButton-primary"]{box-shadow:0 8px 18px -8px rgba(79,41,183,.65)!important}
+.stApp [class*="st-key-chips"] .stButton [data-testid="stBaseButton-secondary"]:active{background:var(--l50)!important}
+.st-key-mapwrap,[class*="st-key-mapwrap"]{border-radius:var(--rad);box-shadow:0 0 0 1px var(--hair),var(--sh)}
+[data-testid="stExpander"] details{border-radius:16px!important;border-color:var(--hair2)!important;box-shadow:var(--sh)}
+[data-testid="stExpander"] summary:active{background:var(--l50)}
+[data-testid="stToast"]{background:rgba(31,26,51,.94)!important;border-radius:16px!important;box-shadow:0 18px 40px -12px rgba(16,6,48,.55)!important}
+[data-testid="stToastContainer"]{bottom:calc(16px + env(safe-area-inset-bottom))!important}
+[data-testid="stMainBlockContainer"]{padding-bottom:calc(56px + env(safe-area-inset-bottom))!important}
+.bdg{box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.steps li.cur .bdg{box-shadow:0 0 0 4px var(--l200),inset 0 1px 0 rgba(255,255,255,.25)}
+/* الجوال: كل نص أساسي 16px أو أكثر، والأغراض في عمودين مثل التطبيقات */
+@media (max-width:640px){
+.hint{font-size:15px}.own{font-size:14.5px}.meta{font-size:13px}
+.station h1,.st-key-hero h1{font-size:30px!important}
+.station .px,.st-key-hero .px{display:none}
+[data-testid="stMainBlockContainer"]>div>[data-testid="stVerticalBlock"]{gap:18px}
+[data-testid="stHorizontalBlock"]:not(.st-key-topbar):not([class*="st-key-"]){row-gap:18px!important}
+.glass{border-radius:24px}
+.gstats>div{padding-inline:10px}
+[data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]>[class*="st-key-card-g-"],>[data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]>[class*="st-key-card-me-"]){flex-wrap:wrap!important;gap:12px!important}
+[data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]>[class*="st-key-card-g-"],>[data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]>[class*="st-key-card-me-"])>[data-testid="stColumn"]{flex:1 1 calc(50% - 6px)!important;min-width:calc(50% - 6px)!important;max-width:calc(50% - 6px)!important;width:calc(50% - 6px)!important}
+[data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"] [class*="st-key-card-g-"],>[data-testid="stColumn"] [class*="st-key-card-me-"])>[data-testid="stColumn"]:not(:has([class*="st-key-card-"])){display:none!important}
+:is([class*="st-key-card-g-"],[class*="st-key-card-me-"]) .cb{padding:10px 11px 12px}
+:is([class*="st-key-card-g-"],[class*="st-key-card-me-"]) .cb h3{font-size:16px!important}
+:is([class*="st-key-card-g-"],[class*="st-key-card-me-"]) .tags{gap:4px}
+:is([class*="st-key-card-g-"],[class*="st-key-card-me-"]) .tags .pill{font-size:12px;padding:2px 8px}
+:is([class*="st-key-card-g-"],[class*="st-key-card-me-"]) .tags>.pill:first-child{top:12px;inset-inline-start:12px}
+.kpi{padding:16px 14px 14px}
+.tbl th,.tbl td{padding:10px 10px}
+}
+@media (prefers-reduced-motion:no-preference){
+@keyframes lux-aurora{0%,100%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(5%,-4%,0) rotate(7deg)}}
+@keyframes lux-pulse{0%,100%{box-shadow:0 0 0 3px rgba(87,227,216,.22)}50%{box-shadow:0 0 0 6px rgba(87,227,216,0)}}
+.station::before,.st-key-hero::before{animation:lux-aurora 18s ease-in-out infinite}
+.glass .lbl::before{animation:lux-pulse 2.6s ease-in-out infinite}
+}
+@media (prefers-reduced-motion:reduce){
+.stApp *,.stApp *::before,.stApp *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+[class*="st-key-card-"]:active,[class*="st-key-bc-"]:active,.kpi:active,.stButton button:active{transform:none!important}
+}
+"""
+
 
 def _tone_css():
-    has = ":is(.pic,.rqpic,.bigpic,.card-in,[class*=\"st-key-card-\"],[class*=\"st-key-bc-\"]):has(.ct-{k})"
+    has = ":is(.pic,.rqpic,.bigpic,.card-in,.empty,[class*=\"st-key-card-\"],[class*=\"st-key-bc-\"]):has(.ct-{k})"
     out = [has.format(k=k) + "{--cb:%s;--ct:%s}" % (bg, fg) for k, (bg, fg) in TONES.items()]
     for k, (bg, fg) in TONES.items():
         b = f'.stApp .st-key-chipcat-{k} .stButton button'
-        out.append(f'{b}:hover{{background:{bg}!important;border-color:{fg}!important;color:{fg}!important}}'
+        out.append(f'@media (hover:hover){{{b}:hover{{background:{bg}!important;border-color:{fg}!important;color:{fg}!important}}}}'
+                   f'{b}:active{{background:{bg}!important;border-color:{fg}!important;color:{fg}!important}}'
                    f'.stApp .st-key-chipcat-{k} .stButton button[data-testid="stBaseButton-primary"]{{background:{fg}!important;border-color:{fg}!important;color:#fff!important}}')
     return "\n".join(out)
 
 
-CSS = CSS.replace("FXCSS", _FX.replace("CHIPS", _tone_css()))
+CSS = CSS.replace("FXCSS", _FX.replace("CHIPS", _tone_css()) + _LUX)
 
-SIMPLE_CSS = """<style>.stApp p,.stApp li{font-size:19px!important}.stButton button{font-size:19px!important;min-height:54px}.cb h3{font-size:21px!important}.meta{font-size:15px}.hint{font-size:16px}</style>"""
+# الوضع المبسط: خط أكبر، وأزرار أعلى، والأغراض في عمود واحد على الجوال عشان الخط الكبير ياخذ راحته
+SIMPLE_CSS = """<style>.stApp p,.stApp li{font-size:19px!important}.stButton button{font-size:19px!important;min-height:56px}.cb h3{font-size:21px!important}.meta{font-size:15px}.hint{font-size:17px}.own{font-size:16px}.pill{font-size:15px}
+.stApp [data-testid="stWidgetLabel"] p,.stApp label p{font-size:17px!important}
+@media (max-width:640px){[data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]>[class*="st-key-card-g-"],>[data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]>[class*="st-key-card-me-"])>[data-testid="stColumn"]{flex:1 1 100%!important;min-width:100%!important;max-width:100%!important;width:100%!important}
+[class*="st-key-card-g-"] .cb h3{font-size:20px!important}[class*="st-key-card-g-"] .card-in .pic{aspect-ratio:16/10}[class*="st-key-card-g-"] .tags .pill{font-size:14px;padding:3px 10px}}</style>"""
 
 
 def inject(simple=False):
@@ -539,16 +753,27 @@ def box(key):
 
 def seg(options, current, key):
     """أزرار مثل .seg في نسخة HTML: يرجّع الخيار المختار."""
-    with st.container(key=f"seg{key}", horizontal=True):
-        for val, label in options:
-            if st.button(label, key=f"seg{key}-{val}", type="primary" if val == current else "secondary"):
-                return val
-    return None
+    from core import widgets  # هنا عشان ما يصير استيراد دائري
+    return widgets.seg(options, current, key)
 
 
 def chips(options, current, key):
-    with st.container(key=f"chips{key}", horizontal=True):
-        for val, label in options:
-            if st.button(label, key=f"chip{key}-{val}", type="primary" if val == current else "secondary"):
-                return val
-    return None
+    """أزرار الأنواع: يرجّع النوع اللي انضغط (لو غير الحالي)، أو None."""
+    from core import widgets
+    return widgets.chips(options, current, key)
+
+
+# ---------- عناوين الأقسام والحالة الفاضية بالشكل الفخم ----------
+def section(title, eyebrow=None, hint=None, tag="h2"):
+    """عنوان قسم: كلمة صغيرة فوق (eyebrow) والعنوان وسطر شرح. يرجّع HTML.
+    مثال: ui.md(ui.section("الجمعيات الخيرية والمؤسسات", "قريب منك", "منشآت حولك تسلّف أغراضها للحي."))"""
+    eb = f'<span class="eyebrow">{esc(eyebrow)}</span>' if eyebrow else ""
+    hn = f'<p class="hint">{esc(hint)}</p>' if hint else ""
+    return f'<div class="sech"><div>{eb}<{tag}>{esc(title)}</{tag}>{hn}</div></div>'
+
+
+def empty(title, text="", cat="other"):
+    """حالة فاضية: رسمة النوع في مربع ملوّن، وعنوان، وسطر شرح. يرجّع HTML.
+    مثال: ui.md(ui.empty("ما فيه أغراض حولك لين الحين", "كن أول واحد يعرض غرض لجيرانه.", "tools"))"""
+    p = f"<p>{esc(text)}</p>" if text else ""
+    return f'<div class="empty"><div class="ei ct-{_ck(cat)}">{ico(cat)}</div><b>{esc(title)}</b>{p}</div>'

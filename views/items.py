@@ -108,6 +108,7 @@ def page():
                     ui.md('<p class="hint" style="padding:4px">ما فيه شي هنا.</p>')
     else:
         grid(items, cols=3 if u.get("simple") else 4)
+    ui.md(ui.story_html())
 
 
 ROW_CSS = """<style>

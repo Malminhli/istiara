@@ -592,6 +592,35 @@ _PHONE_PERF = """
 [class*="st-key-page-"] [class*="st-key-card-"]{animation:mv-card .5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes mv-card{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){[class*="st-key-page-"],[class*="st-key-page-"] *,.st-key-navbar *{animation:none!important}}
+
+/* ---- الظهور مع النزول ---- */
+.rv{opacity:0;transform:translateY(30px) scale(.985);filter:blur(2px);transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms),transform .8s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms),filter .8s ease var(--rv-d,0ms);animation:none!important}
+.rv.rv-in{opacity:1;transform:none;filter:none}
+#rv-progress{position:fixed;top:0;right:0;left:0;height:3px;z-index:100000;background:linear-gradient(270deg,var(--t4),var(--v6) 70%,var(--v9));transform:scaleX(0);transform-origin:right;pointer-events:none;transition:transform .1s linear}
+#rv-top{position:fixed;left:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:100000;width:46px;height:46px;border-radius:50%;border:0;background:var(--v6);color:#fff;font:700 22px/1 var(--sans);box-shadow:0 10px 24px -8px rgba(42,19,97,.6);opacity:0;transform:translateY(16px) scale(.8);transition:opacity .3s ease,transform .3s cubic-bezier(.3,1.4,.5,1);pointer-events:none;cursor:pointer}
+#rv-top.show{opacity:1;transform:none;pointer-events:auto}
+#rv-top:active{transform:scale(.9)}
+.rv-scrolled .st-key-navbar{box-shadow:0 12px 28px -18px rgba(42,19,97,.55)!important}
+.st-key-hero>[data-testid="stHorizontalBlock"],.station .in{will-change:transform,opacity}
+/* ---- قسم «كيف تشتغل» و«ليش استعارة» ---- */
+.story{margin-top:28px;display:grid;gap:18px}
+.story-h{display:grid;gap:4px}.story-h .eb{font-size:13px;font-weight:700;color:var(--v6)}.story-h h2{font-size:24px!important}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:st}
+.step{position:relative;background:#fff;border-radius:18px;padding:20px 18px 18px;box-shadow:var(--sh);overflow:hidden}
+.step::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:6px;font:700 56px/1 var(--sans);color:var(--l50)}
+.step .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--v6);color:#fff;margin-bottom:12px;position:relative}
+.step .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.step b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px;position:relative}.step span{color:var(--mut);font-size:15px;position:relative}
+.why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.why .w{border-radius:18px;padding:18px;color:#fff;position:relative;overflow:hidden;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end}
+.why .w::after{content:"";position:absolute;width:120px;height:120px;border-radius:30px;right:-30px;top:-30px;background:rgba(255,255,255,.12);transform:rotate(20deg)}
+.why .w b{font-size:18px;position:relative}.why .w span{font-size:14px;opacity:.9;position:relative}
+.why .w1{background:linear-gradient(135deg,#4f29b7,#2a1361)}.why .w2{background:linear-gradient(135deg,#0f9a90,#0f4f48)}
+.why .w3{background:linear-gradient(135deg,#d46f2c,#8a4314)}.why .w4{background:linear-gradient(135deg,#3a7bd5,#1d3f7a)}
+@media (hover:hover){.step,.why .w{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease}.step:hover,.why .w:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(42,19,97,.45)}}
+.step:active,.why .w:active{transform:scale(.98)}
+@media (max-width:900px){.steps4,.why{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important;filter:none!important}}
 """
 CSS = CSS.replace("FXCSS", _FX.replace("CHIPS", _tone_css()) + _LUX + _PHONE_PERF)
 
@@ -602,8 +631,71 @@ SIMPLE_CSS = """<style>.stApp p,.stApp li{font-size:19px!important}.stButton but
 [class*="st-key-card-g-"] .cb h3{font-size:20px!important}[class*="st-key-card-g-"] .card-in .pic{aspect-ratio:16/10}[class*="st-key-card-g-"] .tags .pill{font-size:14px;padding:3px 10px}}</style>"""
 
 
+REVEAL_JS = """
+(function () {
+  if (window.__rv) return; window.__rv = 1;
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SEL = '[class*="st-key-card-"],[class*="st-key-box"],[class*="st-key-need-"],[class*="st-key-rq-"],[class*="st-key-al-"],' +
+            '[class*="st-key-tl-"],[class*="st-key-col3-"],.kpi,.note,.callout,.tbl,.bar,.rv-item,.story-h';
+  var io = calm ? null : new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('rv-in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+  function scan() {
+    if (calm) return;
+    var h = window.innerHeight;
+    document.querySelectorAll(SEL).forEach(function (el) {
+      if (el.__rv) return; el.__rv = 1;
+      var r = el.getBoundingClientRect();
+      if (r.top > h * 0.9) {
+        var i = 0, n = el; while ((n = n.previousElementSibling)) i++;
+        el.style.setProperty('--rv-d', ((i % 4) * 80) + 'ms');
+        el.classList.add('rv'); io.observe(el);
+      }
+    });
+  }
+  var mo = new MutationObserver(function () { clearTimeout(window.__rvT); window.__rvT = setTimeout(scan, 40); });
+  mo.observe(document.body, { childList: true, subtree: true });
+  scan();
+  var bar = document.createElement('div'); bar.id = 'rv-progress'; document.body.appendChild(bar);
+  var top = document.createElement('button'); top.id = 'rv-top'; top.type = 'button'; top.setAttribute('aria-label', 'لفوق'); top.textContent = '↑';
+  document.body.appendChild(top);
+  function scroller() {
+    var c = document.querySelector('[data-testid="stMain"]');
+    while (c && c !== document.body) {
+      var o = getComputedStyle(c).overflowY;
+      if ((o === 'auto' || o === 'scroll') && c.scrollHeight > c.clientHeight + 5) return c;
+      c = c.parentElement;
+    }
+    return null;
+  }
+  var tick = 0;
+  function onScroll() {
+    if (tick) return; tick = 1;
+    requestAnimationFrame(function () {
+      tick = 0;
+      var c = scroller();
+      var y = c ? c.scrollTop : window.scrollY;
+      var max = c ? c.scrollHeight - c.clientHeight : document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+      document.body.classList.toggle('rv-scrolled', y > 12);
+      top.classList.toggle('show', y > 700);
+      if (!calm) {
+        var hero = document.querySelector('.st-key-hero > [data-testid="stHorizontalBlock"], .station .in');
+        if (hero && 900 > y) { hero.style.transform = 'translateY(' + (y * 0.22) + 'px)'; hero.style.opacity = String(Math.max(0, 1 - y / 650)); }
+      }
+    });
+  }
+  document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  top.addEventListener('click', function () { var c = scroller(); (c || window).scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
+})();
+"""
+
+
 def inject(simple=False):
     st.markdown(CSS, unsafe_allow_html=True)
+    # الظهور مع النزول، وشريط التقدم، وزر «لفوق»: سكربت واحد للصفحة كلها، وما ياخذ مكان
+    st.html(f"<script>{REVEAL_JS}</script>", unsafe_allow_javascript=True)
     if simple:
         st.markdown(SIMPLE_CSS, unsafe_allow_html=True)
 
@@ -806,3 +898,28 @@ def empty(title, text="", cat="other"):
     مثال: ui.md(ui.empty("ما فيه أغراض حولك لين الحين", "كن أول واحد يعرض غرض لجيرانه.", "tools"))"""
     p = f"<p>{esc(text)}</p>" if text else ""
     return f'<div class="empty"><div class="ei ct-{_ck(cat)}">{ico(cat)}</div><b>{esc(title)}</b>{p}</div>'
+
+
+_STEP_IC = {
+    "find": '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+    "ask": '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>',
+    "take": '<svg viewBox="0 0 24 24"><path d="M3 12l4-4 4 4M7 8v12M21 12l-4 4-4-4M17 16V4"/></svg>',
+    "back": '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>',
+}
+
+
+def story_html():
+    """«كيف تشتغل استعارة» و«ليش استعارة»: تحت الأغراض، وتظهر بحركة مع النزول."""
+    steps = [("find", "دوّر قريب منك", "شوف أغراض جيرانك وكم تبعد عنك."),
+             ("ask", "اطلب الغرض", "حدد كم يوم تحتاجه، وكلّم صاحبه في المحادثة."),
+             ("take", "استلم", "اتفقوا على مكان التسليم، وادفع مبلغ الضمان لو فيه."),
+             ("back", "رجّعه وقيّم", "رجّعه في وقته، تاخذ نقاط وترجع لك فلوس الضمان.")]
+    whys = [("w1", "وفّر فلوسك", "ليش تشتري شي تستخدمه مرة بالسنة؟"),
+            ("w2", "أقل هدر", "كل استعارة تعني غرض ما انشرى وما انرمى."),
+            ("w3", "قرّب جيرانك", "الحي اللي يسلّف بعضه، يعرف بعضه."),
+            ("w4", "بأمان", "مبلغ ضمان، وتقييمات، وسجل لكل غرض.")]
+    st_html = "".join(f'<div class="step rv-item"><div class="ic">{_STEP_IC[k]}</div><b>{t}</b><span>{x}</span></div>' for k, t, x in steps)
+    w_html = "".join(f'<div class="w {c} rv-item"><b>{t}</b><span>{x}</span></div>' for c, t, x in whys)
+    return (f'<section class="story"><div class="story-h"><span class="eb">أربع خطوات</span><h2>كيف تشتغل استعارة؟</h2></div>'
+            f'<div class="steps4">{st_html}</div>'
+            f'<div class="story-h"><span class="eb">ليش نستعير؟</span><h2>ليش استعارة؟</h2></div><div class="why">{w_html}</div></section>')

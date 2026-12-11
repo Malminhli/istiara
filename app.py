@@ -6,7 +6,7 @@ import os
 
 import streamlit as st
 
-from core import avatars, celebrate, fx, sidebar, store, theme, ui
+from core import avatars, celebrate, fx, sidebar, store, theme, ui, widgets
 from core.session import (COOKIE, cookie_script, db, from_url, go, history_script, is_history_nav, me, restore_guest_area,
                           set_guest_area, sync_url)
 from streamlit_js_eval import streamlit_js_eval
@@ -97,7 +97,8 @@ def main():
                     ui.md(f'<div class="topme">{avatars.html(u, size=36, viewer=u)}<span class="topme-n">{ui.esc(u["name"])}</span></div>')
                     if st.button(f"حسابي: {u['name']}", key="topme-go"):
                         go("me")
-            sidebar.menu_button()
+            if sidebar.position() == "side":
+                sidebar.menu_button()
 
     if msg := st.session_state.pop("_toast", None):
         st.toast(msg)
@@ -107,7 +108,8 @@ def main():
     page = st.session_state.page
     GUEST_TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mizan", "الميزان")]
     if page == "auth" and guest:
-        sidebar.render(u, GUEST_TABS, "signup" if st.session_state.get("auth_tab") == "signup" else "login")
+        if sidebar.position() == "side":
+            sidebar.render(u, GUEST_TABS, "signup" if st.session_state.get("auth_tab") == "signup" else "login")
         auth.page()
         return
     if no_area:
@@ -133,7 +135,12 @@ def main():
             page = st.session_state.page = "items"
     current = {"item": "items", "add": "items"}.get(page, page)
     # الضغطة على صفحة تغيّر st.session_state.page في on_click، فالصفحة الجديدة تنرسم في نفس الدورة
-    sidebar.render(u, TABS, current, badges)
+    if sidebar.position() == "top":
+        # الشريط اللي فوق مثل أول (يختاره المستخدم من «حسابي»)
+        with st.container(key="navbar", horizontal=True):
+            widgets.nav(TABS, current, badges)
+    else:
+        sidebar.render(u, TABS, current, badges)
 
     VIEWS = {"items": items.page, "item": item.page, "add": add.page, "needs": needs.page, "mine": mine.page,
              "chats": chat.page, "mizan": mizan.page, "alerts": alerts.page, "me": me_view.page}

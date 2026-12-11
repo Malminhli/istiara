@@ -48,6 +48,28 @@ def state() -> str:
     return s
 
 
+POS_KEY = "nav_pos"     # مكان القائمة: side (على الجنب) أو top (فوق مثل أول)
+
+
+def position() -> str:
+    """مكان القائمة: من الحساب لمن سجّل دخول، ومن الجلسة للضيف. الافتراضي على الجنب."""
+    u = _user()
+    p = (u or {}).get("navpos") or st.session_state.get(POS_KEY)
+    return p if p in ("side", "top") else "side"
+
+
+def set_position(p):
+    """يغيّر مكان القائمة ويحفظه في الحساب."""
+    st.session_state[POS_KEY] = p
+    u = _user()
+    if u is not None and u.get("navpos") != p:
+        u["navpos"] = p
+        try:
+            commit(rerun=False)
+        except Exception:
+            pass
+
+
 def _set(s):
     """on_click: نغيّر الحالة، ولمن داخل حسابه نحفظها في حسابه."""
     if st.session_state.get(KEY) == s:
@@ -182,7 +204,7 @@ def _css():
 {P} [data-testid="stElementContainer"]:has(.sb-mark){{display:none!important}}
 
 /* ---- القائمة: شريط أيقونات (الشكل الأساسي) ---- */
-{P}{{position:fixed!important;z-index:9995;top:max(var(--sb-top,80px),calc(12px + env(safe-area-inset-top)));right:calc({GAP}px + env(safe-area-inset-right));
+{P}{{position:fixed!important;z-index:9995;top:calc(12px + env(safe-area-inset-top));right:calc({GAP}px + env(safe-area-inset-right));
  bottom:calc(14px + env(safe-area-inset-bottom));width:{RAIL_W}px;max-width:none!important;flex:none!important;background:#fff;border-radius:24px;padding:10px 9px!important;
  box-shadow:0 18px 40px -20px rgba(42,19,97,.55),0 0 0 1px rgba(42,19,97,.05);gap:6px!important;flex-wrap:nowrap!important;
  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;
@@ -273,9 +295,6 @@ html {P}{T}[data-testid="stBaseButton-primary"] p{{font-weight:700!important}}
 @media (max-width:{PHONE}px){{
 {_rules(phone_rail, [
     (' [data-testid="stMainBlockContainer"]', f"padding-right:calc(var(--padx) + {pad}px + env(safe-area-inset-right))!important"),
-    (' .st-key-topbar', f"width:calc(100% + 2 * var(--padx) + {pad}px + env(safe-area-inset-right))!important;"
-                        f"margin-right:calc(-1 * var(--padx) - {pad}px - env(safe-area-inset-right))!important;"
-                        "padding-right:calc(var(--padx) + env(safe-area-inset-right))!important"),
 ], ".stApp")}
 }}
 
@@ -315,10 +334,6 @@ JS = """
     h.style.setProperty('--sb-top', Math.round(y) + 'px');
   }
   function req() { if (!q) { q = 1; requestAnimationFrame(upd); } }
-  window.addEventListener('scroll', req, { capture: true, passive: true });
-  window.addEventListener('resize', req, { passive: true });
-  setInterval(req, 600);
-  req();
   /* زر Esc يصغّر القائمة الكبيرة لو كانت فوق الصفحة */
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;

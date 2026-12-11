@@ -31,6 +31,14 @@ def page():
             u["simple"] = simple
             commit("تم التفعيل" if simple else "تم الإيقاف")
         theme.toggle("thm-me", "الوضع الليلي")
+        from core import sidebar
+        opts = {"side": "على الجنب", "top": "في الأعلى"}
+        cur = sidebar.position()
+        pick = st.radio("مكان قائمة الصفحات", list(opts), index=list(opts).index(cur), format_func=opts.get,
+                        horizontal=True, key="navpos-pick")
+        if pick != cur:
+            sidebar.set_position(pick)
+            st.rerun()
         if u["g"] == "f":
             wo = st.toggle("نساء فقط: ترين أغراض النساء فقط، وتُعرض أغراضك الجديدة للنساء", value=bool(u.get("womenOnly")), help=ui.TERMS["women"][1])
             if wo != bool(u.get("womenOnly")):

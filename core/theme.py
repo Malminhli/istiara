@@ -98,7 +98,7 @@ def toggle(key="thm-top", label=None):
 
 # ---------- السكربت ----------
 # يشتغل مع كل تشغيل يتغير فيه الوضع. أول تحميل للصفحة: يحط الوضع على طول بدون حركة.
-# بعد ضغطة على المفتاح: دائرة تنفتح من مكان الضغطة (View Transitions)، وإذا المتصفح ما يدعمها: الألوان تتغير بنعومة.
+# بعد ضغطة على المفتاح: الصفحة تتلاشى للوضع الجديد لحظة الضغط (View Transitions)، وإذا المتصفح ما يدعمها: الألوان تتغير بنعومة.
 # ملاحظة: st.html يحذف السكربت لو فيه علامة «أصغر من»، فالمقارنات كلها مكتوبة بـ «أكبر من».
 JS = """
 (function () {
@@ -107,49 +107,53 @@ JS = """
   var LS = "ist-theme";
   if (want === "auto") {
     try { want = localStorage.getItem(LS) === "dark" ? "dark" : "light"; } catch (e) { want = "light"; }
-  } else {
-    try { localStorage.setItem(LS, want); } catch (e) {}
   }
+  function apply(m) {
+    if (m === "dark") { h.setAttribute("data-theme", "dark"); h.classList.add("ist-dark"); }
+    else { h.removeAttribute("data-theme"); h.classList.remove("ist-dark"); }
+    var mt = document.querySelector('meta[name="theme-color"]');
+    if (!mt) { mt = document.createElement("meta"); mt.name = "theme-color"; document.head.appendChild(mt); }
+    mt.content = m === "dark" ? "#0f0b1e" : "#2a1361";
+  }
+  /* التبديل يصير في المتصفح لحظة الضغط، بدون انتظار السيرفر، فالحركة تطلع كل مرة.
+     السيرفر يحفظ الاختيار بالخلفية، ولما يرجع يلقى الوضع جاهز وما يسوي شي. */
+  window.__istSwitch = function (to) {
+    var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { localStorage.setItem(LS, to); } catch (e) {}
+    if (window.__istVT) { try { window.__istVT.skipTransition(); } catch (e) {} window.__istVT = null; }
+    function done() { h.classList.remove("ist-vt", "ist-tr", "ist-to-dark", "ist-to-light"); }
+    done();
+    if (calm) { apply(to); return; }
+    h.classList.add(to === "dark" ? "ist-to-dark" : "ist-to-light");
+    if (document.startViewTransition && document.visibilityState === "visible") {
+      h.classList.add("ist-vt");
+      var vt = window.__istVT = document.startViewTransition(function () { apply(to); });
+      vt.finished.then(done, done);
+      vt.ready.catch(function () { apply(to); done(); });
+      return;
+    }
+    h.classList.add("ist-tr");
+    apply(to);
+    setTimeout(done, 900);
+  };
   if (!window.__istThm) {
     window.__istThm = 1;
-    document.addEventListener("pointerdown", function (e) {
+    document.addEventListener("click", function (e) {
       var b = e.target && e.target.closest && e.target.closest('[class*="st-key-thm-"] button');
-      if (b) { window.__istTap = { t: Date.now(), x: e.clientX, y: e.clientY }; }
-    }, true);
-    document.addEventListener("keydown", function (e) {
-      var b = document.activeElement && document.activeElement.closest && document.activeElement.closest('[class*="st-key-thm-"] button');
-      if (b && (e.key === "Enter" || e.key === " ")) {
-        var r = b.getBoundingClientRect();
-        window.__istTap = { t: Date.now(), x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      }
+      if (!b || b.disabled) return;
+      var to = h.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      window.__istPending = { to: to, t: Date.now() };
+      window.__istSwitch(to);
     }, true);
   }
-  function apply() {
-    if (want === "dark") { h.setAttribute("data-theme", "dark"); h.classList.add("ist-dark"); }
-    else { h.removeAttribute("data-theme"); h.classList.remove("ist-dark"); }
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (!m) { m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); }
-    m.content = want === "dark" ? "#0f0b1e" : "#2a1361";
-  }
+  /* رجوع السيرفر: إذا الوضع نفسه اللي غيرناه بالضغطة، ما نسوي شي */
   var cur = h.getAttribute("data-theme") === "dark" ? "dark" : "light";
-  if (cur === want) { apply(); return; }
-  var tap = window.__istTap;
-  window.__istTap = null;
-  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!tap || Date.now() - tap.t > 6000 || calm) { apply(); return; }
-  /* ---- تلاشي ناعم: الصفحة كلها تذوب في ألوان الوضع الجديد ---- */
-  var toDark = want === "dark";
-  h.classList.add(toDark ? "ist-to-dark" : "ist-to-light");
-  function done() { h.classList.remove("ist-vt", "ist-tr", "ist-to-dark", "ist-to-light"); }
-  if (document.startViewTransition) {
-    h.classList.add("ist-vt");
-    var vt = document.startViewTransition(apply);
-    vt.finished.then(done, done);
-    return;
-  }
-  h.classList.add("ist-tr");
-  apply();
-  setTimeout(done, 900);
+  var pend = window.__istPending;
+  if (pend && Date.now() - pend.t > 15000) { pend = window.__istPending = null; }
+  if (pend && pend.to === cur && want !== cur) { return; }
+  window.__istPending = null;
+  try { localStorage.setItem(LS, want); } catch (e) {}
+  if (cur !== want) { apply(want); }
 })();
 """
 

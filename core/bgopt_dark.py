@@ -150,9 +150,9 @@ _B = """
 # ---------- C: أشكال زجاجية ----------
 _C = """
 %D #ist-bgopt .oc-spot{left:0;top:0;width:380px;height:380px;border-radius:50%;opacity:0;pointer-events:none;mix-blend-mode:screen;
- background:radial-gradient(closest-side,rgba(87,227,216,.22),rgba(124,92,240,.14) 48%,rgba(124,92,240,0));
+ background:radial-gradient(closest-side,rgba(87,227,216,.07),rgba(124,92,240,.045) 50%,rgba(124,92,240,0));
  translate:calc(var(--qgx,-999px) - 190px) calc(var(--qgy,-999px) - 190px);transition:opacity .9s ease,translate .6s cubic-bezier(.2,.7,.2,1)}
-%D #ist-bgopt.lit .oc-spot{opacity:1}
+%D #ist-bgopt.lit .oc-spot{opacity:.85}
 @media (max-width:640px){%D #ist-bgopt .oc-spot{width:260px;height:260px;translate:calc(var(--qgx,-999px) - 130px) calc(var(--qgy,-999px) - 130px)}}
 %D #ist-bgopt .oc-base{inset:0;background:radial-gradient(120% 60% at 85% 0%,#1d1246 0%,rgba(29,18,70,0) 60%),linear-gradient(180deg,#110c24 0%,#0e0a1d 60%,#0b0817 100%)}
 %D #ist-bgopt .oc-amb{inset:0}

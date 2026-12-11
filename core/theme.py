@@ -6,6 +6,8 @@
 - inject(): سكربت صغير يحط data-theme="dark" وكلاس ist-dark على <html> (أو يشيلهم في النهاري)،
   وكل ألوان الوضع الليلي في <style> واحد. كل القواعد تبدأ بـ html[data-theme="dark"]، فالنهاري ما يتأثر.
 """
+import base64
+from pathlib import Path
 import streamlit as st
 
 from core import store, ui
@@ -438,11 +440,52 @@ CHIPTONES
 """
 
 
+# ---------- أيقونتا الشمس والقمر (assets/theme) ----------
+def _icon(name):
+    f = Path(__file__).resolve().parent.parent / "assets" / "theme" / f"{name}.webp"
+    try:
+        return "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()
+    except OSError:
+        return ""
+
+
+def _icons_css():
+    sun, moon = _icon("sun"), _icon("moon")
+    if not (sun and moon):
+        return ""
+    K = '.stApp [class*="st-key-thm-"] .stButton button'
+    I = K + ' [data-testid="stIconMaterial"]'
+    css = f""":root{{--ist-sun:url({sun});--ist-moon:url({moon})}}
+{I}{{font-size:0!important;color:transparent!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;flex:none!important;align-self:center!important;background:#fff var(--ist-sun) center/21px no-repeat!important;
+  transform:translateX(0) rotate(0deg);transition:transform .7s cubic-bezier(.65,0,.35,1),background-color .5s ease,box-shadow .5s ease!important}}
+{K}::after{{content:""!important;width:15px;height:15px;font-size:0;background:var(--ist-moon) center/contain no-repeat;opacity:.5;right:10px;left:auto}}
+%D {I}{{transform:translateX(30px) rotate(-360deg);
+  background:var(--ist-moon) center/20px no-repeat,radial-gradient(circle at 35% 30%,#3d2f82,#1c1442 75%)!important;
+  box-shadow:0 0 12px rgba(155,130,255,.55),0 2px 6px rgba(0,0,0,.5)!important}}
+%D {K}::after{{background-image:var(--ist-sun);right:auto;left:10px;opacity:.55}}
+"""
+    css += f"html {I}{{rotate:none!important;scale:none!important;translate:none!important;margin:0!important}}\n"
+    for k in ("top", "me", "side"):
+        n = f"ist-k-{k}"
+        css += (f'.stApp .st-key-thm-{k} [data-testid="stIconMaterial"]{{view-transition-name:{n}}}'
+                f"html.ist-vt::view-transition-group({n}){{animation-duration:.85s;animation-timing-function:cubic-bezier(.65,0,.35,1)}}"
+                f"html.ist-vt::view-transition-old({n}){{animation:ist-k-out .85s cubic-bezier(.65,0,.35,1) both}}"
+                f"html.ist-vt::view-transition-new({n}){{animation:ist-k-in .85s cubic-bezier(.65,0,.35,1) both}}\n")
+    css += ("@keyframes ist-k-out{from{opacity:1;transform:rotate(0) scale(1)}to{opacity:0;transform:rotate(200deg) scale(.3)}}"
+            "@keyframes ist-k-in{from{opacity:0;transform:rotate(-200deg) scale(.3)}to{opacity:1;transform:rotate(0) scale(1)}}")
+    return css
+
+
+ICONS = _icons_css()
+
+
 def _css():
-    return "<style>" + HIDE + SWITCH + DARK.replace("CHIPTONES", _tones_dark()).replace("%D", D) + "</style>"
+    return "<style>" + HIDE + SWITCH + (DARK + ICONS).replace("CHIPTONES", _tones_dark()).replace("%D", D) + "</style>"
 
 
 CSS = _css()
+
+
 
 
 def inject():

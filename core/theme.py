@@ -206,6 +206,9 @@ SWITCH = """
 /* على الشريط البنفسجي فوق */
 .st-key-topbar [class*="st-key-thm-"] .stButton button{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.24)!important;box-shadow:inset 0 1px 2px rgba(10,3,36,.35)!important}
 .st-key-topbar [class*="st-key-thm-"] .stButton button::after{color:rgba(226,220,250,.6)}
+/* مفاتيح st.toggle: الصفحة RTL فالدائرة كانت تطلع برا المفتاح لما يتفعّل، نثبت اتجاهه */
+.stApp [data-testid="stCheckbox"] label:has(input[role="switch"])>div:not([data-testid]){direction:ltr!important;flex:none}
+.stApp [data-testid="stCheckbox"] label:has(input[role="switch"])>div:not([data-testid])>div{transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
 /* صف المفتاح في الإعدادات */
 [class*="st-key-thmrow-"]{gap:12px!important;padding:10px 14px;border-radius:14px;background:var(--l50);box-shadow:0 0 0 1px var(--hair)}
 .thm-lab b{display:block;color:var(--ink);font-size:15px}.thm-lab span{display:block;font-size:13.5px;color:var(--mut);line-height:1.5}

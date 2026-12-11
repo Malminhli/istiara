@@ -1,0 +1,5 @@
+رابط واجهة موقع «استعارة» (فريق SoildX):
+https://istiara.streamlit.app
+
+كود الموقع:
+https://github.com/Malminhli/istiara

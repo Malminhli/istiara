@@ -9,7 +9,7 @@ import streamlit as st
 from core import rewards, store, ui
 from core.session import commit, go
 
-PRIVACY = "نقترح لك من طلباتك والتصنيفات اللي تصفحتها. هالبيانات تشوفها أنت بس، وما نشاركها مع أحد."
+PRIVACY = "نقترح لك بناءً على طلباتك والتصنيفات التي تصفحتها. هذه البيانات تراها أنت فقط، ولا نشاركها مع أحد."
 SKIP = "fy_skip"  # الأغراض اللي قلت عنها «مو الحين» في هالجلسة
 
 # صف بطاقات يتمرر بالعرض ويقف على كل بطاقة (scroll-snap)، والبطاقة الجاية تطل من الطرف عشان تعرف إنه يتسحب
@@ -118,8 +118,8 @@ def _card_html(d, u, it) -> str:
     far = store.far(d, u, it["owner"])
     owner = store.user(d, it["owner"]) or {}
     dist = f'<span class="fyd">يبعد {ui.esc(far)}</span>' if far else ""
-    dep = (f'<span class="dep">ضمان {it.get("dep", 0):,} ريال</span>' if it.get("coll") else '<span class="free">بدون ضمان</span>')
-    days = f'<span>لين {store.day_txt(it["maxDays"])}</span>' if it.get("maxDays") else ""
+    dep = (f'<span class="dep">قيمة الضمان {it.get("dep", 0):,} ريال</span>' if it.get("coll") else '<span class="free">بدون ضمان</span>')
+    days = f'<span>حتى {store.day_txt(it["maxDays"])}</span>' if it.get("maxDays") else ""
     return (f'<div class="fyc"><div class="pic">{ui.pic(it)}{dist}</div><div class="fyb">'
             f'<div class="meta">{store.CATS[it["cat"]]["n"]} · {ui.esc(owner.get("name", ""))}</div>'
             f'<h3>{ui.esc(it["name"])}</h3><div class="fyp">{dep}{days}</div></div></div>')
@@ -135,7 +135,7 @@ def render(d, u, k=6):
     has_ints = bool(u.get("interests"))
     if not pool:
         if not rewards.interest_scores(d, u["id"]):
-            ui.md('<p class="hint">افتح أغراض تهمك، ونقترح لك أغراض قريبة منها هنا. اقتراحاتك تشوفها أنت بس.</p>')
+            ui.md('<p class="hint">افتح أغراضاً تهمك، وسنقترح لك هنا أغراضاً قريبة منها. اقتراحاتك تراها أنت فقط.</p>')
         return
     with st.container(key="box-foryou"):
         with st.container(horizontal=True, vertical_alignment="center"):
@@ -144,10 +144,10 @@ def render(d, u, k=6):
             if has_ints and st.button("امسح اهتماماتي", key="fy-clear", type="tertiary"):
                 rewards.clear_interests(d, u["id"])
                 st.session_state.pop(SKIP, None)
-                commit("انمسحت اهتماماتك")
+                commit("مُسحت اهتماماتك")
         if not recs:
-            ui.md('<p class="hint">شفت كل الاقتراحات. افتح أغراض تهمك ونجيب لك غيرها.</p>')
-            if st.button("رجّع اللي تخطيته", key="fy-reset", type="tertiary"):
+            ui.md('<p class="hint">شاهدت كل الاقتراحات. افتح أغراضاً تهمك لنقترح لك غيرها.</p>')
+            if st.button("أعد ما تخطيته", key="fy-reset", type="tertiary"):
                 st.session_state.pop(SKIP, None)
                 st.rerun()
             return
@@ -155,7 +155,7 @@ def render(d, u, k=6):
         few = len(recs) <= 3  # قليلة: على الكمبيوتر تتوزع مع لوحة جنبها بدل مساحة فاضية
         why = sorted(rewards.interest_scores(d, u["id"]).items(), key=lambda kv: -kv[1])[:3]
         if len(recs) > 1:
-            ui.md(f'<div class="fyhint{" few" if few else ""}">{ARROWS}<span>اسحب البطاقات تشوف الباقي ({len(recs)})</span></div>')
+            ui.md(f'<div class="fyhint{" few" if few else ""}">{ARROWS}<span>اسحب البطاقات لرؤية البقية ({len(recs)})</span></div>')
         with st.container(key="fy-deck-few" if few else "fy-deck", horizontal=True):
             for it in recs:
                 with st.container(key=f"fyc-{it['id']}"):
@@ -163,7 +163,7 @@ def render(d, u, k=6):
                     with st.container(key=f"fyk-{it['id']}", horizontal=True):
                         if st.button("يهمني", key=f"fy-yes-{it['id']}", type="primary", icon=":material/favorite:"):
                             go("item", item=it["id"])
-                        if st.button("مو الحين", key=f"fy-no-{it['id']}"):
+                        if st.button("ليس الآن", key=f"fy-no-{it['id']}"):
                             skip(d, u, it)
             if few:  # آخر شي، فيطلع على اليسار (الصفحة من اليمين لليسار)
                 with st.container(key="fy-side"):
@@ -175,7 +175,7 @@ def render(d, u, k=6):
 def _side_html(recs, why) -> str:
     """لوحة «ليش نقترح لك» جنب البطاقات (الكمبيوتر بس): كم اقتراح، واهتماماتك، ومؤشر قوة كل اهتمام."""
     n = len(recs)
-    count = "اقتراح متاح الحين" if n == 1 else "اقتراحين متاحين الحين" if n == 2 else "اقتراحات متاحة الحين"
+    count = "اقتراح متاح الآن" if n == 1 else "اقتراحان متاحان الآن" if n == 2 else "اقتراحات متاحة الآن"
     ints = "".join(f'<span>{ui.ico(c)}{ui.esc(store.CATS[c]["n"])}</span>' for c, _ in why)
     top = why[0][1] if why else 0
     meter = "".join(f'<span>{ui.esc(store.CATS[c]["n"])}</span><i><b style="--w:{max(12, round(v / top * 100)) if top else 0}%"></b></i>'
@@ -184,7 +184,7 @@ def _side_html(recs, why) -> str:
             f'<div class="big">{n}<small>{count}</small></div>'
             f'<div><p style="margin-bottom:8px">لأنك مهتم بـ:</p><div class="ints">{ints}</div></div>'
             f'<div class="meter">{meter}</div>'
-            '<p>كل ما تفتح أغراض تهمك، تصير الاقتراحات أدق.</p></div>')
+            '<p>كلما فتحت أغراضاً تهمك، أصبحت الاقتراحات أدق.</p></div>')
 
 
 def skip(d, u, it):
@@ -195,5 +195,5 @@ def skip(d, u, it):
             store.save(d)
         except store.Conflict:  # مو مهم لو ما انحفظ، الغرض انخفى على كل حال
             pass
-    st.session_state["_toast"] = f"تمام، بنقلل من «{store.CATS[it['cat']]['n']}» في اقتراحاتك"
+    st.session_state["_toast"] = f"حسناً، سنقلل من «{store.CATS[it['cat']]['n']}» في اقتراحاتك"
     st.rerun()

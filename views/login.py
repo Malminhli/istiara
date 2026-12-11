@@ -5,41 +5,41 @@ from core import maps, orgs, store, ui
 from core.session import commit, db, go, login, me, set_guest_area
 from views.common import home_picker, spot_picker
 
-TABS = [("login", "سجّل دخول"), ("signup", "حساب جديد")]
+TABS = [("login", "تسجيل الدخول"), ("signup", "حساب جديد")]
 
 
 def start_page():
     """أول ما تفتح الموقع: تختار حيّك عشان نوريك أغراض جيرانك، أو تسجّل دخول."""
-    ui.station('<h1>هلا فيك في استعارة</h1><p class="sub">استلف اللي تحتاجه من جيرانك بدل ما تشتريه. '
-               'اختر حيّك عشان نوريك الأغراض اللي حولك وكم تبعد عنك.</p>')
+    ui.station('<h1>أهلاً بك في استعارة</h1><p class="sub">استعر ما تحتاجه من جيرانك بدلاً من شرائه. '
+               'اختر حيّك لنعرض لك الأغراض التي حولك وكم تبعد عنك.</p>')
     left, right = st.columns([1.3, 1], gap="large")
     with left, st.container(key="box-area"):
-        ui.md('<h2>وين ساكن؟</h2>')
+        ui.md('<h2>أين تسكن؟</h2>')
         names = maps.names()
         pick = st.selectbox("اختر حيّك", [""] + names, format_func=lambda n: f"حي {n}" if n else "اختر حيّك من القائمة", key="area-pick")
-        if pick and st.button(f"ادخل وشوف أغراض حي {pick}", type="primary", key="area-go"):
+        if pick and st.button(f"ادخل واعرض أغراض حي {pick}", type="primary", key="area-go"):
             set_guest_area(pick, maps.get(pick)["label"])
             go("items")
-        with st.expander("حيّي مو في القائمة؟ حدده على الخريطة", key="area-pin-exp"):
+        with st.expander("حيّي ليس في القائمة؟ حدده على الخريطة", key="area-pin-exp"):
             pt = spot_picker("area-pin", maps.CENTER, zoom=12)
-            if pt and st.button("ادخل من هالمكان", type="primary", key="area-pin-go"):
+            if pt and st.button("ادخل من هذا المكان", type="primary", key="area-pin-go"):
                 set_guest_area(maps.which_hood(*pt) or "", pt)
                 go("items")
-        ui.md('<p class="hint">ما نطلب موقعك هنا بالضبط. نحسب المسافات تقريبياً من وسط الحي، وإذا سجّلت تحدد بيتك وتصير أدق.</p>')
+        ui.md('<p class="hint">لا نطلب موقعك الدقيق هنا. نحسب المسافات تقريبياً من وسط الحي، وإذا سجّلت تحدد بيتك فتصبح أدق.</p>')
     with right, st.container(key="box-have"):
-        ui.md('<h2>عندك حساب؟</h2><p class="hint">سجّل دخول وتطلع لك أغراض جيرانك من مكان بيتك على طول.</p>')
+        ui.md('<h2>لديك حساب؟</h2><p class="hint">سجّل الدخول لتظهر لك أغراض جيرانك من موقع بيتك مباشرة.</p>')
         with st.container(horizontal=True):
-            if st.button("سجّل دخول", type="primary", key="start-login"):
+            if st.button("سجّل الدخول", type="primary", key="start-login"):
                 go("auth", auth_tab="login")
-            if st.button("أنشئ حساب", key="start-signup"):
+            if st.button("أنشئ حساباً", key="start-signup"):
                 go("auth", auth_tab="signup")
 
 
 def page():
     d = db()
     tab = st.session_state.get("auth_tab", "login")
-    ui.station('<h1>هلا فيك في استعارة</h1><p class="sub">أنشئ حساب عشان تستلف من جيرانك وتعرض أغراضك. '
-               'وتقدر تتصفح الأغراض كضيف بدون حساب.</p>')
+    ui.station('<h1>أهلاً بك في استعارة</h1><p class="sub">أنشئ حساباً لتستعير من جيرانك وتعرض أغراضك. '
+               'ويمكنك تصفح الأغراض كضيف بدون حساب.</p>')
     if st.button("→ تصفّح كضيف", key="back-guest", type="tertiary"):
         go("items")
     left, right = st.columns([1, 1], gap="large")
@@ -53,10 +53,10 @@ def page():
         else:
             signup_form(d)
     with right:
-        ui.md('<div class="callout"><b>وش يقدر يسوي الضيف؟</b><p>يشوف الأغراض وحاجات الجيران والميزان. '
-              'أما الاستعارة، وعرض أغراضك، ونشر حاجتك، والمحادثة، فتحتاج حساب.</p></div>'
-              '<div class="callout" style="margin-top:14px"><b>ليش نطلب موقع بيتك؟</b><p>عشان نوريك أغراض اللي ساكنين حولك، '
-              'ونكتب لكل غرض وكل طلب «كم يبعد عني». موقع بيتك نفسه ما يطلع لأحد.</p></div>')
+        ui.md('<div class="callout"><b>ماذا يستطيع الضيف أن يفعل؟</b><p>يتصفح الأغراض وحاجات الجيران والميزان. '
+              'أما الاستعارة، وعرض أغراضك، ونشر حاجتك، والمحادثة، فتحتاج إلى حساب.</p></div>'
+              '<div class="callout" style="margin-top:14px"><b>لماذا نطلب موقع بيتك؟</b><p>لنعرض لك أغراض من يسكنون حولك، '
+              'ونكتب لكل غرض وكل طلب «المسافة عني». أما موقع بيتك نفسه فلا يظهر لأحد.</p></div>')
 
 
 def login_form(d):
@@ -66,28 +66,28 @@ def login_form(d):
     if st.button("دخول", type="primary", key="li-go"):
         uid = store.check_login(d, uname, pw)
         if not uid:
-            err.markdown('<p class="err">اسم الدخول أو كلمة السر غلط.</p>', unsafe_allow_html=True)
+            err.markdown('<p class="err">اسم الدخول أو كلمة السر غير صحيحة.</p>', unsafe_allow_html=True)
             return
         login(uid)
         st.session_state.pop("li-pw", None)
-        go("items", _toast=f"هلا {store.user(d, uid)['name']}")
-    ui.md('<p class="hint">ما عندك حساب؟ اضغط «حساب جديد» فوق.</p>')
+        go("items", _toast=f"أهلاً {store.user(d, uid)['name']}")
+    ui.md('<p class="hint">ليس لديك حساب؟ اضغط «حساب جديد» في الأعلى.</p>')
 
 
 def signup_form(d):
     kind = st.radio("نوع الحساب", ["person", "org"], format_func=lambda x: "فرد" if x == "person" else "منشأة",
-                    horizontal=True, key="su-kind", help="المنشأة: جمعية خيرية، أو مؤسسة، أو جهة حكومية، أو محل يسلّف أغراضه للحي.")
+                    horizontal=True, key="su-kind", help="المنشأة: جمعية خيرية، أو مؤسسة، أو جهة حكومية، أو محل يعير أغراضه للحي.")
     org = kind == "org"
     if org:
         name = st.text_input("اسم المنشأة", max_chars=40, key="su-oname", placeholder="مثلاً: جمعية البر بقباء")
         otype = st.selectbox("نوع المنشأة", [""] + orgs.ORG_TYPES, key="su-otype",
                              format_func=lambda x: x or "اختر نوع المنشأة")
         g = orgs.ORG_G
-        ui.md('<p class="hint">اسم المنشأة يطلع لجيرانها على كل غرض، ومعه شارة «منشأة».</p>')
+        ui.md('<p class="hint">يظهر اسم المنشأة لجيرانها على كل غرض، ومعه شارة «منشأة».</p>')
     else:
-        name = st.text_input("اسمك", max_chars=30, key="su-name", placeholder="الاسم اللي يشوفه جيرانك")
+        name = st.text_input("اسمك", max_chars=30, key="su-name", placeholder="الاسم الذي يراه جيرانك")
         g = st.radio("أنت", ["m", "f"], format_func=lambda x: "رجل" if x == "m" else "امرأة", horizontal=True, key="su-g",
-                     help="نحتاجه عشان خيارات «للنساء فقط» و«للرجال فقط».")
+                     help="نحتاجه لخيارات «للنساء فقط» و«للرجال فقط».")
         otype = None
     uname = st.text_input("اسم الدخول (حروف إنجليزية أو أرقام)", max_chars=20, key="su-user", placeholder="مثلاً: fahad_7")
     pw = st.text_input("كلمة السر (6 خانات أو أكثر)", type="password", key="su-pw")
@@ -95,10 +95,10 @@ def signup_form(d):
     err = st.empty()
     if st.button("أنشئ الحساب", type="primary", key="su-go"):
         if pw != pw2:
-            err.markdown('<p class="err">كلمتين السر مو نفس بعض.</p>', unsafe_allow_html=True)
+            err.markdown('<p class="err">كلمتا السر غير متطابقتين.</p>', unsafe_allow_html=True)
             return
         if orgs.reserved(uname):
-            err.markdown('<p class="err">اسم الدخول مستخدم. اختر اسم ثاني.</p>', unsafe_allow_html=True)
+            err.markdown('<p class="err">اسم الدخول مستخدم. اختر اسماً آخر.</p>', unsafe_allow_html=True)
             return
         if org and not otype:
             err.markdown('<p class="err">اختر نوع المنشأة.</p>', unsafe_allow_html=True)
@@ -111,18 +111,18 @@ def signup_form(d):
         for k in ("su-pw", "su-pw2"):
             st.session_state.pop(k, None)
         where = "مكان المنشأة" if org else "بيتك"
-        go("items", _toast=f"انشأ حسابك يا {name.strip()}. باقي تحدد {where}")
+        go("items", _toast=f"أُنشئ حسابك يا {name.strip()}. بقي أن تحدد {where}")
 
 
 def location_page():
     """أول مرة بعد إنشاء الحساب: تحدد بيتك بالضبط."""
     d, u = db(), me()
     if orgs.is_org(u):
-        ui.station(f'<h1>وين مكان {ui.esc(u["name"])}؟</h1><p class="sub">حدد مكان المنشأة على الخريطة واكتب عنوانها. '
-                   'نستخدمه عشان نوري أغراضكم للي ساكنين حولكم، وكم تبعد عنهم.</p>')
+        ui.station(f'<h1>أين مقر {ui.esc(u["name"])}؟</h1><p class="sub">حدد مكان المنشأة على الخريطة واكتب عنوانها. '
+                   'نستخدمه لنعرض أغراضكم لمن يسكنون حولكم، وكم تبعد عنهم.</p>')
     else:
-        ui.station(f'<h1>وين بيتك يا {ui.esc(u["name"])}؟</h1><p class="sub">حدد بيتك على الخريطة واكتب رقمه. '
-                   'نستخدمه عشان نوريك أغراض جيرانك وكم يبعد كل غرض عنك.</p>')
+        ui.station(f'<h1>أين بيتك يا {ui.esc(u["name"])}؟</h1><p class="sub">حدد بيتك على الخريطة واكتب رقمه. '
+                   'نستخدمه لنعرض لك أغراض جيرانك وكم يبعد كل غرض عنك.</p>')
     with st.container(key="box-home"):
         if st.session_state.get("g_hood") in maps.names() and "home-jump" not in st.session_state:
             st.session_state["home-jump"] = st.session_state["g_hood"]  # نقرّب على الحي اللي اختاره وهو ضيف
@@ -134,12 +134,12 @@ def save_location(d, u, res, label, go_after=None):
     err = st.empty()
     if st.button(label, type="primary", key="home-save"):
         if not res:
-            err.markdown('<p class="err">حط الدبوس على بيتك، واكتب اسم الحي ورقم البيت.</p>', unsafe_allow_html=True)
+            err.markdown('<p class="err">ضع الدبوس على بيتك، واكتب اسم الحي ورقم البيت.</p>', unsafe_allow_html=True)
             return
         u.update({"loc": res["loc"], "hood": res["hood"], "home": res["home"], "verified": "map"})
         for k in [k for k in st.session_state if str(k).startswith("home-")]:
             st.session_state.pop(k, None)
         if go_after:
             store.save(d)
-            go(go_after, _toast=f"تمام، بيتك في حي {res['hood']}")
+            go(go_after, _toast=f"تم، بيتك في حي {res['hood']}")
         commit(f"تحدّث موقع بيتك: حي {res['hood']}")

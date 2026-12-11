@@ -232,7 +232,7 @@ def logout():
     for k in ("item", "thread"):
         st.session_state.pop(k, None)
     st.session_state.page = "items"
-    st.session_state["_toast"] = "طلعت من حسابك"
+    st.session_state["_toast"] = "سجّلت الخروج من حسابك"
     st.rerun()
 
 

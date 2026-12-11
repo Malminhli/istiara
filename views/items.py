@@ -17,27 +17,27 @@ def page():
     with st.container(key="hero"):
         left, right = st.columns([1.25, 1], gap="large", vertical_alignment="center")
         with left:
-            where = f"أغراض جيرانك في {ui.hood_label(hood)} وحوله، والأقرب لك أول"
-            ui.md(f'<h1>وش تحتاج تستلف اليوم؟</h1><p class="sub">{where}. استعر الغرض لكم يوم ورجّعه، '
-                  'بدل ما تشتري نسخة تستخدمها مرة في السنة.</p>')
+            where = f"أغراض جيرانك في {ui.hood_label(hood)} وحوله، والأقرب إليك أولاً"
+            ui.md(f'<h1>ماذا تحتاج أن تستعير اليوم؟</h1><p class="sub">{where}. استعر الغرض بضعة أيام ثم أرجعه، '
+                  'بدلاً من شراء نسخة تستخدمها مرة في السنة.</p>')
             if not u.get("simple"):
                 with st.container(horizontal=True):
-                    if st.button("أضف غرض تسلّفه", key="teal-add"):
-                        go("auth", auth_tab="signup", _toast="عشان تضيف غرض، أنشئ حساب") if u.get("guest") else go("add")
-                    if st.button("ما لقيت اللي تبيه؟", key="ghost-needs"):
+                    if st.button("أضف غرضاً تعيره", key="teal-add"):
+                        go("auth", auth_tab="signup", _toast="لكي تضيف غرضاً، أنشئ حساباً") if u.get("guest") else go("add")
+                    if st.button("لم تجد ما تريد؟", key="ghost-needs"):
                         go("needs")
         with right:
-            ui.md(f'<div class="gwrap"><i class="tq" aria-hidden="true"></i><div class="glass"><span class="lbl">{ui.hood_label(hood)} لين اليوم</span>'
-                  f'<div class="gstats"><div><b>{ui.count(len(vis))}</b><span>غرض معروض</span></div><div><b>{ui.count(free)}</b><span>متاح الحين</span></div>'
+            ui.md(f'<div class="gwrap"><i class="tq" aria-hidden="true"></i><div class="glass"><span class="lbl">{ui.hood_label(hood)} حتى اليوم</span>'
+                  f'<div class="gstats"><div><b>{ui.count(len(vis))}</b><span>غرض معروض</span></div><div><b>{ui.count(free)}</b><span>متاح الآن</span></div>'
                   f'<div><b>{ui.count(m["sar"])}</b><span>ريال وفّرها الحي</span></div></div></div></div>')
         ui.md(ui.PIXELS)
 
     foryou.render(d, u)
 
     if u.get("guest"):
-        ui.md('<div class="note fix"><b>تتصفح كضيف</b><p>المسافات تقريبية من وسط الحي اللي اخترته. أنشئ حساب وحدد بيتك بالضبط عشان تكون أدق، وتقدر تستلف.</p></div>')
+        ui.md('<div class="note fix"><b>تتصفح كضيف</b><p>المسافات تقريبية من وسط الحي الذي اخترته. أنشئ حساباً وحدد بيتك بدقة لتكون المسافات أدق، ولتتمكن من الاستعارة.</p></div>')
     if u["g"] == "f" and u.get("womenOnly"):
-        ui.md('<div class="note fix"><b>وضع النساء فقط مفعّل</b><p>تشوفين أغراض النساء بس. تقدرين تطفّينه من «حسابي».</p></div>')
+        ui.md('<div class="note fix"><b>وضع النساء فقط مفعّل</b><p>ترين أغراض النساء فقط. يمكنك إيقافه من «حسابي».</p></div>')
 
     official_row(d, u)
     org_ids = org_section(d, u)
@@ -45,8 +45,8 @@ def page():
     ui.md('<style>.st-key-filters{flex-wrap:wrap!important;row-gap:10px!important}.st-key-filters>div:not(:first-child){flex-shrink:0!important}.st-key-filters>[data-testid="stLayoutWrapper"]{min-width:max-content}</style>')
     with st.container(horizontal=True, vertical_alignment="center", key="filters"):
         q = st.text_input("ابحث", placeholder="ابحث: دريل، كرسي متحرك، طابعة", label_visibility="collapsed", key="q", width=420)
-        only_free = st.checkbox("المتاح بس", key="avail")
-        only_orgs = st.checkbox("المنشآت بس", key="orgonly")
+        only_free = st.checkbox("المتاح فقط", key="avail")
+        only_orgs = st.checkbox("المنشآت فقط", key="orgonly")
         v = ui.seg([("grid", "الأغراض"), ("board", "لوحة الحالة")], st.session_state.get("view", "grid"), "view")
         if v:
             st.session_state.view = v
@@ -62,15 +62,15 @@ def page():
         one_org = st.session_state.orgf = None
     if one_org:
         with st.container(horizontal=True, vertical_alignment="center", key="orgfbar"):
-            ui.md(f'<p class="hint"><b>تشوف أغراض {ui.esc(store.user(d, one_org)["name"])} بس.</b></p>')
+            ui.md(f'<p class="hint"><b>تعرض أغراض {ui.esc(store.user(d, one_org)["name"])} فقط.</b></p>')
             if st.button("اعرض كل الأغراض", key="orgf-clear", type="tertiary"):
                 st.session_state.orgf = None
                 st.rerun()
 
     if not vis:
-        msg = ("ما أحد عرض غرض لين الحين. أنشئ حساب وكن أول واحد يعرض غرض لجيرانه." if u.get("guest")
-               else "كن أول واحد يعرض غرض لجيرانه، وادعُ جيرانك من «حسابي»، أو انشر حاجتك في «اطلب بدون حرج».")
-        ui.md(ui.empty("ما فيه أغراض حولك لين الحين", msg, "other"))
+        msg = ("لم يعرض أحد غرضاً حتى الآن. أنشئ حساباً وكن أول من يعرض غرضاً لجيرانه." if u.get("guest")
+               else "كن أول من يعرض غرضاً لجيرانه، وادعُ جيرانك من «حسابي»، أو انشر حاجتك في «اطلب بدون حرج».")
+        ui.md(ui.empty("لا توجد أغراض حولك حتى الآن", msg, "other"))
         return
     all_orgs = {o["id"] for o in orgs.list_orgs(d)}
     items = [i for i in vis if (cat == "all" or i["cat"] == cat) and (not only_free or not store.busy(d, i["id"]))
@@ -79,13 +79,13 @@ def page():
     items.sort(key=lambda i: (store.busy(d, i["id"]) is not None, store.dist(d, u, i["owner"]) or 0))
     if not items:
         with st.container(key="box-empty"):
-            ui.md('<p class="hint">ما فيه غرض يطابق بحثك. انشر حاجتك وخلّ جيرانك يعرضون عليك.</p>')
+            ui.md('<p class="hint">لا يوجد غرض يطابق بحثك. انشر حاجتك ودع جيرانك يعرضون عليك.</p>')
             if st.button("اطلب بدون حرج", type="primary"):
                 go("needs")
         return
 
     if view == "board":
-        ui.md(f'<p class="hint"><b>لوحة الحالة:</b> {ui.TERMS["board"][1]} الحالة تتغير لحالها مع كل طلب وتسليم.</p>')
+        ui.md(f'<p class="hint"><b>لوحة الحالة:</b> {ui.TERMS["board"][1]} تتغير الحالة تلقائياً مع كل طلب وتسليم.</p>')
         cols = st.columns(3, gap="medium")
         spec = [("free", "متاح", "var(--s2)"), ("reserved", "محجوز، ينتظر التسليم", "var(--s1)"), ("out", "تم التسليم", "var(--s3)")]
         for col, (k, label, color) in zip(cols, spec):
@@ -105,7 +105,7 @@ def page():
                         if st.button(f"افتح {it['name']}", key=f"bco-{it['id']}"):
                             go("item", item=it["id"])
                 if not xs:
-                    ui.md('<p class="hint" style="padding:4px">ما فيه شي هنا.</p>')
+                    ui.md('<p class="hint" style="padding:4px">لا شيء هنا.</p>')
     else:
         grid(items, cols=3 if u.get("simple") else 4)
     ui.md(ui.story_html())
@@ -134,7 +134,7 @@ def official_row(d, u):
     if not xs:
         return
     xs.sort(key=lambda i: store.busy(d, i["id"]) is not None)
-    ui.md(ROW_CSS + ui.section("من استعارة", "من الموقع", "أغراض يسلّفها موقع استعارة نفسه للحي."))
+    ui.md(ROW_CSS + ui.section("من استعارة", "من الموقع", "أغراض يعيرها موقع استعارة نفسه للحي."))
     with st.container(key="offrow", horizontal=True):
         for it in xs[:10]:
             item_card(it, "off")
@@ -147,7 +147,7 @@ def org_section(d, u):
     if not near:
         return set()
     cur = st.session_state.get("orgf")
-    ui.md(ROW_CSS + ui.section("الجمعيات الخيرية والمؤسسات", "قريب منك", "منشآت حولك تسلّف أغراضها للحي. اضغط على وحدة تشوف أغراضها."))
+    ui.md(ROW_CSS + ui.section("الجمعيات الخيرية والمؤسسات", "قريب منك", "منشآت حولك تعير أغراضها للحي. اضغط على إحداها لعرض أغراضها."))
     with st.container(key="orgrow", horizontal=True):
         for x in near:
             o = x["user"]
@@ -155,8 +155,8 @@ def org_section(d, u):
             far = store.far(d, u, o["id"])
             sub = " · ".join(p for p in (ui.hood_label(o.get("hood")) if o.get("hood") else "", f"يبعد {far}" if far else "") if p)
             free = x["free"]
-            count = ("ما عندها غرض متاح الحين" if not free else "غرض واحد متاح" if free == 1
-                     else "غرضين متاحين" if free == 2 else f"{free} أغراض متاحة" if free <= 10 else f"{free} غرض متاح")
+            count = ("لا يوجد لديها غرض متاح الآن" if not free else "غرض واحد متاح" if free == 1
+                     else "غرضان متاحان" if free == 2 else f"{free} أغراض متاحة" if free <= 10 else f"{free} غرضاً متاحاً")
             on = " on" if cur == o["id"] else ""
             with st.container(key=f"card-org-{o['id']}"):
                 ui.md(f'<div class="orgc{on}"><div class="avatar" aria-hidden="true">{ui.esc(initial)}</div>'

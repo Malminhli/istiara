@@ -260,14 +260,14 @@ def html(user, size=40, ring=True, label=None, src=None, viewer=None) -> str:
 def process(data: bytes) -> bytes:
     """يقص الصورة مربع من النص، ويصغّرها لـ256، ويضغطها JPEG. يرمي ValueError بسبب واضح لو فيها مشكلة."""
     if not data:
-        raise ValueError("ما وصلت الصورة. جرّب مرة ثانية.")
+        raise ValueError("لم تصل الصورة. حاول مرة أخرى.")
     if len(data) > MAX_BYTES:
-        raise ValueError("الصورة كبيرة. اختر صورة أقل من 3 ميقا.")
+        raise ValueError("الصورة كبيرة. اختر صورة أقل من 3 ميغابايت.")
     from PIL import Image, ImageOps
     try:
         im = Image.open(io.BytesIO(data))
         if im.format not in ("PNG", "JPEG", "WEBP", "MPO"):
-            raise ValueError("الصيغة مو مدعومة. ارفع صورة PNG أو JPG أو WEBP.")
+            raise ValueError("الصيغة غير مدعومة. ارفع صورة PNG أو JPG أو WEBP.")
         im = ImageOps.exif_transpose(im)  # صور الجوال تنعرض بنفس اتجاهها
         if im.mode in ("RGBA", "LA", "P"):
             im = im.convert("RGBA")
@@ -279,10 +279,10 @@ def process(data: bytes) -> bytes:
     except ValueError:
         raise
     except Exception:
-        raise ValueError("ما قدرنا نفتح الصورة. جرّب صورة ثانية.")
+        raise ValueError("تعذّر فتح الصورة. جرّب صورة أخرى.")
     w, h = im.size
     if min(w, h) < 32:
-        raise ValueError("الصورة صغيرة مرة. اختر صورة أوضح.")
+        raise ValueError("الصورة صغيرة جداً. اختر صورة أوضح.")
     im = ImageOps.fit(im, (SIDE, SIDE), Image.Resampling.LANCZOS, centering=(0.5, 0.5))
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=84, optimize=True, progressive=True)
@@ -293,7 +293,7 @@ def set_photo(db, uid, data: bytes):
     """يحفظ صورة جديدة للحساب. يرجّع سبب الخطأ أو None. (الحفظ في القاعدة على اللي يناديها: store.save أو commit)."""
     u = next((x for x in db["users"] if x["id"] == uid), None)
     if not u:
-        return "الحساب مو موجود."
+        return "الحساب غير موجود."
     try:
         out = process(data)
     except ValueError as e:

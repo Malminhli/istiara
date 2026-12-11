@@ -32,7 +32,7 @@ CATS = {
     "electronics": {"n": "أجهزة إلكترونية"},
     "kitchen": {"n": "أدوات المطبخ"},
     "events": {"n": "مناسبات وضيافة"},
-    "camping": {"n": "كشتة ورحلات"},
+    "camping": {"n": "تخييم ورحلات"},
     "travel": {"n": "سفر"},
     "kids": {"n": "أطفال"},
     "sports": {"n": "رياضة"},
@@ -41,14 +41,15 @@ CATS = {
     "car": {"n": "السيارة"},
     "other": {"n": "أخرى"},
 }
-ANS = {"buy": "بشتري واحد", "rent": "بستأجر", "skip": "بستغني"}
-COLL = {"held": "عند صاحب الغرض لين يرجع", "returned": "رجع للمستعير كامل", "transferred": "صار لصاحب الغرض"}
+ANS = {"buy": "سأشتري واحداً", "rent": "سأستأجره", "skip": "سأستغني عنه"}
+# حالات قيمة الضمان: ما تندفع وقت الاستلام، تندفع بس لو الغرض ما رجع سليم (المفاتيح نفسها للبيانات القديمة)
+COLL = {"held": "لا تُدفع إلا إذا لم يرجع الغرض سليماً", "returned": "لم تُدفع، رجع الغرض سليماً", "transferred": "مستحقة لصاحب الغرض"}
 PLACES = {"door": "عند بيت المعير", "mosque": "مسجد الحي", "shop": "بقالة الحي", "pin": "نقطة على الخريطة"}
-AUD = {"all": "للكل", "women": "للنساء فقط", "men": "للرجال فقط"}
+AUD = {"all": "للجميع", "women": "للنساء فقط", "men": "للرجال فقط"}
 STATUS = {
     "pending": "بانتظار الموافقة", "approved": "محجوز، ينتظر التسليم", "active": "تم التسليم",
-    "returning": "بانتظار تأكيد الإرجاع", "returned": "رجع", "rejected": "اعتذار",
-    "cancelled": "ملغي", "lost": "ما رجع",
+    "returning": "بانتظار تأكيد الإرجاع", "returned": "أُرجع", "rejected": "اعتذار",
+    "cancelled": "ملغى", "lost": "لم يُرجع",
 }
 RADIUS = 3000  # المتر: تشوف أغراض وحاجات اللي ساكنين حولك بهالمسافة
 SESSION_DAYS = 30
@@ -88,7 +89,7 @@ def day_txt(n: int) -> str:
         return "يوم واحد"
     if n == 2:
         return "يومين"
-    return f"{n} أيام" if n <= 10 else f"{n} يوم"
+    return f"{n} أيام" if n <= 10 else f"{n} يوماً"
 
 
 def gen_code() -> str:
@@ -245,13 +246,13 @@ def create_user(db, name: str, username: str, pw: str, g: str):
     if len(name) < 2:
         return None, "اكتب اسمك."
     if not re.fullmatch(r"[a-z0-9_.]{3,20}", uname):
-        return None, "اسم الدخول من 3 إلى 20 حرف إنجليزي أو رقم، بدون مسافات."
+        return None, "اسم الدخول من 3 إلى 20 حرفاً إنجليزياً أو رقماً، بدون مسافات."
     if any(u.get("user") == uname for u in db["users"]):
-        return None, "اسم الدخول مستخدم. اختر اسم ثاني."
+        return None, "اسم الدخول مستخدم. اختر اسماً آخر."
     if len(pw) < 6:
-        return None, "كلمة السر لازم تكون 6 خانات أو أكثر."
+        return None, "يجب أن تكون كلمة السر 6 خانات أو أكثر."
     if g not in ("m", "f"):
-        return None, "اختر رجل أو امرأة."
+        return None, "اختر: رجل أو امرأة."
     salt = secrets.token_hex(16)
     uid = new_id("u")
     db["users"].append({"id": uid, "name": name, "g": g, "user": uname, "salt": salt, "pw": _hash(pw, salt),
@@ -452,8 +453,13 @@ def send_msg(db, k, uid, text="", item_id=None, loc=None):
 
 
 # ---------- الميزان ----------
+def worth(i) -> int:
+    """قيمة الغرض للميزان: القيمة التقريبية في الأغراض القديمة، وإلا قيمة الضمان (أقرب رقم لسعر الغرض)، وإلا صفر."""
+    return int(i.get("value") or i.get("dep") or 0)
+
+
 def mizan(db, period="all"):
-    """عدّاد التوفير: نحسب قيمة الغرض بس لو المستعير قال إنه كان بيشتريه."""
+    """عدّاد التوفير: نحسب قيمة الغرض (worth) بس لو المستعير قال إنه كان بيشتريه."""
     t = today().isoformat()
     rs = [r for r in db["reqs"] if r["status"] == "returned" and r.get("answer")
           and (period == "all" or diff(t, r["returnedOn"]) <= 30)]
@@ -466,11 +472,12 @@ def mizan(db, period="all"):
         c[r["answer"]] += 1
         b = by.setdefault(i["cat"], {"n": 0, "buy": 0, "sar": 0})
         b["n"] += 1
-        fsar += i["value"]
+        w = worth(i)
+        fsar += w
         if r["answer"] == "buy":
             b["buy"] += 1
-            b["sar"] += i["value"]
-            sar += i["value"]
+            b["sar"] += w
+            sar += w
     return {"total": len(rs), **c, "sar": sar, "fsar": fsar, "by": by}
 
 
@@ -483,7 +490,7 @@ def notes(db, me):
             i, a, b = tparse(k)
             o = user(db, b if a == uid else a)
             it = item(db, i)
-            word = "رسالة جديدة" if n == 1 else "رسالتين جديدتين" if n == 2 else f"{n} رسائل جديدة"
+            word = "رسالة جديدة" if n == 1 else "رسالتان جديدتان" if n == 2 else f"{n} رسائل جديدة"
             out.append(("info", f"{word} من {o['name']} عن {it['name'] if it else ''}.", ("chat", k)))
     for r in db["reqs"]:
         i = item(db, r["item"])
@@ -497,17 +504,17 @@ def notes(db, me):
         if r["status"] == "pending" and lend:
             out.append(("info", f"طلب جديد من {o} على {n}.", dest))
         if r["status"] == "approved" and lend:
-            out.append(("info", f"رمز تسليم {n} هو {r['code']}. قله لـ{o} وقت التسليم.", dest))
+            out.append(("info", f"رمز تسليم {n} هو {r['code']}. أخبر {o} به عند التسليم.", dest))
         if r["status"] == "approved" and bor:
             out.append(("info", f"{n} جاهز للاستلام من {o} في {PLACES[r['place']]}.", dest))
         if r["status"] == "active" and L > 0:
-            out.append(("bad", f"متأخر {day_txt(L)} على إرجاع {n} لـ{o}." if bor else f"{o} متأخر {day_txt(L)} في إرجاع {n}.", dest))
+            out.append(("bad", f"تأخرت {day_txt(L)} في إرجاع {n} إلى {o}." if bor else f"{o} متأخر {day_txt(L)} في إرجاع {n}.", dest))
         if r["status"] == "active" and bor and L == 0:
             out.append(("info", f"موعد إرجاع {n} اليوم.", dest))
         if r["status"] == "active" and bor and L == -1:
-            out.append(("info", f"موعد إرجاع {n} بكرة.", dest))
+            out.append(("info", f"موعد إرجاع {n} غداً.", dest))
         if r["status"] == "returning" and lend:
-            out.append(("info", f"{o} يبي يرجّع {n}. أكّد الإرجاع بالرمز.", dest))
+            out.append(("info", f"{o} يريد إرجاع {n}. أكّد الإرجاع بالرمز.", dest))
         if r["status"] == "returned" and ((bor and not r.get("rb")) or (lend and not r.get("rl"))):
             out.append(("info", f"قيّم {o} على استعارة {n}.", dest))
     my_cats = {i["cat"] for i in db["items"] if i["owner"] == uid}
@@ -515,7 +522,7 @@ def notes(db, me):
         if nd["status"] != "open":
             continue
         if nd["by"] == uid and nd["offers"]:
-            out.append(("info", f"وصلك {len(nd['offers'])} عرض على حاجتك ({nd.get('name') or CATS[nd['cat']]['n']}).", ("needs", None)))
+            out.append(("info", f"وصلتك عروض على حاجتك ({nd.get('name') or CATS[nd['cat']]['n']}): {len(nd['offers'])}.", ("needs", None)))
         if nd["by"] != uid and can_see_need(db, me, nd) and nd["cat"] in my_cats and not any(f["by"] == uid for f in nd["offers"]):
             who = "جارة تحتاج" if user(db, nd["by"])["g"] == "f" else "جار يحتاج"
             out.append(("info", f"{who} {nd.get('name') or CATS[nd['cat']]['n']} {fmt_long(nd['date'])}، وعندك غرض مناسب.", ("needs", None)))

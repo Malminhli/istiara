@@ -7,7 +7,7 @@ from core import avatars, maps, store, ui
 from core.session import commit, db, go, me
 from views.common import spot_picker, view_location
 
-QUICK = ["متى يناسبك التسليم؟", "الغرض موجود؟", "وصلت مكان التسليم", "شكراً، يعطيك العافية"]
+QUICK = ["متى يناسبك التسليم؟", "هل الغرض متوفر؟", "وصلت إلى مكان التسليم", "شكراً، بارك الله فيك"]
 DAYS = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]
 
 
@@ -28,16 +28,16 @@ def page():
     if sel:
         conversation(d, u, sel)
         return
-    ui.md('<h1 style="margin-top:8px!important">المحادثات</h1><p class="hint" style="margin-top:6px">تقدر تكلّم أي معير من صفحة غرضه، أو من بطاقة الطلب.</p>')
+    ui.md('<h1 style="margin-top:8px!important">المحادثات</h1><p class="hint" style="margin-top:6px">يمكنك مراسلة أي معير من صفحة غرضه، أو من بطاقة الطلب.</p>')
     ks = store.my_threads(d, u["id"])
     ks.sort(key=lambda k: max(m["at"] for m in d["msgs"] if m["t"] == k), reverse=True)
     if not ks:
-        ui.md('<p class="hint">ما عندك محادثات لين الحين.</p>')
+        ui.md('<p class="hint">لا توجد لديك محادثات حتى الآن.</p>')
     for k in ks:
         iid, a, b = store.tparse(k)
         it, o = store.item(d, iid), store.user(d, b if a == u["id"] else a)
         last = max((m for m in d["msgs"] if m["t"] == k), key=lambda m: m["at"])
-        txt = "أرسل موقع" if last.get("loc") else ("عرض غرض: " + (store.item(d, last["item"]) or {}).get("name", "")) if last.get("item") else last["text"]
+        txt = "أرسل موقعاً" if last.get("loc") else ("عرض غرض: " + (store.item(d, last["item"]) or {}).get("name", "")) if last.get("item") else last["text"]
         n = store.unread_in(d, k, u["id"])
         badge = f'<span class="pill bad" style="margin-inline-start:auto">{n}</span>' if n else ""
         with st.container(key=f"bc-th-{k}"):
@@ -56,7 +56,7 @@ def conversation(d, u, k):
         st.session_state.pop("thread", None)
         st.rerun()
     if not it or u["id"] not in (a, b):
-        ui.md('<p class="hint">المحادثة مو موجودة.</p>')
+        ui.md('<p class="hint">المحادثة غير موجودة.</p>')
         return
     oid = b if a == u["id"] else a
     o = store.user(d, oid)
@@ -91,16 +91,16 @@ def conversation(d, u, k):
                     side = avatars.html(o, size=30, viewer=u) if last_of_run else '<span class="ava-gap"></span>'
                     bubble = f'<div class="ava-msg">{bubble}{side}</div>'
                 ui.md(f'<div class="msgs">{bubble}</div>')
-                if x_it and st.button(f"شوف {x_it['name']}", key=f"mi-{m['id']}", type="tertiary"):
+                if x_it and st.button(f"اعرض {x_it['name']}", key=f"mi-{m['id']}", type="tertiary"):
                     go("item", item=x_it["id"])
-                if m.get("loc") and st.button("شوف الموقع على الخريطة", key=f"ml-{m['id']}", type="tertiary"):
+                if m.get("loc") and st.button("اعرض الموقع على الخريطة", key=f"ml-{m['id']}", type="tertiary"):
                     view_location(m["loc"], "الموقع المرسل")
         with st.container(key="chipsq", horizontal=True):
             for qi, q in enumerate(QUICK):
                 if st.button(q, key=f"q-{k}-{qi}"):
                     store.send_msg(d, k, u["id"], q)
                     commit()
-        if st.button("أرسل موقع أو مكان معيّن", key=f"loc-{k}"):
+        if st.button("أرسل موقعاً أو مكاناً معيّناً", key=f"loc-{k}"):
             send_location(k)
         with st.form(key=f"sendf-{k}", clear_on_submit=True, border=False):
             with st.container(horizontal=True, vertical_alignment="bottom"):
@@ -116,11 +116,11 @@ def conversation(d, u, k):
                 pick = st.selectbox("الغرض", [x["id"] for x in mine_items], format_func=lambda i: store.item(d, i)["name"],
                                     key=f"oi-{k}", label_visibility="collapsed")
                 if st.button("اعرض", key=f"ob-{k}"):
-                    store.send_msg(d, k, u["id"], "عندي هالغرض إذا يفيدك:", item_id=pick)
+                    store.send_msg(d, k, u["id"], "لدي هذا الغرض إن كان يفيدك:", item_id=pick)
                     commit()
 
 
-@st.dialog("أرسل موقع أو مكان معيّن", width="large")
+@st.dialog("أرسل موقعاً أو مكاناً معيّناً", width="large")
 def send_location(k):
     d, u = db(), me()
     pt = spot_picker(f"sendloc-{k}", store.my_loc(d, u))
@@ -128,4 +128,4 @@ def send_location(k):
     if st.button("أرسل", type="primary", disabled=pt is None):
         store.send_msg(d, k, u["id"], "", loc={"lat": pt[0], "lon": pt[1], "note": note.strip(), "hood": maps.which_hood(*pt)})
         st.session_state.pop(f"sendloc-{k}", None)
-        commit("انرسل الموقع")
+        commit("أُرسل الموقع")

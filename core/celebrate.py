@@ -19,8 +19,8 @@ SEEN = "_badges_seen"     # الأوسمة اللي شافتها الجلسة: {
 # لكل نوع: رسالة افتراضية، وأيقونة الرسالة، وكم قطعة تنثر
 KINDS = {
     "request": ("وصل طلبك", ":material/send:", 22),
-    "add": ("صار غرضك متاح للحي", ":material/volunteer_activism:", 26),
-    "return": ("رجع الغرض سليم", ":material/handshake:", 30),
+    "add": ("أصبح غرضك متاحاً للحي", ":material/volunteer_activism:", 26),
+    "return": ("رجع الغرض سليماً", ":material/handshake:", 30),
     "badge": ("وسام جديد", ":material/workspace_premium:", 34),
 }
 COLORS = ("#4f29b7", "#6b47d6", "#57e3d8", "#9fe6dc", "#d9d0f5", "#2a1361")

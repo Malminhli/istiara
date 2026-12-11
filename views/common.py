@@ -26,15 +26,15 @@ def home_picker(key, init=None):
     pt = st.session_state.get(pt_key)
     found = maps.which_hood(*pt) if pt else None
 
-    ui.md('<div style="display:flex;gap:10px;align-items:center"><span class="bdg s1">1</span><h2>قرّب على حيّك</h2></div>')
+    ui.md('<div style="display:flex;gap:10px;align-items:center"><span class="bdg s1">1</span><h2>قرّب الخريطة إلى حيّك</h2></div>')
     names = maps.names()
-    jump = st.selectbox("اختر حيّك من القائمة عشان نقرّب لك الخريطة عليه", [""] + names,
+    jump = st.selectbox("اختر حيّك من القائمة لنقرّب الخريطة إليه", [""] + names,
                         format_func=lambda n: f"حي {n}" if n else "اختر حيّك (اختياري)", key=jump_key)
-    ui.md('<p class="hint">حيّك مو في القائمة؟ عادي، قرّب على الخريطة بنفسك، أو اضغط زر «وين أنا» في الخريطة (يشتغل أدق من الجوال).</p>')
+    ui.md('<p class="hint">حيّك ليس في القائمة؟ لا بأس، قرّب الخريطة بنفسك، أو اضغط زر «أين أنا» في الخريطة (يعمل بدقة أكبر من الجوال).</p>')
 
     ui.md('<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="bdg s2">2</span><h2>اضغط على بيتك بالضبط</h2></div>'
-          '<p class="hint">قرّب لين تشوف الشوارع، ومن زر الطبقات فوق اختر «قمر صناعي (البيوت)» عشان تشوف بيتك وتحط الدبوس عليه. '
-          'أو اضغط زر «وين أنا» (تحت زر التقريب) ونحط الدبوس مكانك.</p>')
+          '<p class="hint">قرّب حتى تظهر الشوارع، ومن زر الطبقات في الأعلى اختر «قمر صناعي (البيوت)» لترى بيتك وتضع الدبوس عليه. '
+          'أو اضغط زر «أين أنا» (تحت زر التقريب) لنضع الدبوس في مكانك.</p>')
     if jump:
         center, zoom = maps.get(jump)["label"], 16
     else:
@@ -43,31 +43,31 @@ def home_picker(key, init=None):
         st_folium(maps.spot_map(center, pt, hood=jump or found, zoom=zoom, label="بيتك", follow_point=not jump),
                   key=f"{key}-map", height=480, use_container_width=True, returned_objects=["last_clicked", "last_located"])
     if pt:
-        where = f"النقطة في حي {ui.esc(found)}" if found else "ما عرفنا اسم الحي من الخريطة، اكتبه تحت"
-        ui.md(f'<p class="hint" style="color:var(--t9);font-weight:700">حطيت الدبوس على بيتك. {where}.</p>')
+        where = f"النقطة في حي {ui.esc(found)}" if found else "لم نتعرف على اسم الحي من الخريطة، اكتبه في الأسفل"
+        ui.md(f'<p class="hint" style="color:var(--t9);font-weight:700">وضعت الدبوس على بيتك. {where}.</p>')
     else:
-        ui.md('<p class="err">لسه ما حطيت الدبوس على بيتك.</p>')
+        ui.md('<p class="err">لم تضع الدبوس على بيتك بعد.</p>')
 
     ui.md('<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="bdg s3">3</span><h2>اسم الحي ورقم البيت</h2></div>')
     c1, c2 = st.columns(2)
     hood = c1.text_input("اسم حيّك أو حارتك", max_chars=40, placeholder="مثلاً: قباء", key=hood_key,
-                         help="نعبّيه لك من الخريطة، وتقدر تكتبه بالاسم اللي تعرفه.")
+                         help="نملؤه لك من الخريطة، ويمكنك كتابته بالاسم الذي تعرفه.")
     home = c2.text_input("رقم البيت أو وصف قصير", max_chars=60, placeholder="مثلاً: شارع 14، بيت 7", key=f"{key}-home")
-    ui.md('<div class="note fix"><b>مكان بيتك ما يطلع لأحد</b><p>جيرانك يشوفون اسمك وكم يبعد بيتك عنهم بس، عشان يعرفون إن الغرض قريب. '
-          'رقم البيت يطلع للي تتفق معه على التسليم.</p></div>')
+    ui.md('<div class="note fix"><b>موقع بيتك لا يظهر لأحد</b><p>يرى جيرانك اسمك والمسافة إلى بيتك فقط، ليعرفوا أن الغرض قريب. '
+          'ويظهر رقم البيت لمن تتفق معه على التسليم فقط.</p></div>')
     if pt and hood.strip() and home.strip():
         return {"loc": [pt[0], pt[1]], "hood": hood.strip(), "home": home.strip()}
     return None
 
 
-def need_account(text="عشان تستلف أو تضيف أغراض، لازم يكون عندك حساب.", key="na"):
+def need_account(text="لكي تستعير أو تضيف أغراضاً، تحتاج إلى حساب.", key="na"):
     """بطاقة تطلع للضيف بدل الأزرار اللي تحتاج حساب."""
     with st.container(key=f"box-guest-{key}"):
-        ui.md(f'<b>سجّل دخول أو أنشئ حساب</b><p class="hint">{ui.esc(text)} الحساب ياخذ دقيقة: اسمك وكلمة سر، وبعدها تحدد بيتك على الخريطة.</p>')
+        ui.md(f'<b>سجّل الدخول أو أنشئ حساباً</b><p class="hint">{ui.esc(text)} إنشاء الحساب يستغرق دقيقة: اسمك وكلمة سر، ثم تحدد بيتك على الخريطة.</p>')
         with st.container(horizontal=True):
-            if st.button("أنشئ حساب", type="primary", key=f"{key}-signup"):
+            if st.button("أنشئ حساباً", type="primary", key=f"{key}-signup"):
                 go("auth", auth_tab="signup")
-            if st.button("سجّل دخول", key=f"{key}-login"):
+            if st.button("سجّل الدخول", key=f"{key}-login"):
                 go("auth", auth_tab="login")
 
 
@@ -80,17 +80,17 @@ def spot_picker(key, center, max_m=None, zoom=None):
         st.session_state[key] = p
     pt = st.session_state.get(key)
     h = maps.which_hood(*pt) if pt else None
-    ui.md('<p class="hint">اضغط على الخريطة تحط الدبوس، أو اضغط زر «وين أنا» ونحطه مكانك. قرّب تطلع الشوارع، '
-          'ومن زر الطبقات فوق اختر «قمر صناعي (البيوت)» تشوف البيوت.</p>')
+    ui.md('<p class="hint">اضغط على الخريطة لتضع الدبوس، أو اضغط زر «أين أنا» لنضعه في مكانك. قرّب لتظهر الشوارع، '
+          'ومن زر الطبقات في الأعلى اختر «قمر صناعي (البيوت)» لترى البيوت.</p>')
     with st.container(key=f"mapwrap-{key}"):
         st_folium(maps.spot_map(center, pt, hood=h, zoom=None if pt else zoom), key=f"{key}-map", height=440, use_container_width=True,
                   returned_objects=["last_clicked", "last_located"])
     if not pt:
         return None
     if max_m and store.meters(center, pt) > max_m:
-        ui.md(f'<p class="err">النقطة بعيدة. اختر مكان على بُعد {store.dist_txt(max_m)} أو أقل من بيتك.</p>')
+        ui.md(f'<p class="err">النقطة بعيدة. اختر مكاناً على بُعد {store.dist_txt(max_m)} أو أقل من بيتك.</p>')
         return None
-    ui.md(f'<p class="hint" style="color:var(--t9);font-weight:700">{"النقطة في حي " + ui.esc(h) if h else "حددت النقطة، بس ما عرفنا اسم الحي من الخريطة"}</p>')
+    ui.md(f'<p class="hint" style="color:var(--t9);font-weight:700">{"النقطة في حي " + ui.esc(h) if h else "حددت النقطة، لكن لم نتعرف على اسم الحي من الخريطة"}</p>')
     return pt
 
 

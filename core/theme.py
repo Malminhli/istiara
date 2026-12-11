@@ -83,13 +83,13 @@ def toggle(key="thm-top", label=None):
     if not key.startswith("thm-"):
         key = "thm-" + key
     dark = is_dark()
-    tip = "رجّع الوضع النهاري" if dark else "شغّل الوضع الليلي"
+    tip = "عُد إلى الوضع النهاري" if dark else "فعّل الوضع الليلي"
     icon = ":material/dark_mode:" if dark else ":material/light_mode:"
     if not label:
         st.button(tip, key=key, type="tertiary", icon=icon, on_click=_flip)
         return
     with st.container(key=f"thmrow-{key[4:]}", horizontal=True, vertical_alignment="center"):
-        ui.md(f'<div class="thm-lab"><b>{ui.esc(label)}</b><span>{"شغال: ألوان غامقة مريحة للعين بالليل" if dark else "ألوان غامقة مريحة للعين بالليل"}</span></div>')
+        ui.md(f'<div class="thm-lab"><b>{ui.esc(label)}</b><span>{"مفعّل: ألوان داكنة مريحة للعين ليلاً" if dark else "ألوان داكنة مريحة للعين ليلاً"}</span></div>')
         st.space("stretch")
         st.button(tip, key=key, type="tertiary", icon=icon, on_click=_flip)
 

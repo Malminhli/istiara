@@ -6,7 +6,7 @@ import os
 
 import streamlit as st
 
-from core import avatars, celebrate, fx, store, theme, ui, widgets
+from core import avatars, celebrate, fx, sidebar, store, theme, ui
 from core.session import (COOKIE, cookie_script, db, from_url, go, history_script, is_history_nav, me, restore_guest_area,
                           set_guest_area, sync_url)
 from streamlit_js_eval import streamlit_js_eval
@@ -70,6 +70,7 @@ def main():
     no_home = not guest and not u.get("loc")
     no_area = guest and not u.get("loc")  # ضيف لسه ما اختار حيّه
     ui.inject(simple=bool(not guest and u.get("simple")))
+    sidebar.inject()
     front_scripts()
     cookie_script()
 
@@ -85,15 +86,18 @@ def main():
                 set_guest_area(None, None)
                 go("items")
             ui.md('<div class="swl"><p>تتصفح كضيف</p></div>')
-            if st.button("سجّل دخول", key="ghost-top-login"):
+            if st.button("سجّل الدخول", key="ghost-top-login"):
                 go("auth", auth_tab="login")
-            if st.button("أنشئ حساب", key="teal-top-signup"):
+            if st.button("أنشئ حساباً", key="teal-top-signup"):
                 go("auth", auth_tab="signup")
-        else:
-            with st.container(key="topme", horizontal=True, vertical_alignment="center"):
-                ui.md(f'<div class="topme">{avatars.html(u, size=36, viewer=u)}<span class="topme-n">{ui.esc(u["name"])}</span></div>')
-                if st.button(f"حسابي: {u['name']}", key="topme-go"):
-                    go("me")
+        # صورتك (تفتح «حسابي») وجنبها زر ☰ اللي يرجّع القائمة الجانبية لما تكون مخفية
+        with st.container(key="topend-g" if guest else "topend", horizontal=True, vertical_alignment="center"):
+            if not guest:
+                with st.container(key="topme", horizontal=True, vertical_alignment="center"):
+                    ui.md(f'<div class="topme">{avatars.html(u, size=36, viewer=u)}<span class="topme-n">{ui.esc(u["name"])}</span></div>')
+                    if st.button(f"حسابي: {u['name']}", key="topme-go"):
+                        go("me")
+            sidebar.menu_button()
 
     if msg := st.session_state.pop("_toast", None):
         st.toast(msg)
@@ -101,7 +105,9 @@ def main():
         celebrate.show_new_badges(d, u)
 
     page = st.session_state.page
+    GUEST_TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mizan", "الميزان")]
     if page == "auth" and guest:
+        sidebar.render(u, GUEST_TABS, "signup" if st.session_state.get("auth_tab") == "signup" else "login")
         auth.page()
         return
     if no_area:
@@ -111,12 +117,12 @@ def main():
         auth.location_page()
         return
 
-    # ---------- التبويبات ----------
+    # ---------- القائمة الجانبية ----------
     if guest:
-        TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mizan", "الميزان")]
+        TABS = GUEST_TABS
         badges = {}
         if page not in ("items", "item", "needs", "mizan"):  # طلباتي والمحادثات وحسابي تحتاج حساب
-            go("auth", auth_tab="login", _toast="هالصفحة تحتاج حساب")
+            go("auth", auth_tab="login", _toast="هذه الصفحة تحتاج إلى حساب")
     else:
         TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mine", "طلباتي"), ("chats", "المحادثات"),
                 ("mizan", "الميزان"), ("alerts", "التنبيهات"), ("me", "حسابي")]
@@ -126,10 +132,8 @@ def main():
         if page == "auth":
             page = st.session_state.page = "items"
     current = {"item": "items", "add": "items"}.get(page, page)
-    with st.container(key="navbar", horizontal=True):
-        if clicked := widgets.nav(TABS, current, badges):
-            # نفس go(clicked) بس بدون إعادة تشغيل زيادة: الصفحة الجديدة تنرسم في نفس الدورة
-            page = st.session_state.page = clicked
+    # الضغطة على صفحة تغيّر st.session_state.page في on_click، فالصفحة الجديدة تنرسم في نفس الدورة
+    sidebar.render(u, TABS, current, badges)
 
     VIEWS = {"items": items.page, "item": item.page, "add": add.page, "needs": needs.page, "mine": mine.page,
              "chats": chat.page, "mizan": mizan.page, "alerts": alerts.page, "me": me_view.page}
@@ -143,5 +147,5 @@ try:
     main()
     sync_url()  # الرابط مرة وحدة في آخر الدورة: صفحة جديدة = خطوة جديدة في تاريخ المتصفح (زر الرجوع)
 except store.Conflict:
-    st.session_state["_toast"] = "صار تحديث من جار ثاني بنفس اللحظة، فما انحفظ آخر شي سويته. جرّب مرة ثانية."
+    st.session_state["_toast"] = "حدّث جارٌ آخر البيانات في اللحظة نفسها، فلم يُحفظ آخر تغيير. حاول مرة أخرى."
     st.rerun()

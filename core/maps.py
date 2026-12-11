@@ -65,7 +65,7 @@ def _base(location, zoom):
     folium.TileLayer(STREETS, attr="© OpenStreetMap", name="شوارع", max_zoom=19).add_to(m)
     folium.TileLayer(SATELLITE, attr="Tiles © Esri", name="قمر صناعي (البيوت)", max_zoom=19).add_to(m)
     # زر «وين أنا»: يطلب موقعك من الجوال، ونحط الدبوس مكانك (الصفحة تقرأ last_located من الخريطة)
-    LocateControl(strings={"title": "وين أنا تقريباً", "popup": "أنت هنا تقريباً"}, flyTo=True, keepCurrentZoomLevel=False,
+    LocateControl(strings={"title": "أين أنا تقريباً", "popup": "أنت هنا تقريباً"}, flyTo=True, keepCurrentZoomLevel=False,
                   showPopup=False, drawCircle=True, setView="once",
                   locateOptions={"enableHighAccuracy": True, "maxZoom": 18}).add_to(m)
     return m

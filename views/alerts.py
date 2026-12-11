@@ -9,7 +9,7 @@ def page():
     ui.md('<h1 style="margin-top:8px!important">التنبيهات</h1>')
     ns = store.notes(db(), me())
     if not ns:
-        ui.md('<p class="hint">ما عندك تنبيهات. كل شي تمام.</p>')
+        ui.md('<p class="hint">لا توجد لديك تنبيهات. كل شيء على ما يرام.</p>')
     for k, (kind, text, (dest, arg)) in enumerate(ns):
         with st.container(key=f"al-{k}", horizontal=True, vertical_alignment="center"):
             if kind == "bad":

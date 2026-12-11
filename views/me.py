@@ -17,6 +17,12 @@ def page():
                f'<p class="sub" style="margin-top:4px!important">{ui.esc(u.get("home") or "")} · {ui.hood_label(hood)}{" · @" + ui.esc(u["user"]) if u.get("user") else ""}</p><div class="pstats">'
                f'<div><b>{store.avg_rating(d, u["id"]) or "—"}</b><span>تقييمك من 5</span></div><div><b>{lent}</b><span>مرة سلّفت</span></div>'
                f'<div><b>{bor}</b><span>مرة استعرت</span></div><div><b>{rs["points"]:,}</b><span>نقطة</span></div></div></div></div>')
+    # الضغط على الأفتار فوق يفتح نافذة «غيّر صورتك» (الزر الحقيقي مخفي، والسكربت يضغطه)
+    ui.md(AV_CSS)
+    with st.container(key="avedit-wrap"):
+        if st.button("غيّر صورتك", key="avedit"):
+            avatar_dialog()
+    st.html(f'<script data-av="edit">{AV_JS}</script>', unsafe_allow_javascript=True)
     left, right = st.columns(2, gap="large")
     with left, st.container(key="box-settings"):
         ui.md("<h2>إعداداتك</h2>")
@@ -168,7 +174,7 @@ def account_box(d, u):
                         commit("تغيّرت كلمة السر. استخدم الجديدة المرة الجاية.")
 
 
-def photo_box(d, u, org):
+def photo_box(d, u, org, pre=""):
     """«غيّر صورتك»: ترفع صورة (نقصها مربع ونصغّرها)، أو ترجع للأفتار التلقائي."""
     ui.md(f"<h3>{'شعار المنشأة' if org else 'صورتك'}</h3>")
     has = bool(u.get("avatar"))
@@ -177,8 +183,8 @@ def photo_box(d, u, org):
            else "تطلع لجيرانك في الأغراض والمحادثات.")
     ui.md(f'<div class="avprev">{avatars.html(u, size=88, viewer=u)}<p class="hint">{now} تقدر ترفع صورة PNG أو JPG أو WEBP، '
           f'أقل من 3 ميقا، ونقصها مربع من النص.<br>{who}</p></div>')
-    v = st.session_state.get("av-v", 0)  # نغيّر المفتاح بعد الحفظ عشان يفضى مكان الرفع
-    f = st.file_uploader("غيّر الشعار" if org else "غيّر صورتك", type=avatars.TYPES, key=f"av-up-{v}", max_upload_size=3)
+    v = st.session_state.get(f"{pre}av-v", 0)  # نغيّر المفتاح بعد الحفظ عشان يفضى مكان الرفع
+    f = st.file_uploader("غيّر الشعار" if org else "غيّر صورتك", type=avatars.TYPES, key=f"{pre}av-up-{v}", max_upload_size=3)
     if f is not None:
         data = f.getvalue()
         try:
@@ -190,16 +196,45 @@ def photo_box(d, u, org):
             ui.md(f'<div class="avprev">{avatars.html(u, size=88, src=avatars.preview_uri(out))}'
                   f'<p class="hint">كذا بتطلع صورتك. {who}</p></div>')
             with st.container(horizontal=True):
-                if st.button("احفظ الصورة", type="primary", key="av-save"):
+                if st.button("احفظ الصورة", type="primary", key=f"{pre}av-save"):
                     e = avatars.set_photo(d, u["id"], data)
                     if e:
                         ui.md(f'<p class="err">{ui.esc(e)}</p>')
                     else:
-                        st.session_state["av-v"] = v + 1
+                        st.session_state[f"{pre}av-v"] = v + 1
                         commit("تغيّرت صورتك")
-                if st.button("لا، خلها مثل ما هي", key="av-cancel"):
-                    st.session_state["av-v"] = v + 1
+                if st.button("لا، خلها مثل ما هي", key=f"{pre}av-cancel"):
+                    st.session_state[f"{pre}av-v"] = v + 1
                     st.rerun()
-    if has and st.button("ارجع للأفتار التلقائي", key="av-reset"):
+    if has and st.button("ارجع للأفتار التلقائي", key=f"{pre}av-reset"):
         if avatars.clear_photo(d, u["id"]):
             commit("رجعت للأفتار التلقائي")
+
+
+@st.dialog("غيّر صورتك")
+def avatar_dialog():
+    d, u = db(), me()
+    photo_box(d, u, orgs.is_org(u), pre="dlg-")
+
+
+AV_CSS = """<style>
+.st-key-avedit-wrap{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+[data-testid="stElementContainer"]:has(script[data-av="edit"]){display:none!important}
+.prof .ava{cursor:pointer}
+.prof .ava::after{content:"غيّر";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:3;padding:2px 10px;border-radius:999px;
+  background:var(--t4,#57e3d8);color:#14313a;font:700 12px/1.6 var(--sans);box-shadow:0 4px 12px -4px rgba(0,0,0,.35);opacity:.95}
+.prof .ava:hover::after{opacity:1}
+</style>"""
+
+# بدون علامة «أصغر من» داخل السكربت (st.html يشيله)
+AV_JS = """
+(function () {
+  if (window.__avEdit) return; window.__avEdit = 1;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.prof .ava');
+    if (!a) return;
+    var b = document.querySelector('.st-key-avedit button');
+    if (b) b.click();
+  });
+})();
+""".replace("(function", "(function", 1)

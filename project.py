@@ -208,7 +208,7 @@ POINTS_BORROWER = 10     # للمستعير لكل غرض رجّعه
 
 
 def deposit(value):
-    """مبلغ الضمان: ربع قيمة الغرض، مقرّب لأقرب 50، وأقل شي 50 ريال."""
+    """قيمة الضمان: ربع قيمة الغرض، مقرّبة لأقرب 50، وأقلها 50 ريال. ما تندفع إلا إذا الغرض ما رجع سليم."""
     return max(50, round(value * 0.25 / 50) * 50)
 
 
@@ -348,7 +348,7 @@ def show_items(data, pairs):
     for m, item in pairs:
         owner = data["users"][item["owner"]]
         print(f"  [{item['id']}] {item['name']} ({item['category']}) | من {display_name(owner)}"
-              f" | الضمان {item['deposit']} ريال | يبعد عنك: {distance_text(m)}")
+              f" | قيمة الضمان {item['deposit']} ريال | يبعد عنك: {distance_text(m)}")
 
 
 def orgs_screen(data):
@@ -364,7 +364,7 @@ def orgs_screen(data):
         if not items:
             print("  ما عندها أغراض متاحة الحين")
         for item in items:
-            print(f"  [{item['id']}] {item['name']} ({item['category']}) | الضمان {item['deposit']} ريال")
+            print(f"  [{item['id']}] {item['name']} ({item['category']}) | قيمة الضمان {item['deposit']} ريال")
 
 
 def search_screen(data, username):
@@ -453,7 +453,7 @@ def user_menu(data, username):
         value = ask_number("قيمته التقريبية بالريال: ", 1, 100000)
         item = add_item(data, username, name, category, value)
         save_data(data)
-        print(f"  انضاف «{item['name']}»، ومبلغ الضمان {item['deposit']} ريال")
+        print(f"  انضاف «{item['name']}»، وقيمة الضمان {item['deposit']} ريال")
         print(f"  كسبت {POINTS_PER_ITEM} نقاط")
 
     elif choice == 2:
@@ -477,7 +477,7 @@ def user_menu(data, username):
             record_interest(user, item["category"])
             save_data(data)
             print(f"  استعرت «{item['name']}» من {display_name(owner)} (حي {owner['hood']})")
-            print(f"    سلّمه مبلغ الضمان {item['deposit']} ريال، ويرجع لك لما ترجّع الغرض")
+            print(f"    قيمة الضمان {item['deposit']} ريال: ما تدفع شي الحين، وتدفعها بس إذا الغرض ما رجع سليم")
 
     elif choice == 5:
         mine = [item for item in data["items"] if item["borrower"] == username]
@@ -489,7 +489,7 @@ def user_menu(data, username):
             answer = input("لو ما استعرته، كنت بتشتريه؟ (نعم/لا): ").strip()
             return_item(data, picked, answer == "نعم")
             save_data(data)
-            print("  رجع الغرض لصاحبه، واسترجعت مبلغ الضمان")
+            print("  رجع الغرض لصاحبه سليم، وما عليك شي")
             print(f"  كسبت {POINTS_BORROWER} نقاط، وصاحب الغرض كسب {POINTS_LENDER}")
 
     elif choice == 6:

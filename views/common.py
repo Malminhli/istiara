@@ -107,22 +107,26 @@ def view_location(loc, title=""):
 
 
 def item_card(it, prefix="g"):
-    """بطاقة الغرض بنفس شكل نسخة HTML، والبطاقة كلها تنضغط."""
+    """بطاقة الغرض: صورة، التصنيف، الاسم، صاحب الغرض والمسافة بسطر واحد، وشارة وحدة بس كحد أقصى.
+    الحالة («محجوز» أو «عند مستعير») تطلع فوق الصورة بس لما الغرض مو متاح. البطاقة كلها تنضغط."""
     from core import avatars, orgs  # شارة «منشأة» أو «من استعارة»، وأفتار صاحب الغرض
     d, u = db(), me()
-    badge = av = ""
+    badge = av = far = ""
     if it["owner"] == u["id"]:
-        owner = "غرضك"
+        name = "غرضك"
     else:
-        far = store.far(d, u, it["owner"])
         ou = store.user(d, it["owner"])
-        owner = ou["name"] + (f" · يبعد {far}" if far else "")
+        name = ou["name"]
+        far = store.far(d, u, it["owner"]) or ""
+        av = avatars.html(ou, size=26, ring=False, viewer=u)
         badge = orgs.badge_html(ou)
-        av = avatars.html(ou, size=28, ring=False, viewer=u)
-    badge = f'<div style="margin-top:2px">{badge}</div>' if badge else ""
+    if not badge and it.get("aud", "all") != "all":
+        badge = f'<span class="pill wo">{store.AUD[it["aud"]]}</span>'
+    far = f'<span class="pdst">يبعد {ui.esc(far)}</span>' if far else ""
+    foot = f'<div class="cfoot">{badge}</div>' if badge else ""
     with st.container(key=f"card-{prefix}-{it['id']}"):
-        ui.md(f'<div class="card-in"><div class="pic">{ui.pic(it)}</div><div class="cb"><div class="meta">{store.CATS[it["cat"]]["n"]}</div>'
-              f'<h3>{ui.esc(it["name"])}</h3><p class="own" style="display:flex;align-items:center;gap:6px">{av}{ui.esc(owner)}</p>{badge}{ui.tags(d, it)}</div></div>')
+        ui.md(f'<div class="card-in"><div class="pic">{ui.pic(it)}{ui.card_status(d, it)}{far}</div><div class="cb"><div class="meta">{store.CATS[it["cat"]]["n"]}</div>'
+              f'<h3>{ui.esc(it["name"])}</h3><p class="own">{av}<span class="nm">{ui.esc(name)}</span></p>{foot}</div></div>')
         if st.button(f"افتح {it['name']}", key=f"open-{prefix}-{it['id']}"):
             go("item", item=it["id"])
 

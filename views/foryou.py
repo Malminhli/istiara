@@ -139,7 +139,7 @@ def render(d, u, k=6):
         return
     with st.container(key="box-foryou"):
         with st.container(horizontal=True, vertical_alignment="center"):
-            ui.md(f'<div><h2>مقترح لك</h2><p class="hint" style="margin-top:4px">{PRIVACY}</p></div>')
+            ui.md('<div><h2>مقترح لك</h2><p class="hint" style="margin-top:4px">على ذوقك، ولا يراها أحد غيرك.</p></div>')
             st.space("stretch")
             if has_ints and st.button("امسح اهتماماتي", key="fy-clear", type="tertiary"):
                 rewards.clear_interests(d, u["id"])

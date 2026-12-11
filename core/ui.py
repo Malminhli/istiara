@@ -721,12 +721,13 @@ REVEAL_JS = """
 def inject(simple=False):
     st.markdown(CSS, unsafe_allow_html=True)
     # داخل الدالة عشان ما يصير استيراد دائري (هالوحدات تستورد ui)
-    from core import avatars, bgopt_dark, bgopt_light, theme
+    from core import avatars, bgopt_dark, bgopt_light, calm, theme
     theme.inject()
     # الخلفية: «شبكة ناعمة» في الفاتح، و«أشكال زجاجية» في الداكن (كل وحدة تختفي في الوضع الثاني)
     bgopt_light.inject("A")
     bgopt_dark.inject("c")
     avatars.inject()
+    calm.inject()  # النسخة 1.0: أقل زحمة ومساحات أوسع
     # الظهور مع النزول، وشريط التقدم، وزر «لفوق»: سكربت واحد للصفحة كلها، وما ياخذ مكان
     st.html(f"<script>{REVEAL_JS}</script>", unsafe_allow_javascript=True)
     if simple:
@@ -853,6 +854,16 @@ def tags(db, it):
     if it.get("aud", "all") != "all":
         s += f'<span class="pill wo">{store.AUD[it["aud"]]}</span>'
     return f'<div class="tags">{s}</div>'
+
+
+def card_status(db, it):
+    """حالة الغرض فوق صورة البطاقة، بس لما يكون مو متاح."""
+    b = store.busy(db, it["id"])
+    if not b:
+        return ""
+    if b["status"] == "approved":
+        return '<span class="pill busy cstat">محجوز</span>'
+    return f'<span class="pill out cstat">عند مستعير حتى {store.fmt_short(b["due"])}</span>'
 
 
 def status_pill(r):

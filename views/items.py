@@ -32,40 +32,37 @@ def page():
                   f'<div><b>{ui.count(m["sar"])}</b><span>ريال وفّرها الحي</span></div></div></div></div>')
         ui.md(ui.PIXELS)
 
-    foryou.render(d, u)
-
     if u.get("guest"):
         ui.md('<div class="note fix"><b>تتصفح كضيف</b><p>المسافات تقريبية من وسط الحي الذي اخترته. أنشئ حساباً وحدد بيتك بدقة لتكون المسافات أدق، ولتتمكن من الاستعارة.</p></div>')
     if u["g"] == "f" and u.get("womenOnly"):
         ui.md('<div class="note fix"><b>وضع النساء فقط مفعّل</b><p>ترين أغراض النساء فقط. يمكنك إيقافه من «حسابي».</p></div>')
 
-    official_row(d, u)
-    org_ids = org_section(d, u)
-
+    # البحث والتصنيفات أول شي تحت الترحيب
     ui.md('<style>.st-key-filters{flex-wrap:wrap!important;row-gap:10px!important}.st-key-filters>div:not(:first-child){flex-shrink:0!important}.st-key-filters>[data-testid="stLayoutWrapper"]{min-width:max-content}</style>')
     with st.container(horizontal=True, vertical_alignment="center", key="filters"):
         q = st.text_input("ابحث", placeholder="ابحث: دريل، كرسي متحرك، طابعة", label_visibility="collapsed", key="q", width=420)
         only_free = st.checkbox("المتاح فقط", key="avail")
-        only_orgs = st.checkbox("المنشآت فقط", key="orgonly")
         v = ui.seg([("grid", "الأغراض"), ("board", "لوحة الحالة")], st.session_state.get("view", "grid"), "view")
         if v:
             st.session_state.view = v
             st.rerun()
+    # مين يعير: الكل، أو «من استعارة»، أو المنشآت (بدل الأشرطة المنفصلة)
+    ui.seg([("all", "الجميع"), ("off", "من استعارة"), ("org", "المنشآت")], st.session_state.get("src", "all"), "src")
+    src = st.session_state.get("src", "all")
     cats = [("all", "الكل")] + [(k, c["n"]) for k, c in store.CATS.items()]
     c = ui.chips(cats, st.session_state.get("cat", "all"), "cat")
     if c:
         st.session_state.cat = c
         st.rerun()
     cat, view = st.session_state.get("cat", "all"), st.session_state.get("view", "grid")
+    org_ids = org_section(d, u) if src == "org" else set()
     one_org = st.session_state.get("orgf")
-    if one_org and one_org not in org_ids:  # المنشأة ما عادت حولك
+    if one_org and one_org not in org_ids:  # المنشأة ما عادت حولك، أو رجعت لـ«كل المعيرين»
         one_org = st.session_state.orgf = None
-    if one_org:
-        with st.container(horizontal=True, vertical_alignment="center", key="orgfbar"):
-            ui.md(f'<p class="hint"><b>تعرض أغراض {ui.esc(store.user(d, one_org)["name"])} فقط.</b></p>')
-            if st.button("اعرض كل الأغراض", key="orgf-clear", type="tertiary"):
-                st.session_state.orgf = None
-                st.rerun()
+
+    # شريط واحد بس: «مقترح لك»، ويطلع لما ما فيه بحث أو فلتر
+    if not q and cat == "all" and src == "all" and not only_free and view == "grid":
+        foryou.render(d, u)
 
     if not vis:
         msg = ("لم يعرض أحد غرضاً حتى الآن. أنشئ حساباً وكن أول من يعرض غرضاً لجيرانه." if u.get("guest")
@@ -73,8 +70,10 @@ def page():
         ui.md(ui.empty("لا توجد أغراض حولك حتى الآن", msg, "other"))
         return
     all_orgs = {o["id"] for o in orgs.list_orgs(d)}
+    official = {o["id"] for o in orgs.list_orgs(d) if orgs.is_official(o)}
     items = [i for i in vis if (cat == "all" or i["cat"] == cat) and (not only_free or not store.busy(d, i["id"]))
-             and (not only_orgs or i["owner"] in all_orgs) and (not one_org or i["owner"] == one_org)
+             and (src != "org" or (i["owner"] in all_orgs and i["owner"] not in official))
+             and (src != "off" or i["owner"] in official) and (not one_org or i["owner"] == one_org)
              and (not q or q in f"{i['name']} {i['desc']} {store.CATS[i['cat']]['n']}")]
     items.sort(key=lambda i: (store.busy(d, i["id"]) is not None, store.dist(d, u, i["owner"]) or 0))
     if not items:
@@ -128,18 +127,6 @@ ROW_CSS = """<style>
 </style>"""
 
 
-def official_row(d, u):
-    """صف صغير لأغراض «استعارة» نفسها، يطلع بس إذا فيه أغراض رسمية تقدر تشوفها."""
-    xs = orgs.official_items(d, u)
-    if not xs:
-        return
-    xs.sort(key=lambda i: store.busy(d, i["id"]) is not None)
-    ui.md(ROW_CSS + ui.section("من استعارة", "من الموقع", "أغراض يعيرها موقع استعارة نفسه للحي."))
-    with st.container(key="offrow", horizontal=True):
-        for it in xs[:10]:
-            item_card(it, "off")
-
-
 def org_section(d, u):
     """«الجمعيات الخيرية والمؤسسات»: المنشآت اللي في حيّك أو حوله، وكم غرض متاح عندها.
     تضغط على منشأة تشوف أغراضها بس. يرجّع أرقام المنشآت اللي طلعت."""
@@ -147,7 +134,7 @@ def org_section(d, u):
     if not near:
         return set()
     cur = st.session_state.get("orgf")
-    ui.md(ROW_CSS + ui.section("الجمعيات الخيرية والمؤسسات", "قريب منك", "منشآت حولك تعير أغراضها للحي. اضغط على إحداها لعرض أغراضها."))
+    ui.md(ROW_CSS + '<p class="hint">اضغط على منشأة لعرض أغراضها فقط.</p>')
     with st.container(key="orgrow", horizontal=True):
         for x in near:
             o = x["user"]

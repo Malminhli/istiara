@@ -23,10 +23,49 @@ def page():
         if st.button("غيّر صورتك", key="avedit"):
             avatar_dialog()
     st.html(f'<script data-av="edit">{AV_JS}</script>', unsafe_allow_javascript=True)
-    left, right = st.columns(2, gap="large")
-    with left, st.container(key="box-settings"):
+    # الصفحة مقسومة أقسام بدل ما يكون كل شي ورا بعض
+    TABS = [("profile", "ملفي"), ("items", "أغراضي"), ("settings", "الإعدادات"), ("help", "مساعدة")]
+    if st.session_state.get("show-hood"):
+        st.session_state.me_tab = "settings"
+    with st.container(key="me-tabs"):
+        ui.seg(TABS, st.session_state.get("me_tab", "profile"), "me_tab")  # الضغطة تغيّر me_tab بنفسها
+    tab = st.session_state.get("me_tab", "profile")
+    if tab == "profile":
+        rewards_box(d, u, rs)
+        left, right = st.columns(2, gap="large")
+        with left:
+            invite_box(d, u, hood)
+        with right:
+            interests_box(d, u)
+    elif tab == "items":
+        my_items = [i for i in d["items"] if i["owner"] == u["id"]]
+        with st.container(horizontal=True, vertical_alignment="center"):
+            ui.md(f"<h2>أغراضي ({len(my_items)})</h2>")
+            st.space("stretch")
+            if st.button("أضف غرضاً", type="primary"):
+                go("add")
+        if my_items:
+            grid(my_items, cols=4, prefix="me")
+        else:
+            ui.md(ui.empty("لم تضف أغراضاً حتى الآن", "أضف أول غرض تعيره لجيرانك.", "other"))
+    elif tab == "settings":
+        settings_box(d, u, hood)
+        if st.session_state.get("show-hood"):
+            with st.container(key="box-home"):
+                ui.md("<h2>عدّل موقع بيتك</h2>")
+                res = home_picker("home", {"loc": u.get("loc"), "hood": u.get("hood"), "home": u.get("home")})
+                save_location(d, u, res, "احفظ موقع بيتي")
+        account_box(d, u)
+    else:
+        help_box()
+
+
+def settings_box(d, u, hood):
+    """الإعدادات: عناوين قصيرة، والشرح داخل علامة (؟)."""
+    with st.container(key="box-settings"):
         ui.md("<h2>إعداداتك</h2>")
-        simple = st.toggle("الوضع المبسط: خط أكبر وأزرار أقل، ورقم للاتصال", value=bool(u.get("simple")), help=ui.TERMS["simple"][1])
+        simple = st.toggle("الوضع المبسط", value=bool(u.get("simple")),
+                           help="خط أكبر وأزرار أقل، ورقم للاتصال. " + ui.TERMS["simple"][1])
         if simple != bool(u.get("simple")):
             u["simple"] = simple
             commit("تم التفعيل" if simple else "تم الإيقاف")
@@ -40,19 +79,25 @@ def page():
             sidebar.set_position(pick)
             st.rerun()
         if u["g"] == "f":
-            wo = st.toggle("نساء فقط: ترين أغراض النساء فقط، وتُعرض أغراضك الجديدة للنساء", value=bool(u.get("womenOnly")), help=ui.TERMS["women"][1])
+            wo = st.toggle("نساء فقط", value=bool(u.get("womenOnly")),
+                           help="ترين أغراض النساء فقط، وتُعرض أغراضك الجديدة للنساء. " + ui.TERMS["women"][1])
             if wo != bool(u.get("womenOnly")):
                 u["womenOnly"] = wo
                 commit("تم التفعيل" if wo else "تم الإيقاف")
-        ui.md(f'<p><b>بيتك: {ui.esc(u.get("home") or "")}، {ui.hood_label(hood)}</b></p><p class="hint">حددته بدقة على الخريطة. يرى جيرانك المسافة إليه فقط، لا موقعه.</p>')
+        ui.md(f'<p><b>بيتك: {ui.esc(u.get("home") or "")}، {ui.hood_label(hood)}</b></p>'
+              '<p class="hint">يرى جيرانك المسافة إليه فقط، لا موقعه.</p>')
         with st.container(horizontal=True):
             if st.button("عدّل موقع بيتك"):
                 st.session_state["show-hood"] = not st.session_state.get("show-hood", False)
                 st.rerun()
             if st.button("تسجيل الخروج", key="me-out"):
                 logout()
-    with right, st.container(key="box-invite"):
-        ui.md('<h2>ادعُ أقاربك ومعارفك في الحي</h2><p class="hint">كلما زاد عدد الجيران في الموقع، زادت الأغراض التي تجدها.</p>')
+
+
+def invite_box(d, u, hood):
+    """ادعُ أقاربك: تكتب الاسم، ونجهز لك رسالة تنسخها."""
+    with st.container(key="box-invite"):
+        ui.md('<h2>ادعُ أقاربك ومعارفك</h2><p class="hint">كلما زاد الجيران في الموقع، زادت الأغراض.</p>')
         who = st.text_input("اسم من ستدعوه", max_chars=40, placeholder="مثلاً: أخي فهد")
         err = st.empty()
         if st.button("سجّل الدعوة وجهّز الرسالة", type="primary"):
@@ -69,32 +114,20 @@ def page():
         mine = [x for x in d["invites"] if x["by"] == u["id"]]
         if mine:
             ui.md('<ul class="list">' + "".join(f"<li>{ui.esc(x['who'])} · {store.fmt_short(x['on'])}</li>" for x in mine) + "</ul>")
-    rewards_box(d, u, rs)
-    account_box(d, u)
-    if st.session_state.get("show-hood"):
-        with st.container(key="box-home"):
-            ui.md("<h2>عدّل موقع بيتك</h2>")
-            res = home_picker("home", {"loc": u.get("loc"), "hood": u.get("hood"), "home": u.get("home")})
-            save_location(d, u, res, "احفظ موقع بيتي")
-    my_items = [i for i in d["items"] if i["owner"] == u["id"]]
-    with st.container(horizontal=True, vertical_alignment="center"):
-        ui.md(f"<h2>أغراضي ({len(my_items)})</h2>")
-        st.space("stretch")
-        if st.button("أضف غرضاً", type="primary"):
-            go("add")
-    if my_items:
-        grid(my_items, cols=4, prefix="me")
-    else:
-        ui.md('<p class="hint">لم تضف أغراضاً حتى الآن.</p>')
-    left, right = st.columns(2, gap="large")
-    with left, st.container(key="box-gloss"):
-        ui.md('<h2>قاموس استعارة</h2><dl class="gloss">' + "".join(f"<div><dt>{t}</dt><dd>{dsc}</dd></div>" for t, dsc in ui.TERMS.values()) + "</dl>")
-    with right:
-        ui.md('<div class="callout"><b>خصوصيتك</b><ul class="list"><li>موقع بيتك لا يظهر لأحد. يرى جيرانك المسافة إليه فقط.</li>'
+
+
+def help_box():
+    """مساعدة: القاموس والخصوصية، كل واحد ينفتح لما تضغط عليه."""
+    with st.expander("قاموس استعارة: معنى كل كلمة في الموقع"):
+        ui.md('<dl class="gloss">' + "".join(f"<div><dt>{t}</dt><dd>{dsc}</dd></div>" for t, dsc in ui.TERMS.values()) + "</dl>")
+    with st.expander("خصوصيتك"):
+        ui.md('<ul class="list"><li>موقع بيتك لا يظهر لأحد. يرى جيرانك المسافة إليه فقط.</li>'
               '<li>يظهر رقم البيت لمن توافق على تسليمه غرضاً عند بيتك.</li>'
               '<li>لا يظهر اسمك في «اطلب بدون حرج» إلا لمن تقبل عرضه.</li>'
-              '<li>كلمة السر محفوظة مشفّرة، ولا يستطيع أحد رؤيتها.</li></ul></div>')
-        interests_box(d, u)
+              '<li>كلمة السر محفوظة مشفّرة، ولا يستطيع أحد رؤيتها.</li></ul>')
+    with st.expander("كيف أجمع النقاط؟"):
+        ui.md(f'<p>تحصل على {rewards.OFFER_PTS} نقاط لكل غرض تعرضه، و{rewards.LEND_PTS} لكل غرض تعيره ويرجع إليك، '
+              f'و{rewards.ONTIME_PTS} لكل غرض ترجعه في موعده، و{rewards.RATING_PTS} لكل تقييم {rewards.GOOD_RATING} أو 5.</p>')
 
 
 def rewards_box(d, u, rs):
@@ -102,8 +135,7 @@ def rewards_box(d, u, rs):
     with st.container(key="box-rewards"):
         ui.md(f'<div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2>نقاطك وأوسمتك</h2>'
               f'<span class="pill busy" style="font-size:15px">{rs["points"]:,} نقطة</span></div>'
-              f'<p class="hint">تحصل على {rewards.OFFER_PTS} نقاط لكل غرض تعرضه، و{rewards.LEND_PTS} لكل غرض تعيره ويرجع إليك، '
-              f'و{rewards.ONTIME_PTS} لكل غرض ترجعه في موعده، و{rewards.RATING_PTS} لكل تقييم {rewards.GOOD_RATING} أو 5.</p>')
+              '<p class="hint">تجمع النقاط كلما عرضت أو أعرت أو أرجعت في الموعد. التفاصيل في «مساعدة».</p>')
         cells = []
         for b in sorted(rewards.badge_list(rs), key=lambda b: not b["earned"]):  # المحققة أول
             if b["earned"]:
@@ -116,7 +148,7 @@ def rewards_box(d, u, rs):
                              f'<b style="color:var(--mut)">{b["name"]}</b><span class="hint">{b["how"]}</span>'
                              f'<div class="track" style="height:8px"><div class="fill" style="width:{pct}%"></div></div>'
                              f'<span class="hint">{b["have"]} من {b["goal"]}</span></div>')
-        ui.md('<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px">' + "".join(cells) + '</div>')
+        ui.md('<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px">' + "".join(cells) + '</div>')
         hide = st.toggle("أخفني من قائمة «أفضل الجيران»", value=bool(u.get("noRank")),
                          help="تبقى نقاطك وأوسمتك لك، لكن اسمك لا يظهر لجيرانك في الميزان.")
         if hide != bool(u.get("noRank")):
@@ -129,8 +161,7 @@ def interests_box(d, u):
     ints = u.get("interests") or {}
     n_needs = sum(1 for n in d["needs"] if n["by"] == u["id"])
     with st.container(key="box-interests"):
-        ui.md('<h2>اهتماماتك (خاصة بك)</h2><p class="hint">لنقترح لك أغراضاً في «مقترح لك»، نحفظ في حسابك عدد مرات فتحك لأغراض كل تصنيف، '
-              'ونحتسب طلباتك في «اطلب بدون حرج». لا نحفظ ما فتحته بالتحديد، ولا يراها أحد غيرك.</p>')
+        ui.md('<h2>اهتماماتك (خاصة بك)</h2><p class="hint">نستخدمها في «مقترح لك»، ولا يراها أحد غيرك.</p>')
         if ints:
             top = sorted(ints.items(), key=lambda kv: -kv[1])
             ui.md('<div class="tags">' + "".join(f'<span class="pill">{store.CATS[c]["n"]} · {v}</span>' for c, v in top if c in store.CATS) + '</div>')
@@ -138,7 +169,8 @@ def interests_box(d, u):
             ui.md('<p class="hint">لا توجد اهتمامات محفوظة الآن.</p>')
         if n_needs:
             ui.md(f'<p class="hint">وتُحتسب طلباتك ({n_needs}) حتى تحذفها من «اطلب بدون حرج».</p>')
-        off = st.toggle("أوقف الاقتراحات ولا تحفظ اهتماماتي", value=bool(u.get("noRecs")))
+        off = st.toggle("أوقف الاقتراحات ولا تحفظ اهتماماتي", value=bool(u.get("noRecs")),
+                        help="نحفظ عدد مرات فتحك لأغراض كل تصنيف، ونحتسب طلباتك في «اطلب بدون حرج». لا نحفظ ما فتحته بالتحديد.")
         if off != bool(u.get("noRecs")):
             u["noRecs"] = off
             if off:

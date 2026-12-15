@@ -3,6 +3,7 @@
 Streamlit يرسم الأزرار والحقول بشكله الخاص، فهنا CSS يخليها تطابق نسخة HTML.
 """
 import base64
+from pathlib import Path
 import html
 import io
 import urllib.parse
@@ -694,10 +695,19 @@ def _file_uri(name):
     return "data:image/jpeg;base64," + base64.b64encode(data).decode() if data else None
 
 
+@lru_cache(maxsize=64)
+def _demo_uri(name):
+    """صور أغراض العرض التجريبية (assets/demo)."""
+    p = Path(__file__).resolve().parent.parent / "assets" / "demo" / Path(name).name
+    return "data:image/webp;base64," + base64.b64encode(p.read_bytes()).decode() if p.exists() else None
+
+
 def img_src(photo):
-    """الصورة ملف مرفوع، أو رسمة بسيطة للنوع مكتوبة كذا: ph:النوع:الكلام:out/in"""
+    """الصورة ملف مرفوع، أو رسمة بسيطة للنوع مكتوبة كذا: ph:النوع:الكلام:out/in، أو صورة عرض: demo:الملف"""
     if not photo:
         return None
+    if photo.startswith("demo:"):
+        return _demo_uri(photo[5:])
     if photo.startswith("ph:"):
         _, c, tag, tone = photo.split(":")
         return ph_svg(c, tag, tone)

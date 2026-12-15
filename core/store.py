@@ -290,6 +290,11 @@ def end_session(db, token):
 # ---------- المسافة والمكان ----------
 def loc_of(db, viewer, uid):
     u = user(db, uid)
+    if u.get("demo") and viewer and viewer.get("loc") and viewer.get("id") != uid:
+        # حسابات العرض التجريبية (core/demo.py): تطلع قريبة من أي أحد يتصفح، عشان الكل يشوف أغراضها
+        dn, de = u.get("demo_off", (300, 200))
+        la, lo = viewer["loc"]
+        return la + dn / 111320, lo + de / (111320 * math.cos(math.radians(la)))
     return tuple(u["loc"]) if u.get("loc") else None
 
 

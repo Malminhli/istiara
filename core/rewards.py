@@ -120,7 +120,7 @@ def ranking(db, viewer) -> list:
     """كل جيران المشاهد مرتبين بالنقاط: [{"id", "name", "points", "badge", "rank"}]. بالاسم بس، بدون موقع أو رقم بيت."""
     s = all_stats(db)
     rows = [{"id": u["id"], "name": u["name"], "points": s[u["id"]]["points"], "badge": top_badge(s[u["id"]])}
-            for u in db["users"] if _shown_to(db, viewer, u) and s[u["id"]]["points"] > 0]
+            for u in db["users"] if not u.get("demo") and _shown_to(db, viewer, u) and s[u["id"]]["points"] > 0]
     rows.sort(key=lambda r: (-r["points"], r["name"]))
     for n, r in enumerate(rows, 1):
         r["rank"] = n

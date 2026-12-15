@@ -6,7 +6,7 @@ import os
 
 import streamlit as st
 
-from core import avatars, celebrate, fx, sidebar, store, theme, ui, widgets
+from core import avatars, celebrate, demo, fx, sidebar, store, theme, ui, widgets
 from core.session import (COOKIE, cookie_script, db, from_url, go, history_script, is_history_nav, me, restore_guest_area,
                           set_guest_area, sync_url)
 from streamlit_js_eval import streamlit_js_eval
@@ -40,6 +40,11 @@ store.configure(database_url())
 # البيانات تنقرا كل مرة، عشان كل اللي فاتحين الموقع يشوفون نفس البيانات
 st.session_state.db = store.load()
 d = db()
+if demo.ensure(d):  # حسابات وأغراض العرض التجريبية (مرة وحدة)
+    try:
+        store.save(d)
+    except store.Conflict:
+        pass
 
 # نرجّع المستخدم لحسابه إذا حدّث الصفحة: رمز الجلسة محفوظ في كوكي بالمتصفح.
 # Streamlit Cloud ما يوصّل الكوكيز للبايثون، فنقراها بجافاسكربت من المتصفح نفسه (أول مرة بس في كل جلسة).

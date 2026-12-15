@@ -358,16 +358,16 @@ DARK .ava.noring{box-shadow:0 0 0 1.5px rgba(87,227,216,.35)}
 .avstack .avit img{width:100%;height:100%;object-fit:cover}.avstack .avit svg{width:70%;height:auto}
 DARK .avstack .avit{box-shadow:0 0 0 2px #1a0b45}
 .bc.thc{grid-template-columns:52px minmax(0,1fr) auto;background:#fff;border-radius:var(--r-m,18px);box-shadow:var(--sh);padding:12px 14px;align-items:center}
-DARK .bc.thc{background:rgba(255,255,255,.05);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+DARK .bc.thc{background:var(--surf);box-shadow:var(--sh)}
 .ava-msg{display:flex;align-items:flex-end;gap:8px;align-self:flex-end;max-width:86%}
 .ava-msg .msg{max-width:none;align-self:auto;min-width:0}
 .ava-msg .ava-gap{width:28px;flex:none}
 @media(max-width:640px){.ava-msg{max-width:94%}}
 /* صاحب الغرض في صفحة الغرض */
-.ownerb{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--l50,#f6f3ff);box-shadow:0 0 0 1px var(--hair,rgba(42,19,97,.08))}
+.ownerb{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:var(--r-m,18px);background:var(--surf,#fff);box-shadow:var(--sh)}
 .ownerb b{display:block;color:var(--ink);font-size:16px;line-height:1.3}
 .ownerb .meta{font-size:13px}
-DARK .ownerb{background:rgba(255,255,255,.04);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+DARK .ownerb{background:var(--surf);box-shadow:var(--sh)}
 /* أفضل الجيران */
 .lname{display:inline-flex;align-items:center;gap:10px;vertical-align:middle}
 /* إعدادات الحساب */

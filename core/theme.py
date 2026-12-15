@@ -224,13 +224,15 @@ DARK = """
   --v6:#7c5cf0;--v4:#9b82ff;--l50:#2a2152;--l200:#4b3d8f;--tint:#2a2347;
   --t05:#10302e;--t7:#6fe9dc;--t9:#a6f0e7;
   --r1:#3a1a24;--r2:#7a2e38;--r7:#ff8a80;--r9:#ffc9c4;--o1:#3a2418;--o7:#ffb37a;
-  --sh:0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.04),0 12px 28px -16px rgba(0,0,0,.7);
-  --sh-2:0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.05),0 18px 36px -16px rgba(0,0,0,.75);
-  --sh-3:0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.05),0 28px 56px -18px rgba(0,0,0,.8);
-  --hero:radial-gradient(70% 90% at 100% 0%,rgba(87,227,216,.20),transparent 60%),radial-gradient(60% 90% at 0% 100%,rgba(122,86,232,.55),transparent 65%),linear-gradient(155deg,#4a27b0 0%,#3b1c8c 40%,#2a1361 75%,#1b0c44 100%)}
+  --hi:inset 0 1px 0 rgba(255,255,255,.06);--glass:rgba(25,19,49,.72);
+  --sh:0 0 0 1px rgba(255,255,255,.07),var(--hi),0 12px 28px -16px rgba(0,0,0,.7);
+  --sh-2:0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.08),0 18px 36px -16px rgba(0,0,0,.75);
+  --sh-3:0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.08),0 28px 56px -18px rgba(0,0,0,.8);
+  --hero:radial-gradient(55% 85% at 96% -8%,rgba(214,200,255,.24),rgba(214,200,255,.06) 45%,transparent 68%),radial-gradient(60% 90% at 0% 100%,rgba(122,86,232,.45),transparent 65%),linear-gradient(155deg,#4a27b0 0%,#3b1c8c 40%,#2a1361 75%,#1b0c44 100%)}
 %D body,%D .stApp{color:var(--body)}
 %D .stApp a{color:var(--acc)}
 %D .stApp ::selection{background:rgba(87,227,216,.3);color:#fff}
+%D,%D [data-testid="stMain"]{scrollbar-color:rgba(185,165,255,.3) transparent}
 %D .stApp hr{background:linear-gradient(90deg,transparent,var(--hair2) 15%,var(--hair2) 85%,transparent)}
 /* تغيّر الألوان بنعومة (للمتصفحات اللي ما تدعم الدائرة) */
 html.ist-tr,html.ist-tr *,html.ist-tr *::before,html.ist-tr *::after{transition:background-color .65s ease,background .65s ease,color .65s ease,border-color .65s ease,fill .65s ease,box-shadow .65s ease!important}
@@ -242,7 +244,8 @@ html.ist-vt::view-transition-new(root){animation:ist-vt-in .65s var(--ease,cubic
 @keyframes ist-vt-in{from{opacity:0}to{opacity:1}}
 
 /* ---- الشريط العلوي والتبويبات ---- */
-%D .st-key-topbar{background:radial-gradient(60% 160% at 100% 0%,rgba(87,227,216,.12),transparent 60%),linear-gradient(180deg,#1f1150,#160c3a)!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)}
+%D .st-key-topbar{background:linear-gradient(180deg,rgba(31,17,80,.84),rgba(22,12,58,.82))!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)}
+@media (max-width:900px){%D .st-key-topbar{background:linear-gradient(180deg,#1f1150,#160c3a)!important}}
 %D .st-key-navbar{background:rgba(15,11,30,.86)!important;border-bottom:1px solid var(--hair)!important;box-shadow:0 12px 26px -20px rgba(0,0,0,.9)}
 @media (max-width:640px){%D .st-key-navbar{background:#120d25!important}}
 %D .stApp .st-key-navbar .stButton button{color:var(--mut)!important;background:none!important}
@@ -252,20 +255,27 @@ html.ist-vt::view-transition-new(root){animation:ist-vt-in .65s var(--ease,cubic
 %D .rv-scrolled .st-key-navbar{box-shadow:0 14px 30px -18px rgba(0,0,0,.95)!important}
 
 /* ---- الواجهة البنفسجية والزجاج ---- */
-%D .station,%D .st-key-hero{box-shadow:0 20px 40px -28px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.06)}
-%D .glass{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+%D .station,%D .st-key-hero{box-shadow:inset 0 -1px 0 rgba(255,255,255,.14),0 20px 40px -28px rgba(0,0,0,.6)}
+%D .glass{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.2),0 24px 48px -28px rgba(0,0,0,.6)}
+/* صفحة الدخول: البطاقة زجاج غامق فوق التدرج */
+%D .stApp .st-key-box-auth{background:rgba(25,19,49,.74)!important;box-shadow:0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08),0 32px 64px -32px rgba(0,0,0,.8)!important}
+%D .st-key-authstage{box-shadow:inset 0 -1px 0 rgba(255,255,255,.14),0 20px 40px -28px rgba(0,0,0,.6)}
+/* شفق واحد هادئ ورا واجهة الرئيسية بس: يطل من تحت حافتها المدورة على الصفحة الغامقة */
+%D [data-testid="stLayoutWrapper"]:has(>.st-key-hero){position:relative;isolation:isolate}
+%D [data-testid="stLayoutWrapper"]:has(>.st-key-hero)::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:30% -4% -90px;
+  background:radial-gradient(48% 60% at 30% 70%,rgba(124,92,240,.34),transparent 70%),radial-gradient(40% 55% at 72% 80%,rgba(87,227,216,.14),transparent 70%)}
 %D .avatar{color:#1f1a33}
 %D .maphint{background:#2a2152;color:#fff;box-shadow:0 0 0 1px var(--hair2)}
 
 /* ---- الأزرار ---- */
 %D .stButton button,%D .stFormSubmitButton button,%D .stLinkButton a,%D [data-testid="stPopover"] button{background:var(--surf2)!important;color:var(--acc2)!important;border-color:var(--hair2)!important}
-%D .stApp .stButton [data-testid="stBaseButton-secondary"],%D .stApp .stLinkButton a,%D .stApp .stFormSubmitButton [data-testid="stBaseButton-secondaryFormSubmit"],%D .stApp [data-testid="stPopover"] [data-testid="stBaseButton-secondary"]{background:var(--surf2)!important;border:1px solid var(--hair2)!important;color:var(--acc2)!important;box-shadow:none!important}
-@media (hover:hover){%D .stApp .stButton [data-testid="stBaseButton-secondary"]:hover,%D .stApp .stLinkButton a:hover{background:var(--surf3)!important;border-color:rgba(155,130,255,.45)!important;box-shadow:none!important}}
-%D .stApp .stButton [data-testid="stBaseButton-secondary"]:active,%D .stApp .stLinkButton a:active{background:var(--l50)!important;border-color:var(--l200)!important}
-%D .stApp .stButton [data-testid="stBaseButton-primary"],%D .stApp [data-testid="stBaseButton-primaryFormSubmit"]{background:#6a48e0!important;border:1px solid #6a48e0!important;color:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.35)!important}
-@media (hover:hover){%D .stApp .stButton [data-testid="stBaseButton-primary"]:hover,%D .stApp [data-testid="stBaseButton-primaryFormSubmit"]:hover{background:#7655ec!important;border-color:#7655ec!important}}
+%D .stApp .stButton [data-testid="stBaseButton-secondary"],%D .stApp .stLinkButton a,%D .stApp .stFormSubmitButton [data-testid="stBaseButton-secondaryFormSubmit"],%D .stApp [data-testid="stPopover"] [data-testid="stBaseButton-secondary"]{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0)) var(--surf2)!important;border:1px solid var(--hair2)!important;color:var(--acc2)!important;box-shadow:var(--hi),0 1px 2px rgba(0,0,0,.3)!important}
+@media (hover:hover){%D .stApp .stButton [data-testid="stBaseButton-secondary"]:hover,%D .stApp .stLinkButton a:hover{background-color:var(--surf3)!important;border-color:rgba(155,130,255,.45)!important}}
+%D .stApp .stButton [data-testid="stBaseButton-secondary"]:active,%D .stApp .stLinkButton a:active{background-color:var(--l50)!important;border-color:var(--l200)!important}
+%D .stApp .stButton [data-testid="stBaseButton-primary"],%D .stApp [data-testid="stBaseButton-primaryFormSubmit"]{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0)) #6a48e0!important;border:1px solid #5333c8!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.35),0 8px 18px -10px rgba(0,0,0,.6)!important}
+@media (hover:hover){%D .stApp .stButton [data-testid="stBaseButton-primary"]:hover,%D .stApp [data-testid="stBaseButton-primaryFormSubmit"]:hover{background-color:#7453ea!important;border-color:#5f3fd6!important}}
 %D .stApp .stButton [data-testid="stBaseButton-tertiary"],%D .stApp [data-testid="stPopover"] [data-testid="stBaseButton-tertiary"]{color:var(--acc)!important;background:none!important;box-shadow:none!important}
-%D .stApp [class*="st-key-teal"] .stButton button{background:#57e3d8!important;border:1px solid #46d4c9!important;color:#1f1a33!important;box-shadow:0 1px 2px rgba(0,0,0,.35)!important}
+%D .stApp [class*="st-key-teal"] .stButton button{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0)) #57e3d8!important;border:1px solid #38c2b6!important;color:#1f1a33!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 2px rgba(0,0,0,.35),0 8px 18px -10px rgba(0,0,0,.6)!important}
 %D .stApp [class*="st-key-ghost"] .stButton button{color:#fff!important}
 %D .stApp [class*="st-key-ghost"] .stButton button:not([data-testid="stBaseButton-tertiary"]){background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.3)!important}
 %D .stApp [class*="st-key-danger"] .stButton button{background:var(--r1)!important;border-color:var(--r2)!important;color:var(--r7)!important}
@@ -363,7 +373,7 @@ html.ist-vt::view-transition-new(root){animation:ist-vt-in .65s var(--ease,cubic
 %D [class*="st-key-card-"]{background:var(--surf);border-color:var(--hair)}
 @media (hover:hover){%D [class*="st-key-card-"]:hover{border-color:color-mix(in srgb,var(--ct,#7c5cf0) 55%,transparent)}}
 %D [class*="st-key-card-"]:active{border-color:var(--l200)}
-%D [class*="st-key-bc-"]{background:var(--surf2);box-shadow:0 0 0 1px var(--hair)}
+%D [class*="st-key-bc-"]{background:var(--surf2);box-shadow:0 0 0 1px var(--hair),var(--hi)}
 %D [class*="st-key-bc-"]:active{background:var(--l50)}
 %D .bc:is([style*="background:#fff"],[style*="background: rgb(255, 255, 255)"],[style*="background: #fff"]){background:var(--surf)!important;box-shadow:var(--sh)!important}
 %D .card-in .pic::after,%D .bigpic::after{background:radial-gradient(120% 70% at 85% 0%,rgba(255,255,255,.07),transparent 55%),linear-gradient(180deg,transparent 60%,rgba(0,0,0,.18));box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
@@ -376,7 +386,7 @@ html.ist-vt::view-transition-new(root){animation:ist-vt-in .65s var(--ease,cubic
 %D .pill.orgb[style*="--v9"]{border-color:rgba(155,130,255,.35)!important}
 %D .board-h .n{color:var(--acc2)}
 %D .dot{box-shadow:0 0 0 3px rgba(255,255,255,.06)}
-%D .facts div{background:var(--surf)}
+%D .stApp .facts div{background:none}
 %D .served b,%D .eyebrow,%D .story-h .eb{color:var(--acc)}
 %D .eyebrow::before{background:var(--acc)}
 
@@ -408,7 +418,7 @@ html.ist-vt::view-transition-new(root){animation:ist-vt-in .65s var(--ease,cubic
 %D .st-key-box-rewards [style*="var(--t05)"]{background:#112f2d!important;border-color:rgba(87,227,216,.3)!important}
 
 /* ---- المحادثة ---- */
-%D .msg{background:var(--surf2);color:var(--body);box-shadow:0 0 0 1px var(--hair)}
+%D .msg{background:var(--surf2);color:var(--body);box-shadow:0 0 0 1px var(--hair),var(--hi)}
 %D .msg.me{background:#6a48e0;color:#fff;box-shadow:none}
 %D .msg .loc{background:var(--surf3);color:var(--ink)}
 %D .msg.me .loc{background:rgba(255,255,255,.14);color:#fff}
@@ -417,9 +427,9 @@ html.ist-vt::view-transition-new(root){animation:ist-vt-in .65s var(--ease,cubic
 /* ---- الأزرار الصغيرة: المفتاح والأنواع ---- */
 %D [class*="st-key-seg"]{background:var(--well);box-shadow:0 0 0 1px var(--hair)}
 %D .stApp [class*="st-key-seg"] .stButton [data-testid="stBaseButton-secondary"]{background:transparent!important;border:0!important;color:var(--mut)!important;box-shadow:none!important}
-%D .stApp [class*="st-key-seg"] .stButton [data-testid="stBaseButton-primary"]{background:#3a2c74!important;color:#fff!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
+%D .stApp [class*="st-key-seg"] .stButton [data-testid="stBaseButton-primary"]{background:#3a2c74!important;color:#fff!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.1)!important}
 %D .stApp [class*="st-key-seg"] .stButton button:active{background:var(--l50)!important}
-%D .stApp [class*="st-key-chips"] .stButton button{background:var(--surf)!important;color:var(--body)!important;border:1px solid var(--hair2)!important;box-shadow:none!important}
+%D .stApp [class*="st-key-chips"] .stButton button{background:var(--surf)!important;color:var(--body)!important;border:1px solid var(--hair2)!important;box-shadow:var(--hi)!important}
 %D .stApp [class*="st-key-chips"] .stButton [data-testid="stBaseButton-primary"]{background:var(--l50)!important;border-color:var(--l200)!important;color:var(--acc2)!important;box-shadow:none!important}
 %D .stApp [class*="st-key-chips"] .stButton [data-testid="stBaseButton-secondary"]:active{background:var(--l50)!important}
 CHIPTONES
@@ -427,7 +437,7 @@ CHIPTONES
 /* ---- كيف تشتغل وليش استعارة ---- */
 %D .step{background:var(--surf);box-shadow:var(--sh)}
 %D .step .ic{background:var(--l50);color:var(--acc);box-shadow:none}
-%D .why .w{box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+%D .why .w{box-shadow:var(--sh)}
 
 /* ---- مقترح لك ---- */
 %D .stApp [class*="st-key-fyc-"]{background:var(--surf);border-color:var(--hair);box-shadow:var(--sh)}

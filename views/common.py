@@ -122,7 +122,7 @@ def item_card(it, prefix="g"):
         badge = orgs.badge_html(ou)
     if not badge and it.get("aud", "all") != "all":
         badge = f'<span class="pill wo">{store.AUD[it["aud"]]}</span>'
-    far = f'<span class="pdst">يبعد {ui.esc(far)}</span>' if far else ""
+    far = f'<span class="pdst">يبعد {ui.nums(far)}</span>' if far else ""
     foot = f'<div class="cfoot">{badge}</div>' if badge else ""
     with st.container(key=f"card-{prefix}-{it['id']}"):
         ui.md(f'<div class="card-in"><div class="pic">{ui.pic(it)}{ui.card_status(d, it)}{far}</div><div class="cb"><div class="meta">{store.CATS[it["cat"]]["n"]}</div>'

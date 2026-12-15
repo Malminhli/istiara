@@ -25,19 +25,20 @@ CSS = """<style>
 /* نفس وصفة بطاقة الغرض: سطح + ظل واحد + زاوية 18 */
 .stApp [class*="st-key-fyc-"]{width:100%!important;flex:1 1 auto!important;
   background:var(--surf,#fff);border-radius:var(--r-m);border:0;box-shadow:var(--sh);overflow:hidden;gap:0!important}
-.fyc .pic{aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;position:relative;margin:6px 6px 0;border-radius:12px}
+.fyc .pic{aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;position:relative;margin:0;border-radius:0}
+.fyc .pic::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(42,19,97,.07);z-index:1}
 .fyc .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .fyc .pic .ico{width:42%;height:auto}
-.fyc .fyd{position:absolute;bottom:8px;inset-inline-end:8px;z-index:1;background:rgba(255,255,255,.94);color:var(--v9);border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;
+.fyc .fyd{position:absolute;bottom:8px;inset-inline-end:8px;z-index:2;background:rgba(255,255,255,.94);color:var(--v9);border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;
   box-shadow:0 0 0 1px var(--hair)}
-.fyc .fyb{padding:12px 14px 4px;display:grid;gap:6px}
+.fyc .fyb{padding:16px 20px 4px;display:grid;gap:6px}
 .fyc .meta{font-size:13px;color:var(--mut)}
 .fyc h3{font-size:18px!important;font-weight:600!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fyc .fyp{display:flex;gap:6px;flex-wrap:wrap}
 .fyc .fyp span{font-size:13px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--l50);color:var(--v6)}
 .fyc .fyp span.dep{background:var(--o1);color:var(--o7)}
 .fyc .fyp span.free{background:var(--t05);color:var(--t7)}
-.stApp [class*="st-key-fyk-"]{padding:8px 14px 14px;gap:8px!important;flex-wrap:nowrap!important}
+.stApp [class*="st-key-fyk-"]{padding:10px 20px 20px;gap:8px!important;flex-wrap:nowrap!important}
 .stApp [class*="st-key-fyk-"]>div{flex:1 1 0!important;width:auto!important;min-width:0}
 .stApp [class*="st-key-fyk-"] .stButton button{width:100%;min-height:44px;border-radius:var(--r-s)}
 .stApp [class*="st-key-fyk-"] [class*="st-key-fy-no-"] .stButton button{background:transparent!important;border-color:transparent!important;color:var(--mut)!important}
@@ -77,7 +78,7 @@ def lower_interest(d, uid, cat, step=1) -> bool:
 def _card_html(d, u, it) -> str:
     far = store.far(d, u, it["owner"])
     owner = store.user(d, it["owner"]) or {}
-    dist = f'<span class="fyd">يبعد {ui.esc(far)}</span>' if far else ""
+    dist = f'<span class="fyd">يبعد {ui.nums(far)}</span>' if far else ""
     dep = (f'<span class="dep">قيمة الضمان {it.get("dep", 0):,} ريال</span>' if it.get("coll") else '<span class="free">بدون ضمان</span>')
     days = f'<span>حتى {store.day_txt(it["maxDays"])}</span>' if it.get("maxDays") else ""
     return (f'<div class="fyc"><div class="pic">{ui.pic(it)}{dist}</div><div class="fyb">'

@@ -38,25 +38,25 @@ def start_page():
 def page():
     d = db()
     tab = st.session_state.get("auth_tab", "login")
-    ui.station('<h1>أهلاً بك في استعارة</h1><p class="sub">أنشئ حساباً لتستعير من جيرانك وتعرض أغراضك. '
-               'ويمكنك تصفح الأغراض كضيف بدون حساب.</p>')
-    if st.button("تصفّح كضيف", key="back-guest", type="tertiary", icon=":material/arrow_forward:"):
-        go("items")
-    left, right = st.columns([1, 1], gap="large")
-    with left, st.container(key="box-auth"):
-        t = ui.seg(TABS, tab, "auth")
-        if t:
-            st.session_state.auth_tab = t
-            st.rerun()
-        if tab == "login":
-            login_form(d)
-        else:
-            signup_form(d)
-    with right:
-        ui.md('<div class="callout"><b>ماذا يستطيع الضيف أن يفعل؟</b><p>يتصفح الأغراض وحاجات الجيران والميزان. '
-              'أما الاستعارة، وعرض أغراضك، ونشر حاجتك، والمحادثة، فتحتاج إلى حساب.</p></div>'
-              '<div class="callout" style="margin-top:14px"><b>لماذا نطلب موقع بيتك؟</b><p>لنعرض لك أغراض من يسكنون حولك، '
-              'ونكتب لكل غرض وكل طلب «المسافة عني». أما موقع بيتك نفسه فلا يظهر لأحد.</p></div>')
+    # الشكل (CSS في core/ui.py): بطاقة زجاجية في النص فوق التدرج البنفسجي، وعلامة استعارة فوقها. نفس الكلام والأزرار
+    with st.container(key="authstage"):
+        if st.button("تصفّح كضيف", key="back-guest", type="tertiary", icon=":material/arrow_forward:"):
+            go("items")
+        with st.container(key="box-auth"):
+            ui.md('<div class="authhead"><span class="mark" aria-hidden="true">استعارة<i></i></span><h1>أهلاً بك في استعارة</h1>'
+                  '<p class="hint">أنشئ حساباً لتستعير من جيرانك وتعرض أغراضك. ويمكنك تصفح الأغراض كضيف بدون حساب.</p></div>')
+            t = ui.seg(TABS, tab, "auth")
+            if t:
+                st.session_state.auth_tab = t
+                st.rerun()
+            if tab == "login":
+                login_form(d)
+            else:
+                signup_form(d)
+    ui.md('<div class="authnotes"><div class="callout"><b>ماذا يستطيع الضيف أن يفعل؟</b><p>يتصفح الأغراض وحاجات الجيران والميزان. '
+          'أما الاستعارة، وعرض أغراضك، ونشر حاجتك، والمحادثة، فتحتاج إلى حساب.</p></div>'
+          '<div class="callout"><b>لماذا نطلب موقع بيتك؟</b><p>لنعرض لك أغراض من يسكنون حولك، '
+          'ونكتب لكل غرض وكل طلب «المسافة عني». أما موقع بيتك نفسه فلا يظهر لأحد.</p></div></div>')
 
 
 def login_form(d):

@@ -10,8 +10,8 @@
 """
 import streamlit as st
 
-# بطاقات تفتح شي: ترتفع مع الماوس وتنضغط مع اللمس
-LIFT = '[class*="st-key-card-"],[class*="st-key-fyc-"],[class*="st-key-bc-"]'
+# بطاقات وصفوف تفتح شي: ترد على المرور والضغط. («مقترح لك» مو بطاقة مرتبطة كلها، فيها زرين، فما ترتفع)
+LIFT = '[class*="st-key-card-"],[class*="st-key-bc-"]'
 # عناصر ثانية ترد على اللمس بس (ضغطة خفيفة)
 PRESS = (LIFT + ',.tbl tbody tr,.stButton button,.stLinkButton a,[data-testid="stExpander"] summary,[data-testid="stCheckbox"] label')
 
@@ -37,27 +37,30 @@ html.ist-fx :is([data-testid="stTextInputRootElement"],[data-testid="stTextAreaR
 .stApp [data-testid="stDateInputField"] :focus-visible{outline:2px solid var(--v4);outline-offset:1px}
 
 @media (prefers-reduced-motion:no-preference){
-/* ======== الكمبيوتر: hover ======== */
+/* ======== الكمبيوتر: hover ========
+   العنصر اللي تحت المؤشر ما يتحرك (لا يطلع من تحت المؤشر ويرجف): بطاقة الغرض يرتفع سطحها اللي داخلها (ui.py)،
+   والبطاقات الثانية ظلها يعمق بس، والصفوف تتلون. */
 @media (hover:hover) and (pointer:fine){
-html.ist-fx L:hover{translate:0 -2px;box-shadow:var(--sh-2)}
+html.ist-fx L:not(:has(.card-in)):hover{box-shadow:var(--sh-2)}
 html.ist-fx .tbl tbody tr:hover{background:var(--l50)}
 }
 /* ======== اللمس (والماوس وقت الضغط): ضغطة خفيفة ======== */
-html.ist-fx L:is(:active,.ist-press){scale:.98;translate:0 0}
+html.ist-fx L:not(:has(.card-in)):is(:active,.ist-press){scale:.98}
+html.ist-fx [class*="st-key-card-"]:is(:active,.ist-press) .card-in{scale:.98;transition:scale var(--m-press,90ms) var(--ease,cubic-bezier(.2,.8,.2,1))}
 html.ist-fx .stApp .stButton button:is(:active,.ist-press),html.ist-fx .stApp .stLinkButton a:is(:active,.ist-press){scale:.98}
 }
 
 /* حركة أقل: بدل الحركة، يتغير اللون والشفافية شوي وقت الضغط */
 @media (prefers-reduced-motion:reduce){
 html.ist-fx :is(LIFTRAW,.tbl tbody tr,.stButton button).ist-press{opacity:.82}
-html.ist-fx L:hover{box-shadow:var(--sh-2)}
+html.ist-fx L:not(:has(.card-in)):hover{box-shadow:var(--sh-2)}
 }
 
 /* ======== الوضع الليلي ======== */
 html[data-theme="dark"].ist-fx :is([data-testid="stTextInputRootElement"],[data-testid="stTextAreaRootElement"],[data-testid="stNumberInputContainer"],[data-testid="stDateInputField"],[data-baseweb="select"]>div):focus-within{
   border-color:var(--v4)!important;box-shadow:0 0 0 3px rgba(155,130,255,.38)!important}
 @media (hover:hover) and (pointer:fine){
-html[data-theme="dark"].ist-fx L:hover{box-shadow:0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.04),0 14px 30px -16px rgba(0,0,0,.7);border-color:rgba(255,255,255,.14)}
+html[data-theme="dark"].ist-fx L:not(:has(.card-in)):hover{box-shadow:var(--sh-2);border-color:rgba(255,255,255,.14)}
 html[data-theme="dark"].ist-fx .tbl tbody tr:hover{background:rgba(185,165,255,.08)}
 }
 html[data-theme="dark"].ist-fx .tbl tbody tr.ist-press{background:rgba(185,165,255,.10)}

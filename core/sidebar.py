@@ -205,8 +205,9 @@ def _css():
 
 /* ---- القائمة: شريط أيقونات (الشكل الأساسي) ---- */
 {P}{{position:fixed!important;z-index:9995;top:calc(12px + env(safe-area-inset-top));right:calc({GAP}px + env(safe-area-inset-right));
- bottom:calc(14px + env(safe-area-inset-bottom));width:{RAIL_W}px;max-width:none!important;flex:none!important;background:#fff;border-radius:24px;padding:10px 9px!important;
- box-shadow:0 0 0 1px var(--hair,rgba(42,19,97,.08)),0 8px 24px -14px rgba(42,19,97,.22);gap:6px!important;flex-wrap:nowrap!important;
+ bottom:calc(14px + env(safe-area-inset-bottom));width:{RAIL_W}px;max-width:none!important;flex:none!important;border-radius:24px;padding:10px 9px!important;
+ background:var(--glass,rgba(255,255,255,.72));-webkit-backdrop-filter:var(--blur,blur(18px) saturate(1.4));backdrop-filter:var(--blur,blur(18px) saturate(1.4));
+ box-shadow:0 0 0 1px var(--hair2,rgba(42,19,97,.12)),inset 0 1px 0 rgba(255,255,255,.8),0 12px 32px -16px rgba(42,19,97,.28);gap:6px!important;flex-wrap:nowrap!important;
  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;
  transition:width var(--m-panel,220ms) var(--ease,cubic-bezier(.2,.8,.2,1)),padding var(--m-panel,220ms) var(--ease,cubic-bezier(.2,.8,.2,1)),transform var(--m-panel,220ms) var(--ease,cubic-bezier(.2,.8,.2,1)),opacity var(--m-in,160ms) var(--ease,cubic-bezier(.2,.8,.2,1)),visibility 0s linear 0s}}
 {P}::-webkit-scrollbar{{display:none}}
@@ -218,20 +219,21 @@ def _css():
 {P}{T} [data-testid="stIconMaterial"]{{font-size:22px!important;width:22px;flex:none;margin:0!important;color:inherit!important}}
 {P}{T} [data-testid="stMarkdownContainer"]{{display:block;flex:1 1 auto;min-width:0;overflow:hidden;opacity:0;transition:opacity var(--m-in,160ms) var(--ease,cubic-bezier(.2,.8,.2,1));text-align:start}}
 {P}{T} p{{font-size:15px!important;font-weight:500!important;text-decoration:none!important;color:inherit!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important}}
-@media (hover:hover){{{P}{T}:hover{{background:#f3f0fb!important;color:#4f29b7!important}}}}
+@media (hover:hover){{{P}{T}:hover{{background:rgba(107,71,214,.07)!important;color:#4f29b7!important}}}}
 {P}{T}:active{{transform:scale(.98)}}
 {P}{T}:focus-visible{{outline:2.5px solid #6b47d6!important;outline-offset:1px!important}}
-/* الصفحة المختارة */
-html {P}{T}[data-testid="stBaseButton-primary"]{{background:#efeafc!important;color:#4f29b7!important;box-shadow:none!important}}
+/* الصفحة المختارة: لون خفيف + نقطة فيروزية 6px عند بداية السطر (نقطة، مو خط على الجنب) */
+html {P}{T}[data-testid="stBaseButton-primary"]{{background:rgba(107,71,214,.11)!important;color:#4f29b7!important;box-shadow:inset 0 0 0 1px rgba(107,71,214,.08)!important}}
 html {P}{T}[data-testid="stBaseButton-primary"] p{{font-weight:700!important}}
+html {P}{T}[data-testid="stBaseButton-primary"]::before{{content:"";position:absolute;inset-inline-start:4px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#0d9488;pointer-events:none}}
 /* رقم غير المقروء (الرقم نفسه ينكتب مع كل تشغيل في _badge_css) */
 {P} [class*="st-key-sbgo-"]>.stButton>button::after{{content:none;position:absolute;top:-4px;inset-inline-end:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#c4303d;color:#fff;
  font:600 12px/20px var(--sans);text-align:center;box-shadow:0 0 0 2px #fff;flex:none;animation:none;transform:none}}
 /* أزرار التحكم: X و ☰ */
-{P} .st-key-sb-ctl{{flex-direction:column!important;gap:6px!important;align-items:center!important;padding-bottom:8px;border-bottom:1px solid #eee9f8;flex-wrap:nowrap!important}}
+{P} .st-key-sb-ctl{{flex-direction:column!important;gap:6px!important;align-items:center!important;padding-bottom:8px;border-bottom:1px solid var(--hair2,rgba(42,19,97,.12));flex-wrap:nowrap!important}}
 {P} .st-key-sb-ctl [data-testid="stElementContainer"]{{width:auto!important;flex:none!important}}
-{P} .st-key-sb-ctl{T}{{width:44px!important;height:44px;min-height:44px!important;justify-content:center!important;padding:0!important;border-radius:var(--r-s,14px)!important;background:transparent!important;color:#5e5975!important;box-shadow:inset 0 0 0 1px #e6e1f4!important}}
-@media (hover:hover){{{P} .st-key-sb-ctl{T}:hover{{background:#f3f0fb!important;color:#4f29b7!important}}}}
+{P} .st-key-sb-ctl{T}{{width:44px!important;height:44px;min-height:44px!important;justify-content:center!important;padding:0!important;border-radius:var(--r-s,14px)!important;background:transparent!important;color:#5e5975!important;box-shadow:inset 0 0 0 1px var(--hair2,rgba(42,19,97,.12)),inset 0 1px 0 rgba(255,255,255,.7)!important}}
+@media (hover:hover){{{P} .st-key-sb-ctl{T}:hover{{background:rgba(107,71,214,.07)!important;color:#4f29b7!important}}}}
 {P} .st-key-sb-ctl{T} [data-testid="stIconMaterial"]{{font-size:19px!important}}
 {P} .st-key-sb-ctl{T} [data-testid="stMarkdownContainer"]{{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 {P} .st-key-sb-fold{{display:none!important}}
@@ -242,7 +244,7 @@ html {P}{T}[data-testid="stBaseButton-primary"] p{{font-weight:700!important}}
 {P} .sb-who b{{display:block;font-size:16px;color:#1f1a33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 {P} .sb-who span{{display:block;font-size:13px;color:#5e5975;line-height:1.5}}
 {P} .st-key-sb-list{{gap:5px!important}}
-{P} .st-key-sb-foot{{display:none!important;margin-top:auto;border-top:1px solid #eee9f8;padding-top:6px;gap:2px!important;animation:sb-in var(--m-panel,220ms) var(--ease,cubic-bezier(.2,.8,.2,1)) both}}
+{P} .st-key-sb-foot{{display:none!important;margin-top:auto;border-top:1px solid var(--hair2,rgba(42,19,97,.12));padding-top:6px;gap:2px!important;animation:sb-in var(--m-panel,220ms) var(--ease,cubic-bezier(.2,.8,.2,1)) both}}
 {P} .st-key-sb-foot{T}{{color:#5e5975!important}}
 {P} .st-key-sb-mode{{gap:6px!important;padding-block:2px;padding-inline:12px 2px;min-height:46px;flex-wrap:nowrap!important;align-items:center!important}}
 {P} .st-key-sb-mode [data-testid="stElementContainer"]{{width:auto!important;flex:none!important}}
@@ -301,13 +303,14 @@ html {P}{T}[data-testid="stBaseButton-primary"] p{{font-weight:700!important}}
 }}
 
 /* ---- الوضع الليلي ---- */
-{D} {P}{{background:#191331;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 12px 28px -16px rgba(0,0,0,.7)}}
+{D} {P}{{background:rgba(25,19,49,.72);box-shadow:0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.06),0 16px 36px -16px rgba(0,0,0,.75)}}
 {D} {P} .st-key-sb-ctl,{D} {P} .st-key-sb-foot{{border-color:rgba(255,255,255,.08)}}
 {D} {P}{T}{{color:#c9c3e6!important}}
 @media (hover:hover){{{D} {P}{T}:hover{{background:rgba(255,255,255,.07)!important;color:#fff!important}}}}
 {D} {P} .st-key-sb-ctl{T}{{background:transparent!important;color:#c9c3e6!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}}
 @media (hover:hover){{{D} {P} .st-key-sb-ctl{T}:hover{{background:rgba(255,255,255,.07)!important;color:#fff!important}}}}
-{D} {P}{T}[data-testid="stBaseButton-primary"]{{background:rgba(155,130,255,.22)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(155,130,255,.35)!important}}
+{D} {P}{T}[data-testid="stBaseButton-primary"]{{background:rgba(155,130,255,.2)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(155,130,255,.28),inset 0 1px 0 rgba(255,255,255,.06)!important}}
+{D} {P}{T}[data-testid="stBaseButton-primary"]::before{{background:#57e3d8}}
 {D} {P} [class*="st-key-sbgo-"]>.stButton>button::after{{box-shadow:0 0 0 2px #191331}}
 {D} {P} .sb-who b{{color:#ece9f8}}
 {D} {P} .sb-who span,{D} {P} .sb-ml,{D} {P} .st-key-sb-foot{T}{{color:#c9c3e6!important}}

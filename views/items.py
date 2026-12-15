@@ -18,7 +18,7 @@ def page():
         left, right = st.columns([1.25, 1], gap="large", vertical_alignment="center")
         with left:
             where = f"أغراض جيرانك في {ui.hood_label(hood)} وحوله، والأقرب إليك أولاً"
-            ui.md(f'<h1>ماذا تحتاج أن تستعير اليوم؟</h1><p class="sub">{where}. استعر الغرض بضعة أيام ثم أرجعه، '
+            ui.md(f'<h1>{ui.words("ماذا تحتاج أن تستعير اليوم؟")}</h1><p class="sub">{where}. استعر الغرض بضعة أيام ثم أرجعه، '
                   'بدلاً من شراء نسخة تستخدمها مرة في السنة.</p>')
             if not u.get("simple"):
                 with st.container(horizontal=True):

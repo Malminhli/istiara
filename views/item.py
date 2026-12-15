@@ -26,7 +26,7 @@ def page():
     with right:
         r = store.avg_rating(d, it["owner"])
         m = None if mine else store.far(d, u, it["owner"])
-        far = f'<div><dt>المسافة عني</dt><dd>{m}</dd></div>' if m else ""
+        far = f'<div><dt>المسافة عني</dt><dd>{ui.nums(m)}</dd></div>' if m else ""
         notes = ""
         if it.get("cleanedOn"):
             notes += f'<div class="note fix"><b>نظيف</b><p>آخر تنظيف تأكد منه المعير: {store.fmt_long(it["cleanedOn"])}.</p></div>'
@@ -37,9 +37,9 @@ def page():
                       + '</p></div>')
         ui.md(f'<div style="display:grid;gap:14px"><div class="meta">{store.CATS[it["cat"]]["n"]} · {"غرضك" if mine else ui.esc(owner["name"])}</div>'
               f'<h1>{ui.esc(it["name"])}</h1><p>{ui.esc(it["desc"])}</p>{ui.tags(d, it)}'
-              f'<dl class="facts"><div><dt>قيمة الضمان</dt><dd>{f"{it.get('dep', 0):,} ريال" if it.get("coll") else "بدون ضمان"}</dd></div><div><dt>أقصى مدة</dt><dd>{store.day_txt(it["maxDays"])}</dd></div>'
-              f'<div><dt>المعير</dt><dd>{f"{r} من 5" if r else "جديد"}</dd></div>'
-              f'{far}</dl>{owner_block(owner, mine, r)}{notes}</div>')
+              f'<div class="factsw"><dl class="facts"><div><dt>قيمة الضمان</dt><dd>{ui.nums(f"{it.get('dep', 0):,} ريال") if it.get("coll") else "بدون ضمان"}</dd></div><div><dt>أقصى مدة</dt><dd>{ui.nums(store.day_txt(it["maxDays"]))}</dd></div>'
+              f'<div><dt>المعير</dt><dd>{ui.nums(f"{r} من 5") if r else "جديد"}</dd></div>'
+              f'{far}</dl></div>{owner_block(owner, mine, r)}{notes}</div>')
         if it.get("coll"):
             ui.explain("rahn")
         if u.get("guest"):

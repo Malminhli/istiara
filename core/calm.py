@@ -42,15 +42,27 @@ DK .card-in .pic .cstat{background:rgba(25,19,49,.92)!important}
 @media (max-width:640px){.fyc .pic{aspect-ratio:16/9!important}}
 .cb h3{min-height:0!important}
 
-/* ---- مساحات ---- */
-[data-testid="stMainBlockContainer"]>div>[data-testid="stVerticalBlock"]{gap:32px!important}
-.cb{padding:14px 15px 16px!important;gap:6px!important}
+/* ---- مساحات: 20 بين العناصر، و64 بين الأقسام (الجوال 16 و32). فوق العنوان مسافة أكبر من تحته ---- */
+@media (max-width:640px){:root{--gap:16px;--sec:32px}}
+.stApp [class*="st-key-page-"]{gap:var(--gap)!important}
+/* الصفحات اللي تبدأ بعنوان (بدون الواجهة البنفسجية): مسافة تحت الشريط العلوي */
+.stApp [class*="st-key-page-"]:not(:has(.st-key-hero,.station)){padding-top:calc(var(--sec) / 2)}
+/* بعد الواجهة البنفسجية، وبعد البحث والتصنيفات (قبل الأغراض) */
+.stApp [data-testid="stLayoutWrapper"]:has(>.st-key-hero),.stApp [class*="st-key-page-"]>[data-testid="stElementContainer"]:has(.station){margin-bottom:calc(var(--sec) * .75 - var(--gap))}
+.stApp [data-testid="stLayoutWrapper"]:has(>.st-key-filterbox){margin-bottom:calc(var(--sec) / 2 - var(--gap))}
+/* بداية قسم جديد: «مقترح لك»، عناوين الأقسام، «كيف تعمل»، «سيرة الغرض» */
+.stApp [data-testid="stLayoutWrapper"]:has(>.st-key-box-foryou){margin-block:calc(var(--sec) / 2 - var(--gap)) calc(var(--sec) * .75 - var(--gap))}
+.stApp [class*="st-key-page-"]>[data-testid="stElementContainer"]:has(>.stMarkdown .sech){margin-top:calc(var(--sec) - var(--gap))}
+.stApp .story{margin-top:calc(var(--sec) - var(--gap))!important;gap:24px!important}
+.stApp .story-h{margin-top:0!important}.stApp .story-h~.story-h{margin-top:calc(var(--sec) - 24px)!important}
+.stApp .sirahead{margin-top:calc(var(--sec) - var(--gap))!important}
+.cb{padding:16px 20px 20px!important;gap:6px!important}
 [data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"] [class*="st-key-card-g-"],>[data-testid="stColumn"] [class*="st-key-card-me-"]){gap:20px!important;row-gap:20px!important}
 @media (max-width:640px){
   [data-testid="stMainBlockContainer"]>div>[data-testid="stVerticalBlock"]{gap:24px!important}
   [data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]>[class*="st-key-card-g-"],>[data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]>[class*="st-key-card-me-"]){gap:14px!important}
   [data-testid="stHorizontalBlock"]:has(>[data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]>[class*="st-key-card-g-"],>[data-testid="stColumn"]>[data-testid="stVerticalBlock"]>[data-testid="stLayoutWrapper"]>[class*="st-key-card-me-"])>[data-testid="stColumn"]{flex:1 1 calc(50% - 7px)!important;min-width:calc(50% - 7px)!important;max-width:calc(50% - 7px)!important;width:calc(50% - 7px)!important}
-  :is([class*="st-key-card-g-"],[class*="st-key-card-me-"]) .cb{padding:11px 12px 13px!important}
+  :is([class*="st-key-card-g-"],[class*="st-key-card-me-"]) .cb{padding:12px 12px 14px!important}
   .card-in .own{font-size:13px!important}
 }
 

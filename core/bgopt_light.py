@@ -55,10 +55,10 @@ _A = """
  background:radial-gradient(closest-side,rgba(160,128,248,.26),rgba(160,128,248,.1) 55%,rgba(160,128,248,0))}
 #ist-bgl .a-dots{inset:0;--dc:rgba(42,19,97,.17);background:DOT;
  -webkit-mask:radial-gradient(120% 90% at 50% 0%,#000 30%,rgba(0,0,0,.55) 75%,rgba(0,0,0,.4));mask:radial-gradient(120% 90% at 50% 0%,#000 30%,rgba(0,0,0,.55) 75%,rgba(0,0,0,.4))}
-#ist-bgl .a-spot{left:0;top:0;width:360px;height:360px;opacity:0;background:radial-gradient(closest-side,rgba(87,227,216,.16),transparent);transition:opacity .7s ease,transform .45s cubic-bezier(.2,.7,.2,1);
+#ist-bgl .a-spot{left:0;top:0;width:360px;height:360px;opacity:0;background:radial-gradient(closest-side,rgba(87,227,216,.16),transparent);transition:opacity .22s cubic-bezier(.2,.8,.2,1),transform .22s cubic-bezier(.2,.8,.2,1);
  transform:translate3d(calc(var(--px,-999px) - 180px),calc(var(--py,-999px) - 180px),0);
  -webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent)}
-#ist-bgl .a-spot-in{left:0;top:0;width:100vw;height:100vh;--dc:rgba(79,41,183,.62);transition:transform .45s cubic-bezier(.2,.7,.2,1);
+#ist-bgl .a-spot-in{left:0;top:0;width:100vw;height:100vh;--dc:rgba(79,41,183,.62);transition:transform .22s cubic-bezier(.2,.8,.2,1);
  transform:translate3d(calc(180px - var(--px,-999px)),calc(180px - var(--py,-999px)),0);
  background:DOT}
 #ist-bgl.lit .a-spot{opacity:1}

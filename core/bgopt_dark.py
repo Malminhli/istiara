@@ -8,7 +8,7 @@
   وتتحرك شوي مع الإصبع أو الماوس (عمق مختلف لكل شكل). بدون blur ثقيل: الزجاج كله تدرجات وحدود.
 
 كل القواعد تحت html[data-theme="dark"]، فالنهاري ما يتأثر (الطبقة مخفية فيه).
-الحركة: transform و opacity بس، وتوقف كلها مع prefers-reduced-motion.
+الحركة: طفو بطيء جداً (دقيقة تقريباً) بـ transform بس، وتوقف مع prefers-reduced-motion. ما فيه تتبع للإصبع ولا للنزول.
 
 الاستخدام: bgopt_dark.inject("a") (أو "b" أو "c") مرة في كل تشغيل، بدل backgrounds.inject().
 """
@@ -72,7 +72,7 @@ DOM = {
           ["ob-fade", ["ob-lat"], ["ob-jw"], ["ob-halo", ["ob-band"]], ["ob-core", ["ob-band"]]], ["ob-vig"]],
     "c": [["oc-base"], ["oc-amb", ["om1"], ["om2"], ["om3"]],
           ["oc-s oc-s1", ["oc-g"]], ["oc-s oc-s2", ["oc-g"]], ["oc-s oc-s3", ["oc-g"]],
-          ["oc-s oc-s4", ["oc-g"]], ["oc-s oc-s5", ["oc-g"]], ["oc-s oc-s6", ["oc-g"]], ["oc-spot"], ["oc-vig"]],
+          ["oc-vig"]],
 }
 
 _COMMON = f"""
@@ -149,25 +149,18 @@ _B = """
 
 # ---------- C: أشكال زجاجية ----------
 _C = """
-%D #ist-bgopt .oc-spot{left:0;top:0;width:380px;height:380px;border-radius:50%;opacity:0;pointer-events:none;mix-blend-mode:screen;
- background:radial-gradient(closest-side,rgba(87,227,216,.07),rgba(124,92,240,.045) 50%,rgba(124,92,240,0));
- translate:calc(var(--qgx,-999px) - 190px) calc(var(--qgy,-999px) - 190px);transition:opacity .9s ease,translate .6s cubic-bezier(.2,.7,.2,1)}
-%D #ist-bgopt.lit .oc-spot{opacity:.85}
-@media (max-width:640px){%D #ist-bgopt .oc-spot{width:260px;height:260px;translate:calc(var(--qgx,-999px) - 130px) calc(var(--qgy,-999px) - 130px)}}
 %D #ist-bgopt .oc-base{inset:0;background:radial-gradient(120% 60% at 85% 0%,#1d1246 0%,rgba(29,18,70,0) 60%),linear-gradient(180deg,#110c24 0%,#0e0a1d 60%,#0b0817 100%)}
 %D #ist-bgopt .oc-amb{inset:0}
 %D #ist-bgopt .oc-amb i{border-radius:50%}
 %D #ist-bgopt .oc-amb .om1{width:70vmax;height:70vmax;right:-26vmax;top:-22vmax;background:radial-gradient(closest-side,rgba(110,76,236,.34),rgba(110,76,236,0))}
 %D #ist-bgopt .oc-amb .om2{width:60vmax;height:60vmax;left:-28vmax;top:40vh;background:radial-gradient(closest-side,rgba(87,227,216,.15),rgba(87,227,216,0))}
 %D #ist-bgopt .oc-amb .om3{width:64vmax;height:64vmax;right:-20vmax;bottom:-34vmax;background:radial-gradient(closest-side,rgba(79,41,183,.30),rgba(79,41,183,0))}
-/* الغلاف (oc-s) يتحرك مع الإصبع بعمق --qd، والشكل نفسه (oc-g) يطفو بهدوء */
-%D #ist-bgopt .oc-s{width:var(--qw);height:var(--qw);
- translate:calc(var(--qmx,0) * var(--qd) * -1px) calc(var(--qmy,0) * var(--qd) * -1px + var(--qsp,0) * var(--qd) * -2.2px);
- transition:translate 1.4s cubic-bezier(.2,.7,.2,1)}
+/* ثلاثة أشكال على الأطراف بس، ما تتحرك مع الإصبع ولا مع النزول، وتطفو ببطء شديد */
+%D #ist-bgopt .oc-s{width:var(--qw);height:var(--qw)}
 %D #ist-bgopt .oc-g{inset:0;border-radius:var(--qr,28%);rotate:var(--qrot,0deg);will-change:transform;
  background:linear-gradient(145deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.035) 38%,rgba(255,255,255,.015) 62%,rgba(255,255,255,.06) 100%),
   radial-gradient(120% 90% at 20% 0%,var(--qtint) 0%,rgba(0,0,0,0) 65%);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -14px 30px -18px var(--qedge2),0 24px 60px -22px rgba(4,2,14,.9),0 0 46px -12px var(--qedge);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -14px 30px -18px var(--qedge2),0 24px 60px -22px rgba(4,2,14,.9);
  animation:oc-fl var(--qt) ease-in-out var(--qdl) infinite alternate}
 /* الحافة اللامعة: تدرج بنفسجي/تركوازي مقصوص على شكل إطار */
 %D #ist-bgopt .oc-g::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;
@@ -177,14 +170,11 @@ _C = """
 /* لمعة ناعمة فوق، مثل انعكاس الضوء على الزجاج */
 %D #ist-bgopt .oc-g::after{content:"";position:absolute;left:10%;top:5%;width:62%;height:34%;border-radius:50%;
  background:radial-gradient(closest-side,rgba(255,255,255,.14),rgba(255,255,255,0))}
-%D #ist-bgopt .oc-s1{--qw:340px;--qd:26;right:-96px;top:9%;--qrot:16deg;--qr:30%;--qtint:rgba(124,92,240,.30);--qedge:rgba(140,108,255,.75);--qedge2:rgba(87,227,216,.5);--qt:19s;--qdl:-4s;--qfx:-14px;--qfy:22px;--qfr:5deg}
-%D #ist-bgopt .oc-s2{--qw:250px;--qd:18;left:-92px;top:50%;--qr:50%;--qtint:rgba(87,227,216,.22);--qedge:rgba(87,227,216,.7);--qedge2:rgba(124,92,240,.55);--qt:23s;--qdl:-9s;--qfx:18px;--qfy:-20px;--qfr:0deg}
-%D #ist-bgopt .oc-s3{--qw:150px;--qd:38;right:13%;bottom:9%;--qr:50%;--qt:17s;--qdl:-2s;--qfx:-12px;--qfy:-18px;--qfr:0deg}
-%D #ist-bgopt .oc-s4{--qw:110px;--qd:44;left:20%;top:17%;--qrot:-14deg;--qr:28%;--qtint:rgba(170,150,255,.26);--qedge:rgba(170,150,255,.7);--qedge2:rgba(87,227,216,.45);--qt:15s;--qdl:-6s;--qfx:12px;--qfy:16px;--qfr:-8deg}
-%D #ist-bgopt .oc-s5{--qw:64px;--qd:56;left:44%;bottom:22%;--qr:50%;--qtint:rgba(87,227,216,.25);--qedge:rgba(87,227,216,.75);--qedge2:rgba(140,108,255,.5);--qt:13s;--qdl:-3s;--qfx:-10px;--qfy:-14px;--qfr:0deg}
-%D #ist-bgopt .oc-s6{--qw:84px;--qd:50;right:30%;top:40%;--qrot:24deg;--qr:26%;--qtint:rgba(124,92,240,.22);--qedge:rgba(150,120,255,.65);--qedge2:rgba(87,227,216,.4);--qt:21s;--qdl:-11s;--qfx:10px;--qfy:-16px;--qfr:10deg}
+%D #ist-bgopt .oc-s1{--qw:340px;--qd:26;right:-96px;top:9%;--qrot:16deg;--qr:30%;--qtint:rgba(124,92,240,.30);--qedge:rgba(140,108,255,.75);--qedge2:rgba(87,227,216,.5);--qt:64s;--qdl:-4s;--qfx:-14px;--qfy:22px;--qfr:5deg}
+%D #ist-bgopt .oc-s2{--qw:250px;--qd:18;left:-92px;top:50%;--qr:50%;--qtint:rgba(87,227,216,.22);--qedge:rgba(87,227,216,.7);--qedge2:rgba(124,92,240,.55);--qt:72s;--qdl:-9s;--qfx:18px;--qfy:-20px;--qfr:0deg}
+%D #ist-bgopt .oc-s3{--qw:150px;--qd:38;right:-34px;bottom:9%;--qr:50%;--qt:56s;--qdl:-2s;--qfx:-12px;--qfy:-18px;--qfr:0deg}
 /* الحلقة: إطار سميك زجاجي بدل شكل معبّى */
-%D #ist-bgopt .oc-s3 .oc-g{background:none;box-shadow:0 0 40px -10px rgba(87,227,216,.55),inset 0 0 30px -12px rgba(87,227,216,.5)}
+%D #ist-bgopt .oc-s3 .oc-g{background:none;box-shadow:inset 0 0 30px -12px rgba(87,227,216,.35)}
 %D #ist-bgopt .oc-s3 .oc-g::before{padding:15px;background:linear-gradient(140deg,rgba(255,255,255,.5),rgba(87,227,216,.55) 25%,rgba(87,227,216,.10) 50%,rgba(140,108,255,.5) 80%,rgba(255,255,255,.3))}
 %D #ist-bgopt .oc-s3 .oc-g::after{left:4%;top:4%;width:92%;height:92%;background:none;border:1px solid rgba(255,255,255,.16);box-sizing:border-box;
  -webkit-mask:none;mask:none;inset:auto}
@@ -193,11 +183,8 @@ _C = """
 @media (max-width:640px){
 %D #ist-bgopt .oc-s1{--qw:230px;right:-90px;top:12%}
 %D #ist-bgopt .oc-s2{--qw:190px;left:-104px;top:52%}
-%D #ist-bgopt .oc-s3{--qw:112px;right:-30px;bottom:12%}
+%D #ist-bgopt .oc-s3{--qw:112px;right:-38px;bottom:12%}
 %D #ist-bgopt .oc-s3 .oc-g::before{padding:11px}
-%D #ist-bgopt .oc-s4{--qw:74px;left:-14px;top:24%}
-%D #ist-bgopt .oc-s5{--qw:46px;left:auto;right:16%;bottom:36%}
-%D #ist-bgopt .oc-s6{--qw:58px;right:auto;left:62%;top:6%}
 }
 """
 
@@ -213,7 +200,7 @@ def css(option="a") -> str:
     return "<style>\n" + (_COMMON + body).strip() + "\n</style>"
 
 
-# السكربت: يبني الطبقة مرة وحدة (ويعيد بناء أولادها لو تغيّر الاقتراح)، ويحدّث متغيرات الإصبع/الماوس على الطبقة بس.
+# السكربت: يبني الطبقة مرة وحدة (ويعيد بناء أولادها لو تغيّر الاقتراح).
 # ملاحظة: st.html يشيل أي سكربت فيه علامة "أصغر من"، فما نستخدمها.
 JS = """
 (function () {
@@ -227,34 +214,7 @@ JS = """
     })(el, SPEC);
     el.setAttribute('data-opt', OPT); el.className = 'opt-' + OPT;
   }
-  if (window.__istbgopt) return; window.__istbgopt = 1;
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var s = el.style, mx = 0, my = 0, gx = -999, gy = -999, sp = 0, lit = false, raf = 0, off = 0;
-  function flush() {
-    raf = 0;
-    s.setProperty('--qmx', mx.toFixed(3)); s.setProperty('--qmy', my.toFixed(3));
-    s.setProperty('--qgx', gx + 'px'); s.setProperty('--qgy', gy + 'px'); s.setProperty('--qsp', sp.toFixed(3));
-    el.classList.toggle('lit', lit);
-  }
-  function q() { if (!raf) raf = requestAnimationFrame(flush); }
-  function at(x, y) {
-    var w = window.innerWidth || 1, h = window.innerHeight || 1;
-    mx = Math.max(-1, Math.min(1, x / w * 2 - 1)); my = Math.max(-1, Math.min(1, y / h * 2 - 1));
-    gx = Math.round(x); gy = Math.round(y); lit = true; q();
-  }
-  function rest(ms) { clearTimeout(off); off = setTimeout(function () { lit = false; mx = 0; my = 0; q(); }, ms); }
-  function mv(e) { at(e.clientX, e.clientY); if (e.pointerType !== 'mouse') rest(1600); }
-  window.addEventListener('pointermove', mv, { passive: true });
-  window.addEventListener('pointerdown', mv, { passive: true });
-  d.documentElement.addEventListener('mouseleave', function () { rest(0); });
-  window.addEventListener('blur', function () { rest(0); });
-  d.addEventListener('scroll', function (e) {
-    var t = e.target;
-    if (t === d || t === d.documentElement) t = d.scrollingElement;
-    if (!t || !t.querySelector || !(t === d.scrollingElement || t.querySelector('[data-testid="stMainBlockContainer"]'))) return;
-    var m = t.scrollHeight - t.clientHeight;
-    sp = m > 0 ? Math.min(1, t.scrollTop / m) : 0; q();
-  }, { capture: true, passive: true });
+  /* الخلفية ثابتة: ما تتحرك مع الإصبع ولا مع النزول (هدوء) */
 })();
 """
 

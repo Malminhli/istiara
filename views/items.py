@@ -27,7 +27,7 @@ def page():
                     if st.button("لم تجد ما تريد؟", key="ghost-needs"):
                         go("needs")
         with right:
-            ui.md(f'<div class="gwrap"><i class="tq" aria-hidden="true"></i><div class="glass"><span class="lbl">{ui.hood_label(hood)} حتى اليوم</span>'
+            ui.md(f'<div class="gwrap"><div class="glass"><span class="lbl">{ui.hood_label(hood)} حتى اليوم</span>'
                   f'<div class="gstats"><div><b>{ui.count(len(vis))}</b><span>غرض معروض</span></div><div><b>{ui.count(free)}</b><span>متاح الآن</span></div>'
                   f'<div><b>{ui.count(m["sar"])}</b><span>ريال وفّرها الحي</span></div></div></div></div>')
         ui.md(ui.PIXELS)
@@ -37,23 +37,24 @@ def page():
     if u["g"] == "f" and u.get("womenOnly"):
         ui.md('<div class="note fix"><b>وضع النساء فقط مفعّل</b><p>ترين أغراض النساء فقط. يمكنك إيقافه من «حسابي».</p></div>')
 
-    # البحث والتصنيفات أول شي تحت الترحيب
-    ui.md('<style>.st-key-filters{flex-wrap:wrap!important;row-gap:10px!important}.st-key-filters>div:not(:first-child){flex-shrink:0!important}.st-key-filters>[data-testid="stLayoutWrapper"]{min-width:max-content}</style>')
-    with st.container(horizontal=True, vertical_alignment="center", key="filters"):
-        q = st.text_input("ابحث", placeholder="ابحث: دريل، كرسي متحرك، طابعة", label_visibility="collapsed", key="q", width=420)
-        only_free = st.checkbox("المتاح فقط", key="avail")
-        v = ui.seg([("grid", "الأغراض"), ("board", "لوحة الحالة")], st.session_state.get("view", "grid"), "view")
-        if v:
-            st.session_state.view = v
+    # البحث والتصنيفات أول شي تحت الترحيب، في مجموعة وحدة متقاربة (12px بينها، والأقسام 32px)
+    ui.md(FILTER_CSS)
+    with st.container(key="filterbox"):
+        with st.container(horizontal=True, vertical_alignment="center", key="filters"):
+            q = st.text_input("ابحث", placeholder="ابحث: دريل، كرسي متحرك، طابعة", label_visibility="collapsed", key="q", width=420)
+            only_free = st.checkbox("المتاح فقط", key="avail")
+            v = ui.seg([("grid", "الأغراض"), ("board", "لوحة الحالة")], st.session_state.get("view", "grid"), "view")
+            if v:
+                st.session_state.view = v
+                st.rerun()
+        # مين يعير: الكل، أو «من استعارة»، أو المنشآت (بدل الأشرطة المنفصلة). شكله تبويبات نصية عشان ما يشبه مفتاح العرض
+        ui.seg([("all", "الجميع"), ("off", "من استعارة"), ("org", "المنشآت")], st.session_state.get("src", "all"), "src")
+        cats = [("all", "الكل")] + [(k, c["n"]) for k, c in store.CATS.items()]
+        c = ui.chips(cats, st.session_state.get("cat", "all"), "cat")
+        if c:
+            st.session_state.cat = c
             st.rerun()
-    # مين يعير: الكل، أو «من استعارة»، أو المنشآت (بدل الأشرطة المنفصلة)
-    ui.seg([("all", "الجميع"), ("off", "من استعارة"), ("org", "المنشآت")], st.session_state.get("src", "all"), "src")
     src = st.session_state.get("src", "all")
-    cats = [("all", "الكل")] + [(k, c["n"]) for k, c in store.CATS.items()]
-    c = ui.chips(cats, st.session_state.get("cat", "all"), "cat")
-    if c:
-        st.session_state.cat = c
-        st.rerun()
     cat, view = st.session_state.get("cat", "all"), st.session_state.get("view", "grid")
     org_ids = org_section(d, u) if src == "org" else set()
     one_org = st.session_state.get("orgf")
@@ -104,10 +105,23 @@ def page():
                         if st.button(f"افتح {it['name']}", key=f"bco-{it['id']}"):
                             go("item", item=it["id"])
                 if not xs:
-                    ui.md('<p class="hint" style="padding:4px">لا شيء هنا.</p>')
+                    ui.md('<p class="hint" style="padding:8px 4px;text-align:center">لا شيء هنا.</p>')
     else:
         grid(items, cols=3 if u.get("simple") else 4)
     ui.md(ui.story_html())
+
+
+FILTER_CSS = """<style>
+.st-key-filterbox{gap:12px!important}
+.st-key-filters{flex-wrap:wrap!important;row-gap:10px!important}.st-key-filters>div:not(:first-child){flex-shrink:0!important}
+.st-key-filters>[data-testid="stLayoutWrapper"]{min-width:max-content}
+/* مصدر الأغراض: تبويبات نصية، المختار لون خفيف (مو نفس شكل مفتاح «الأغراض / لوحة الحالة») */
+[class*="st-key-segsrc"]{background:none!important;box-shadow:none!important;padding:0!important}.st-key-segsrc{gap:4px!important}
+.stApp .st-key-segsrc .stButton button{border-radius:999px!important;padding:0 14px!important}
+.stApp .st-key-segsrc .stButton [data-testid="stBaseButton-primary"]{background:var(--l50)!important;color:var(--acc,var(--v6))!important;box-shadow:none!important}
+/* الكمبيوتر: التصنيفات تلتف أسطر بدل ما تنقص؛ الجوال يبقى صف يتمرر */
+@media (min-width:900px){[class*="st-key-chipscat"]{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;row-gap:8px!important}}
+</style>"""
 
 
 ROW_CSS = """<style>
@@ -115,9 +129,9 @@ ROW_CSS = """<style>
 .st-key-orgrow>[data-testid="stLayoutWrapper"]{flex:none!important;width:260px!important}
 .st-key-offrow>[data-testid="stLayoutWrapper"]{flex:none!important;width:230px!important}
 .st-key-orgrow [class*="st-key-card-org-"],.st-key-offrow [class*="st-key-card-off-"]{height:100%}
-[class*="st-key-card-org-"].on,[class*="st-key-card-org-"]:has(.orgc.on){border-color:var(--v6)!important}
+[class*="st-key-card-org-"].on,[class*="st-key-card-org-"]:has(.orgc.on){box-shadow:0 0 0 2px var(--v6),var(--sh)!important}
 .orgc{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:14px 14px 0}
-.orgc .avatar{width:48px;height:48px;font-size:22px;border-radius:10px}
+.orgc .avatar{width:48px;height:48px;font-size:22px;border-radius:var(--r-xs)}
 .orgc.off .avatar{background:var(--v9);color:var(--t4)}
 .orgc b{display:block;color:var(--ink);font-size:16px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .orgc span{font-size:13px;color:var(--mut)}

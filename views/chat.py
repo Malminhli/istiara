@@ -32,7 +32,7 @@ def page():
     ks = store.my_threads(d, u["id"])
     ks.sort(key=lambda k: max(m["at"] for m in d["msgs"] if m["t"] == k), reverse=True)
     if not ks:
-        ui.md('<p class="hint">لا توجد لديك محادثات حتى الآن.</p>')
+        ui.md(ui.empty("لا توجد لديك محادثات حتى الآن.", icon="forum"))
     for k in ks:
         iid, a, b = store.tparse(k)
         it, o = store.item(d, iid), store.user(d, b if a == u["id"] else a)
@@ -52,7 +52,7 @@ def page():
 def conversation(d, u, k):
     iid, a, b = store.tparse(k)
     it = store.item(d, iid)
-    if st.button("→ كل المحادثات", key="back-chats", type="tertiary"):
+    if st.button("كل المحادثات", key="back-chats", type="tertiary", icon=":material/arrow_forward:"):
         st.session_state.pop("thread", None)
         st.rerun()
     if not it or u["id"] not in (a, b):

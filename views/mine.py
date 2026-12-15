@@ -22,7 +22,7 @@ def page():
     lst.sort(key=lambda r: r["from"], reverse=True)
     lst.sort(key=rank)
     if not lst:
-        ui.md(f'<p class="hint">{"لم تستعر شيئاً حتى الآن." if tab == "b" else "لم يطلب أحد أغراضك حتى الآن."}</p>')
+        ui.md(ui.empty("لم تستعر شيئاً حتى الآن." if tab == "b" else "لم يطلب أحد أغراضك حتى الآن.", icon="sync_alt"))
     for r in lst:
         card(d, u, r)
 

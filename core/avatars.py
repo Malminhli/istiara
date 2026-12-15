@@ -322,12 +322,12 @@ DARK = ':is(html[data-theme="dark"],html.ist-dark)'
 
 CSS = """
 .ava{--s:40px;--rw:2px;position:relative;display:inline-block;flex:none;width:var(--s);height:var(--s);border-radius:50%;vertical-align:middle;
- box-shadow:0 0 0 1px rgba(79,41,183,.08),0 6px 16px -7px rgba(79,41,183,.6),0 0 14px -5px rgba(87,227,216,.65);
- transition:transform .28s cubic-bezier(.2,.8,.2,1.2);-webkit-tap-highlight-color:transparent;line-height:0}
+ box-shadow:0 0 0 1px rgba(79,41,183,.1),0 4px 10px -6px rgba(42,19,97,.35);
+ transition:transform var(--m-in,160ms) var(--ease,cubic-bezier(.2,.8,.2,1));-webkit-tap-highlight-color:transparent;line-height:0}
 .ava-clip{position:absolute;inset:0;border-radius:50%;overflow:hidden;clip-path:circle(50% at 50% 50%);padding:var(--rw);isolation:isolate;background:#fff}
 .ava-ring{position:absolute;inset:-30%;z-index:0;display:block;will-change:transform;
  background:conic-gradient(from 0deg,#4f29b7 0deg,#7b5ae0 70deg,#57e3d8 140deg,#ffffff 175deg,#57e3d8 205deg,#7b5ae0 270deg,#4f29b7 360deg);
- animation:ava-spin 7s linear infinite}
+ /* الحلقة ثابتة (بدون دوران دايم) */}
 .ava-in{position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;
  background:radial-gradient(circle at 32% 24%,#ffffff 0%,#f1edff 38%,#dcd3f7 100%)}
 .ava-o .ava-in{background:radial-gradient(circle at 32% 24%,#ffffff 0%,#e9fbf9 40%,#cdeeea 100%)}
@@ -337,20 +337,17 @@ CSS = """
 .ava-in .ava-d{display:none}
 .ava.noring{box-shadow:0 0 0 1.5px var(--l200,#d9d0f5),0 3px 10px -6px rgba(79,41,183,.5)}
 .ava.noring .ava-clip{padding:0}
-@keyframes ava-spin{to{transform:rotate(360deg)}}
-@media (hover:hover){.ava:hover{transform:scale(1.07)}.ava:hover .ava-ring{animation-duration:1.6s}}
-.ava:active,[class*="st-key-bc-"]:active .ava,.st-key-topme:active .ava{transform:scale(1.07)}
-.ava:active .ava-ring,[class*="st-key-bc-"]:active .ava-ring,.st-key-topme:active .ava-ring{animation-duration:1.6s}
-DARK .ava{box-shadow:0 0 0 1px rgba(87,227,216,.22),0 8px 20px -8px rgba(0,0,0,.8),0 0 18px -4px rgba(87,227,216,.55)}
+.ava:active,[class*="st-key-bc-"]:active .ava,.st-key-topme:active .ava{transform:scale(.98)}
+DARK .ava{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 6px 14px -8px rgba(0,0,0,.8)}
 DARK .ava-clip{background:#160935}
 DARK .ava-in{background:radial-gradient(circle at 32% 24%,#4a2aa6 0%,#2a1361 52%,#140733 100%)}
 DARK .ava-o .ava-in{background:radial-gradient(circle at 32% 24%,#1f5f6a 0%,#1a2a5c 50%,#120836 100%)}
 DARK .ava-in .ava-l{display:none}
-DARK .ava-in .ava-d{display:block;filter:drop-shadow(0 0 1.5px rgba(87,227,216,.85))}
+DARK .ava-in .ava-d{display:block}
 DARK .ava-in .ava-art.ava-d{filter:none}
 DARK .ava-ring{background:conic-gradient(from 0deg,#6a45d6 0deg,#9b7cf2 70deg,#57e3d8 140deg,#e9fffd 175deg,#57e3d8 205deg,#9b7cf2 270deg,#6a45d6 360deg)}
 DARK .ava.noring{box-shadow:0 0 0 1.5px rgba(87,227,216,.35)}
-@media (prefers-reduced-motion:reduce){.ava,.ava *{animation:none!important;transition:none!important}.ava:hover,.ava:active{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.ava,.ava *{animation:none!important;transition:none!important}.ava:active{transform:none!important}}
 
 /* رأس صفحة «حسابي» */
 .prof .ava{margin-inline-end:4px}
@@ -360,7 +357,7 @@ DARK .ava.noring{box-shadow:0 0 0 1.5px rgba(87,227,216,.35)}
  box-shadow:0 0 0 2px #fff;display:grid;place-items:center;z-index:2}
 .avstack .avit img{width:100%;height:100%;object-fit:cover}.avstack .avit svg{width:70%;height:auto}
 DARK .avstack .avit{box-shadow:0 0 0 2px #1a0b45}
-.bc.thc{grid-template-columns:52px minmax(0,1fr) auto;background:#fff;border-radius:12px;box-shadow:var(--sh);padding:12px 14px;align-items:center}
+.bc.thc{grid-template-columns:52px minmax(0,1fr) auto;background:#fff;border-radius:var(--r-m,18px);box-shadow:var(--sh);padding:12px 14px;align-items:center}
 DARK .bc.thc{background:rgba(255,255,255,.05);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 .ava-msg{display:flex;align-items:flex-end;gap:8px;align-self:flex-end;max-width:86%}
 .ava-msg .msg{max-width:none;align-self:auto;min-width:0}
@@ -377,15 +374,15 @@ DARK .ownerb{background:rgba(255,255,255,.04);box-shadow:0 0 0 1px rgba(255,255,
 .avprev{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .avprev .hint{margin:0}
 /* الشريط العلوي: الأفتار والاسم، والضغط يفتح «حسابي» */
-.st-key-topme{position:relative;width:auto!important;flex:none!important;gap:0!important;border-radius:999px;padding:3px 4px 3px 12px;
- transition:background .2s ease}
-.st-key-topme .topme{display:flex;align-items:center;gap:8px;color:var(--l100,#ece7fc);font-size:14px;font-weight:700;white-space:nowrap}
+.st-key-topme{position:relative;width:auto!important;flex:none!important;gap:0!important;border-radius:999px;padding-block:3px;padding-inline:4px 12px;min-height:44px;
+ transition:background-color var(--m-in,160ms) var(--ease,cubic-bezier(.2,.8,.2,1))}
+.st-key-topme .topme{display:flex;align-items:center;gap:8px;color:var(--l100,#ece7fc);font-size:14px;font-weight:600;white-space:nowrap}
 .st-key-topme .topme-n{max-width:16ch;overflow:hidden;text-overflow:ellipsis}
 .st-key-topme [data-testid="stElementContainer"]{width:auto!important}
 @media (hover:hover){.st-key-topme:hover{background:rgba(255,255,255,.1)}}
 .st-key-topme [data-testid="stElementContainer"]:has(.stButton){position:absolute!important;inset:0;z-index:3;width:100%!important;height:100%}
 .st-key-topme .stButton,.st-key-topme .stButton button{width:100%!important;height:100%!important;min-height:0!important;opacity:0}
-@media(max-width:640px){.st-key-topme .topme-n{display:none}.st-key-topme{padding:2px}}
+@media(max-width:640px){.st-key-topme .topme-n{display:none}.st-key-topme{padding:2px;min-width:44px;justify-content:center}}
 """.replace("DARK", DARK)
 
 

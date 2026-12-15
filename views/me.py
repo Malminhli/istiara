@@ -14,9 +14,9 @@ def page():
     bor = sum(1 for r in d["reqs"] if r["status"] == "returned" and r["borrower"] == u["id"])
     rs = rewards.stats(d, u["id"])
     ui.station(f'<div class="prof">{avatars.html(u, size=104, viewer=u)}<div><h1>{ui.esc(u["name"])}</h1>{orgs.badge_html(u)}'
-               f'<p class="sub" style="margin-top:4px!important">{ui.esc(u.get("home") or "")} · {ui.hood_label(hood)}{" · @" + ui.esc(u["user"]) if u.get("user") else ""}</p><div class="pstats">'
-               f'<div><b>{store.avg_rating(d, u["id"]) or "—"}</b><span>تقييمك من 5</span></div><div><b>{lent}</b><span>مرة أعرت</span></div>'
-               f'<div><b>{bor}</b><span>مرة استعرت</span></div><div><b>{rs["points"]:,}</b><span>نقطة</span></div></div></div></div>')
+               f'<p class="sub" style="margin-top:4px!important">{ui.esc(u.get("home") or "")} · {ui.hood_label(hood)}{' · <bdi dir="ltr">@' + ui.esc(u["user"]) + '</bdi>' if u.get("user") else ""}</p><div class="pstats">'
+               f'<div><b>{ui.count(store.avg_rating(d, u["id"]) or "—")}</b><span>تقييمك من 5</span></div><div><b>{ui.count(lent)}</b><span>مرة أعرت</span></div>'
+               f'<div><b>{ui.count(bor)}</b><span>مرة استعرت</span></div><div><b>{ui.count(rs["points"])}</b><span>نقطة</span></div></div></div></div>')
     # الضغط على الأفتار فوق يفتح نافذة «غيّر صورتك» (الزر الحقيقي مخفي، والسكربت يضغطه)
     ui.md(AV_CSS)
     with st.container(key="avedit-wrap"):
@@ -141,21 +141,21 @@ def rewards_box(d, u, rs):
     """نقاطك وأوسمتك: اللي حققتها، واللي باقية وكيف تحققها."""
     with st.container(key="box-rewards"):
         ui.md(f'<div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2>نقاطك وأوسمتك</h2>'
-              f'<span class="pill busy" style="font-size:15px">{rs["points"]:,} نقطة</span></div>'
+              f'<span class="pill busy" style="font-size:15px"><span class="num">{rs["points"]:,}</span> نقطة</span></div>'
               '<p class="hint">تجمع النقاط كلما عرضت أو أعرت أو أرجعت في الموعد. التفاصيل في «مساعدة».</p>')
         cells = []
         for b in sorted(rewards.badge_list(rs), key=lambda b: not b["earned"]):  # المحققة أول
             if b["earned"]:
-                cells.append(f'<div style="border:2px solid var(--t2);background:var(--t05);border-radius:12px;padding:12px 14px;display:grid;gap:4px">'
+                cells.append(f'<div style="border:1px solid rgba(19,122,111,.22);background:var(--t05);border-radius:var(--r-s);padding:14px 16px;display:grid;gap:4px">'
                              f'<b style="color:var(--t9)">{b["name"]}</b><span class="hint">{b["desc"]}</span>'
                              '<span class="pill ok">حققته</span></div>')
             else:
                 pct = round(b["have"] / b["goal"] * 100)
-                cells.append(f'<div style="border:2px dashed var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px;color:var(--mut)">'
+                cells.append(f'<div style="border:1px dashed var(--hair2);border-radius:var(--r-s);padding:14px 16px;display:grid;gap:6px;color:var(--mut)">'
                              f'<b style="color:var(--mut)">{b["name"]}</b><span class="hint">{b["how"]}</span>'
                              f'<div class="track" style="height:8px"><div class="fill" style="width:{pct}%"></div></div>'
                              f'<span class="hint">{b["have"]} من {b["goal"]}</span></div>')
-        ui.md('<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px">' + "".join(cells) + '</div>')
+        ui.md('<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px">' + "".join(cells) + '</div>')
         hide = st.toggle("أخفني من قائمة «أفضل الجيران»", value=bool(u.get("noRank")),
                          help="تبقى نقاطك وأوسمتك لك، لكن اسمك لا يظهر لجيرانك في الميزان.")
         if hide != bool(u.get("noRank")):
@@ -192,7 +192,7 @@ def account_box(d, u):
     """إعدادات الحساب: الصورة، والاسم (أو اسم المنشأة)، وكلمة السر."""
     org = orgs.is_org(u)
     with st.container(key="box-account"):
-        ui.md(ui.section("إعدادات الحساب", "حسابك", "تظهر صورتك واسمك لجيرانك في الأغراض والمحادثات والميزان."))
+        ui.md(ui.section("إعدادات الحساب", hint="تظهر صورتك واسمك لجيرانك في الأغراض والمحادثات والميزان."))
         left, right = st.columns(2, gap="large")
         with left:
             photo_box(d, u, org)
@@ -269,7 +269,7 @@ AV_CSS = """<style>
 [data-testid="stElementContainer"]:has(script[data-av="edit"]){display:none!important}
 .prof .ava{cursor:pointer}
 .prof .ava::after{content:"غيّر";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:3;padding:2px 10px;border-radius:999px;
-  background:var(--t4,#57e3d8);color:#14313a;font:700 12px/1.6 var(--sans);box-shadow:0 4px 12px -4px rgba(0,0,0,.35);opacity:.95}
+  background:var(--t4,#57e3d8);color:#14313a;font:600 13px/1.6 var(--sans);box-shadow:0 0 0 2px rgba(42,19,97,.25);opacity:.95}
 .prof .ava:hover::after{opacity:1}
 </style>"""
 

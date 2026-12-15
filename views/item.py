@@ -12,7 +12,7 @@ def page():
     d, u = db(), me()
     celebrate.flush()  # احتفال «وصل طلبك» أو «صار غرضك متاح» يطلع هنا مرة وحدة
     it = store.item(d, st.session_state.get("item"))
-    if st.button("→ العودة إلى الأغراض", key="back-items", type="tertiary"):
+    if st.button("العودة إلى الأغراض", key="back-items", type="tertiary", icon=":material/arrow_forward:"):
         go("items")
     if not it or not store.can_see(d, u, it):
         ui.md('<p class="hint">الغرض غير موجود.</p>')
@@ -163,7 +163,7 @@ def request_form(d, u, it, owner, k):
 def sira(d, it):
     hist = sorted([r for r in d["reqs"] if r["item"] == it["id"] and r["status"] == "returned"], key=lambda r: r["returnedOn"], reverse=True)
     houses = len({r["borrower"] for r in hist})
-    ui.md(f'<div class="sirahead" style="margin-top:28px"><h2>سيرة الغرض</h2><div class="served"><b>{houses}</b><span>'
+    ui.md(f'<div class="sirahead" style="margin-top:28px"><h2>سيرة الغرض</h2><div class="served"><b class="num">{houses}</b><span>'
           f'{"بيت استفاد" if houses == 1 else "بيوت استفادت"} منه · {len(hist)} استعارة</span></div></div>')
     ui.explain("sira")
     if not hist:

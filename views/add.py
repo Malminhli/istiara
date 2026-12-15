@@ -8,7 +8,7 @@ from core.session import db, go, me
 def page():
     d, u = db(), me()
     celebrate.flush()
-    if st.button("→ العودة إلى الأغراض", key="back-add", type="tertiary"):
+    if st.button("العودة إلى الأغراض", key="back-add", type="tertiary", icon=":material/arrow_forward:"):
         go("items")
     left, right = st.columns(2, gap="large")
     with left, st.container(key="box-add"):

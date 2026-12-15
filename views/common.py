@@ -32,7 +32,7 @@ def home_picker(key, init=None):
                         format_func=lambda n: f"حي {n}" if n else "اختر حيّك (اختياري)", key=jump_key)
     ui.md('<p class="hint">حيّك ليس في القائمة؟ لا بأس، قرّب الخريطة بنفسك، أو اضغط زر «أين أنا» في الخريطة (يعمل بدقة أكبر من الجوال).</p>')
 
-    ui.md('<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="bdg s2">2</span><h2>اضغط على بيتك بالضبط</h2></div>'
+    ui.md('<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="bdg s1">2</span><h2>اضغط على بيتك بالضبط</h2></div>'
           '<p class="hint">قرّب حتى تظهر الشوارع، ومن زر الطبقات في الأعلى اختر «قمر صناعي (البيوت)» لترى بيتك وتضع الدبوس عليه. '
           'أو اضغط زر «أين أنا» (تحت زر التقريب) لنضع الدبوس في مكانك.</p>')
     if jump:
@@ -48,7 +48,7 @@ def home_picker(key, init=None):
     else:
         ui.md('<p class="err">لم تضع الدبوس على بيتك بعد.</p>')
 
-    ui.md('<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="bdg s3">3</span><h2>اسم الحي ورقم البيت</h2></div>')
+    ui.md('<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="bdg s1">3</span><h2>اسم الحي ورقم البيت</h2></div>')
     c1, c2 = st.columns(2)
     hood = c1.text_input("اسم حيّك أو حارتك", max_chars=40, placeholder="مثلاً: قباء", key=hood_key,
                          help="نملؤه لك من الخريطة، ويمكنك كتابته بالاسم الذي تعرفه.")

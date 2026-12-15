@@ -29,9 +29,9 @@ CSS = """<style>
 [data-testid="stElementContainer"]:has(.ist-cf){position:fixed!important;inset:0;width:auto!important;height:0;margin:0!important;z-index:1000000;pointer-events:none}
 .ist-cf{position:fixed;left:50%;top:42%;width:0;height:0;pointer-events:none;z-index:1000000}
 .ist-cf i{position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:var(--br);background:var(--c);opacity:0;
-  animation:ist-cf-fly var(--t) cubic-bezier(.15,.75,.3,1) var(--dl) forwards;will-change:transform,opacity}
+  animation:ist-cf-fly var(--t) var(--ease,cubic-bezier(.2,.8,.2,1)) var(--dl) forwards;will-change:transform,opacity}
 .ist-cf b{position:absolute;left:-36px;top:-36px;width:72px;height:72px;border-radius:18px;border:3px solid #57e3d8;opacity:0;
-  animation:ist-cf-ring .9s cubic-bezier(.2,.7,.2,1) forwards}
+  animation:ist-cf-ring .65s var(--ease,cubic-bezier(.2,.8,.2,1)) forwards}
 .ist-cf b+b{border-color:#6b47d6;animation-delay:.12s}
 @keyframes ist-cf-fly{
   0%{opacity:1;transform:translate(0,0) rotate(0) scale(.3)}

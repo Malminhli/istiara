@@ -31,7 +31,7 @@ def page():
         others = [n for n in d["needs"] if n["by"] != u["id"] and n["status"] == "open" and store.can_see_need(d, u, n)]
         others.sort(key=lambda n: store.dist(d, u, n["by"]) or 0)
         if not others:
-            ui.md('<p class="hint">لا توجد حاجات مفتوحة الآن.</p>')
+            ui.md(ui.empty("لا توجد حاجات مفتوحة الآن.", icon="campaign"))
         for n in others:
             other_need(d, u, n)
 

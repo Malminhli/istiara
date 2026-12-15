@@ -40,7 +40,7 @@ def page():
     tab = st.session_state.get("auth_tab", "login")
     ui.station('<h1>أهلاً بك في استعارة</h1><p class="sub">أنشئ حساباً لتستعير من جيرانك وتعرض أغراضك. '
                'ويمكنك تصفح الأغراض كضيف بدون حساب.</p>')
-    if st.button("→ تصفّح كضيف", key="back-guest", type="tertiary"):
+    if st.button("تصفّح كضيف", key="back-guest", type="tertiary", icon=":material/arrow_forward:"):
         go("items")
     left, right = st.columns([1, 1], gap="large")
     with left, st.container(key="box-auth"):

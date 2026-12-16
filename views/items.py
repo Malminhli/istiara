@@ -24,7 +24,7 @@ def page():
                 with st.container(horizontal=True):
                     if st.button("أضف غرضاً تعيره", key="teal-add"):
                         go("auth", auth_tab="signup", _toast="لكي تضيف غرضاً، أنشئ حساباً") if u.get("guest") else go("add")
-                    if st.button("لم تجد ما تريد؟", key="ghost-needs"):
+                    if st.button("انشر طلبك", key="ghost-needs"):
                         go("needs")
         with right:
             ui.md(f'<div class="gwrap"><div class="glass"><span class="lbl">{ui.hood_label(hood)} حتى اليوم</span>'
@@ -67,7 +67,7 @@ def page():
 
     if not vis:
         msg = ("لم يعرض أحد غرضاً حتى الآن. أنشئ حساباً وكن أول من يعرض غرضاً لجيرانه." if u.get("guest")
-               else "كن أول من يعرض غرضاً لجيرانه، وادعُ جيرانك من «حسابي»، أو انشر حاجتك في «حاجات الحي».")
+               else "كن أول من يعرض غرضاً لجيرانه، وادعُ جيرانك من «حسابي»، أو انشر طلبك في «طلبات الحي».")
         ui.md(ui.empty("لا توجد أغراض في حيّك حتى الآن", msg, "other"))
         return
     all_orgs = {o["id"] for o in orgs.list_orgs(d)}
@@ -79,8 +79,8 @@ def page():
     items.sort(key=lambda i: (store.busy(d, i["id"]) is not None, store.dist(d, u, i["owner"]) or 0))
     if not items:
         with st.container(key="box-empty"):
-            ui.md('<p class="hint">لا يوجد غرض يطابق بحثك. انشر حاجتك ودع جيرانك يعرضون عليك.</p>')
-            if st.button("انشر حاجتك", type="primary"):
+            ui.md('<p class="hint">لا يوجد غرض يطابق بحثك. انشر طلبك ودع جيرانك يعرضون عليك.</p>')
+            if st.button("انشر طلبك", type="primary"):
                 go("needs")
         return
 

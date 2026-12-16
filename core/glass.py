@@ -62,7 +62,7 @@ CSS = f"""<style>
 /* ---- التصنيفات: حبوب زجاج، والمختار بنفسجي ---- */
 .stApp [class*="st-key-chips"] .stButton [data-testid="stBaseButton-secondary"]{{border-radius:999px!important}}
 
-/* ---- الواجهة البنفسجية: صندوق الأرقام وزر «لم تجد ما تريد؟» زجاج (الثاني أقوى) ---- */
+/* ---- الواجهة البنفسجية: صندوق الأرقام وزر «انشر طلبك» زجاج (الثاني أقوى) ---- */
 .stApp .glass{{background:rgba(255,255,255,.035)!important;background-blend-mode:luminosity;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   box-shadow:inset 0 1px 1px rgba(255,255,255,.1)!important;overflow:hidden}}
 .stApp [class*="st-key-ghost"] .stButton button{{background:rgba(255,255,255,.04)!important;-webkit-backdrop-filter:blur(50px);backdrop-filter:blur(50px);border:0!important;border-radius:999px!important;
@@ -133,6 +133,9 @@ html:not(.lg-seen) .st-key-hero .gwrap{{animation:lg-rise .9s ease-out 1.3s back
   .stApp :is(.glass,[class*="st-key-ghost"] .stButton button,.st-key-navbar,.st-key-topbar){{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
   {CARD}{{transition:none!important}}
 }}
+/* أيقونة «توفير الحي»: خروف (مرسوم بنفس خط الأيقونات، لأن مكتبة الأيقونات ما فيها خروف) */
+.stApp :is(.st-key-sbgo-mizan,.st-key-nav-mizan,.st-key-navon-mizan) [data-testid="stIconMaterial"]{{font-size:0!important;width:22px!important;height:22px!important;flex:none;
+  background:currentColor;-webkit-mask:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%222.9 4 18 18%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.65%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8.6 8.4a2.6 2.6 0 0 1 4-1.9a2.6 2.6 0 0 1 4.3.3a2.6 2.6 0 0 1 3.3 3.4a2.5 2.5 0 0 1-.7 4.5a2.6 2.6 0 0 1-3.8 1.6a2.6 2.6 0 0 1-4.1-.1a2.6 2.6 0 0 1-2.9-1.6%22/%3E%3Cpath d=%22M8.7 9.4C8.2 8.3 7.2 7.8 6.1 8C4.6 8.3 3.7 9.8 3.9 11.6C4.1 13.3 5.1 14.4 6.4 14.3C7.7 14.2 8.6 13 8.6 11.5%22/%3E%3Cpath d=%22M6 8.1L3.7 7.4%22/%3E%3Cpath d=%22M10.8 16.6V19.6M16.6 16.6V19.6%22/%3E%3Ccircle cx=%225.7%22 cy=%2210.9%22 r=%22.6%22 fill=%22%23000%22 stroke=%22none%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%222.9 4 18 18%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.65%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8.6 8.4a2.6 2.6 0 0 1 4-1.9a2.6 2.6 0 0 1 4.3.3a2.6 2.6 0 0 1 3.3 3.4a2.5 2.5 0 0 1-.7 4.5a2.6 2.6 0 0 1-3.8 1.6a2.6 2.6 0 0 1-4.1-.1a2.6 2.6 0 0 1-2.9-1.6%22/%3E%3Cpath d=%22M8.7 9.4C8.2 8.3 7.2 7.8 6.1 8C4.6 8.3 3.7 9.8 3.9 11.6C4.1 13.3 5.1 14.4 6.4 14.3C7.7 14.2 8.6 13 8.6 11.5%22/%3E%3Cpath d=%22M6 8.1L3.7 7.4%22/%3E%3Cpath d=%22M10.8 16.6V19.6M16.6 16.6V19.6%22/%3E%3Ccircle cx=%225.7%22 cy=%2210.9%22 r=%22.6%22 fill=%22%23000%22 stroke=%22none%22/%3E%3C/svg%3E") center/contain no-repeat}}
 </style>"""
 
 JS = """

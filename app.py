@@ -129,7 +129,7 @@ def main():
         celebrate.show_new_badges(d, u)
 
     page = st.session_state.page
-    GUEST_TABS = [("items", "الأغراض"), ("needs", "حاجات الحي"), ("mizan", "توفير الحي")]
+    GUEST_TABS = [("items", "الأغراض"), ("needs", "طلبات الحي"), ("mizan", "توفير الحي")]
     if page == "auth" and guest:
         if sidebar.position() == "side":
             sidebar.render(u, GUEST_TABS, "signup" if st.session_state.get("auth_tab") == "signup" else "login")
@@ -149,7 +149,7 @@ def main():
         if page not in ("items", "item", "needs", "mizan"):  # طلباتي والمحادثات وحسابي تحتاج حساب
             go("auth", auth_tab="login", _toast="هذه الصفحة تحتاج إلى حساب")
     else:
-        TABS = [("items", "الأغراض"), ("needs", "حاجات الحي"), ("mine", "طلباتي"), ("chats", "المحادثات"),
+        TABS = [("items", "الأغراض"), ("needs", "طلبات الحي"), ("mine", "طلباتي"), ("chats", "المحادثات"),
                 ("mizan", "توفير الحي"), ("alerts", "التنبيهات"), ("me", "حسابي")]
         badges = {"chats": store.unread_all(d, u["id"]), "alerts": len(store.notes(d, u))}
         if u.get("simple"):

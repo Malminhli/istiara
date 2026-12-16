@@ -11,7 +11,7 @@ from views.common import need_account
 def page():
     d, u = db(), me()
     hood = store.hood_of(d, u)
-    ui.station(f'<h1>حاجات الحي</h1><p class="sub">اطلب ما تحتاجه من جيرانك دون حرج: اكتب اسم الغرض ولماذا تحتاجه، وسيصل إلى جيرانك في {ui.hood_label(hood)} بدون اسمك. '
+    ui.station(f'<h1>طلبات الحي</h1><p class="sub">اطلب ما تحتاجه من جيرانك دون حرج: اكتب اسم الغرض ولماذا تحتاجه، وسيصل إلى جيرانك في {ui.hood_label(hood)} بدون اسمك. '
                'يرى كل جار المسافة بين بيتك وبيته، ومن كان قريباً وعنده الغرض يعرضه عليك.</p>')
     left, right = st.columns(2, gap="large")
     with left:
@@ -38,7 +38,7 @@ def page():
 
 def post_form(d, u):
     with st.container(key="box-need"):
-        ui.md('<h2 style="font-size:18px!important">انشر حاجتك</h2>')
+        ui.md('<h2 style="font-size:18px!important">انشر طلبك</h2>')
         v = st.session_state.get("nd-v", 0)  # يتغير بعد النشر عشان تفضى الخانات
         name = st.text_input("اسم الغرض الذي تحتاجه", max_chars=50, placeholder="مثلاً: كرسي متحرك، آلة حاسبة علمية، سلم", key=f"nd-name-{v}")
         note = st.text_area("لماذا تحتاجه؟", max_chars=160, placeholder="مثلاً: والدي سيجري عملية ويحتاجه أسبوعين", key=f"nd-note-{v}")

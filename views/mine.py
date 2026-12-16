@@ -114,7 +114,7 @@ def actions(d, u, r, it, o, bor):
             photos = ui.photo_inputs(f"in-{rid}", 2, "الصورة", it["cat"])
             clean = st.checkbox("نظّفت الغرض قبل إرجاعه", key=f"cl-{rid}")
             ans = st.radio(f"لو لم تجد {it['name']} هنا، ماذا كنت ستفعل؟", list(store.ANS), format_func=lambda x: store.ANS[x], index=None, key=f"ans-{rid}")
-            ui.md('<p class="hint">يدخل جوابك في ميزان الأثر، ولا يُحسب الأثر إلا إذا أجبت «سأشتري واحداً». أجب بصدق.</p>')
+            ui.md('<p class="hint">يدخل جوابك في «توفير الحي»، ولا يُحسب الأثر إلا إذا أجبت «سأشتري واحداً». أجب بصدق.</p>')
             err = st.empty()
             with st.container(horizontal=True):
                 go_ = st.button("أظهر رمز الإرجاع", key=f"ret-btn-{rid}", type="primary")
@@ -125,7 +125,7 @@ def actions(d, u, r, it, o, bor):
                 if not photos:
                     err.markdown('<p class="err">صوّر الغرض صورتين قبل الإرجاع.</p>', unsafe_allow_html=True)
                 elif not ans:
-                    err.markdown('<p class="err">أجب عن سؤال الميزان.</p>', unsafe_allow_html=True)
+                    err.markdown('<p class="err">أجب عن سؤال التوفير.</p>', unsafe_allow_html=True)
                 else:
                     r.update({"in": photos, "answer": ans, "clean": clean, "retCode": store.gen_code(), "status": "returning"})
                     st.session_state.pop(f"ret-{rid}", None)
@@ -166,7 +166,7 @@ def actions(d, u, r, it, o, bor):
             ui.md(f'<div class="note bad"><b>رجع متضرراً</b><p>{ui.esc(r.get("cnote") or "سجّل المعير ضرراً بدون ملاحظة.")}</p></div>')
         else:
             ui.md(f'<div class="note fix"><b>رجع سليماً</b><p>رجع {store.fmt_long(r["returnedOn"])}.</p></div>')
-        ui.md(ui.coll(r) + (f'<p class="hint">جوابك في الميزان: {store.ANS[r["answer"]]}</p>' if bor and r.get("answer") else ""))
+        ui.md(ui.coll(r) + (f'<p class="hint">جوابك في «توفير الحي»: {store.ANS[r["answer"]]}</p>' if bor and r.get("answer") else ""))
         if r.get("rb") if bor else r.get("rl"):
             ui.md(f'<p class="hint">قيّمت {ui.esc(o["name"])}. شكراً.</p>')
         else:

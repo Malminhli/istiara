@@ -3,6 +3,7 @@
 البيانات تنحفظ في قاعدة بيانات Postgres إذا فيه رابط (DATABASE_URL في أسرار Streamlit)،
 وإذا ما فيه (مثلاً وأنت تشغّله على جهازك) تنحفظ في ملف data/db.json.
 """
+import functools
 import hashlib
 import json
 import threading
@@ -182,6 +183,30 @@ def load() -> dict:
     data = empty()
     save(data)
     return data
+
+
+def version():
+    """رقم نسخة البيانات، رخيص: من ذاكرة السيرفر إذا جديدة، وإلا سؤال صغير لقاعدة البيانات (الرقم بس، مو البيانات).
+    نستخدمه عشان الصفحة تتحدث لحالها لما أحد يضيف غرض أو يرسل طلب."""
+    if _DB["url"]:
+        with _LOCK:
+            ver, at = _CACHE["ver"], _CACHE["at"]
+        if ver is not None and time.monotonic() - at <= CACHE_SECONDS:
+            return ver
+        import sqlalchemy as sa
+        eng, (state, _) = _sql()
+        with eng.begin() as c:
+            v = c.execute(sa.select(state.c.version).where(state.c.id == 1)).scalar()
+        if v != ver:
+            forget_cache()  # تغيّرت من مكان ثاني: التحميل الجاي يجيب الجديد
+        else:
+            with _LOCK:
+                _CACHE["at"] = time.monotonic()
+        return v
+    try:
+        return DB_PATH.stat().st_mtime_ns
+    except OSError:
+        return 0
 
 
 def save(db: dict) -> None:
@@ -371,10 +396,41 @@ def late(r) -> int:
     return diff(today().isoformat(), r["due"]) if r["status"] == "active" else 0
 
 
+def _norm_hood(h) -> str:
+    """نوحّد كتابة اسم الحي: بدون «حي» في أوله، والهمزات والتاء المربوطة والألف المقصورة بشكل واحد."""
+    h = re.sub(r"\s+", " ", str(h or "")).strip()
+    h = re.sub(r"^حي\s+", "", h)
+    return h.translate(str.maketrans("أإآةى", "اااهي"))
+
+
+@functools.lru_cache(maxsize=4096)
+def _hood_at(lat, lon):
+    from core import maps  # هنا مو فوق: maps يستورد folium، وما نحتاجه إلا هنا
+    return maps.which_hood(lat, lon)
+
+
+def area_of(db, u) -> str:
+    """الحي الرسمي للشخص: من حدود أحياء المدينة حسب موقع بيته (أو النقطة اللي اختارها الضيف).
+    إذا الموقع برا الحدود أو ما فيه موقع، ناخذ اسم الحي اللي كتبه."""
+    loc = (u or {}).get("loc")
+    if loc:
+        h = _hood_at(round(loc[0], 5), round(loc[1], 5))
+        if h:
+            return _norm_hood(h)
+    return _norm_hood((u or {}).get("hood"))
+
+
 def same_hood(db, me, other_id):
-    """جارك = ساكن حولك بمسافة RADIUS أو أقل. والضيف نحسب له من وسط الحي اللي اختاره."""
+    """جارك = ساكن في نفس حيّك (حسب حدود الأحياء). الضيف حيّه هو الحي اللي اختاره.
+    حسابات العرض التجريبية تظهر للكل. وإذا ما عرفنا حي أحد الطرفين، نرجع للمسافة (RADIUS)."""
     if other_id == me.get("id"):
         return True
+    o = user(db, other_id)
+    if o.get("demo"):
+        return True
+    a, b = area_of(db, me), area_of(db, o)
+    if a and b:
+        return a == b
     m = dist(db, me, other_id)
     return m is not None and m <= RADIUS
 

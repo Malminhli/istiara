@@ -12,3 +12,5 @@ toolbarMode = "minimal"
 
 [server]
 maxUploadSize = 10
+# صور الأغراض التجريبية تنخدم كملفات (static/) بدل ما تنرسل مع كل ضغطة، والمتصفح يحفظها
+enableStaticServing = true

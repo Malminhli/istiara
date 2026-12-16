@@ -21,8 +21,8 @@ CAT_ICON = {
 }
 
 NAV_ICON = {
-    "items": "grid_view", "needs": "campaign", "mine": "sync_alt", "chats": "forum",
-    "mizan": "balance", "alerts": "notifications", "me": "account_circle",
+    "items": "grid_view", "needs": "volunteer_activism", "mine": "sync_alt", "chats": "forum",
+    "mizan": "savings", "alerts": "notifications", "me": "account_circle",
 }
 
 

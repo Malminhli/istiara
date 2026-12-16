@@ -51,6 +51,9 @@ def _inside(lat, lon, ring):
 
 def which_hood(lat, lon):
     for d in districts():
+        a, b, c, e = d["bbox"]
+        if not (a <= lat <= c and b <= lon <= e):  # فحص سريع بالمستطيل قبل الحساب الدقيق
+            continue
         if d["name"] != HARAM and any(_inside(lat, lon, r) for r in d["rings"]):
             return d["name"]
     return None

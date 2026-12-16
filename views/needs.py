@@ -11,7 +11,7 @@ from views.common import need_account
 def page():
     d, u = db(), me()
     hood = store.hood_of(d, u)
-    ui.station(f'<h1>اطلب بدون حرج</h1><p class="sub">اكتب اسم الغرض الذي تحتاجه ولماذا تحتاجه، وسيصل إلى جيرانك في {ui.hood_label(hood)} وحوله بدون اسمك. '
+    ui.station(f'<h1>حاجات الحي</h1><p class="sub">اطلب ما تحتاجه من جيرانك دون حرج: اكتب اسم الغرض ولماذا تحتاجه، وسيصل إلى جيرانك في {ui.hood_label(hood)} بدون اسمك. '
                'يرى كل جار المسافة بين بيتك وبيته، ومن كان قريباً وعنده الغرض يعرضه عليك.</p>')
     left, right = st.columns(2, gap="large")
     with left:

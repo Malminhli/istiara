@@ -58,9 +58,9 @@ def leaders(d, u):
     rows = rewards.ranking(d, u)
     top = rows[:rewards.TOP_N]
     with st.container(key="box-leaders"):
-        ui.md(ui.section("أفضل الجيران", hint="أكثر الجيران حولك عطاءً والتزاماً. نعرض الاسم فقط، بدون رقم البيت أو موقعه."))
+        ui.md(ui.section("أفضل الجيران", hint="أكثر جيران حيّك عطاءً والتزاماً. نعرض الاسم فقط، بدون رقم البيت أو موقعه."))
         if not top:
-            ui.md('<p class="hint">لا توجد نقاط حولك حتى الآن. أول جار يعرض غرضاً يتصدر القائمة.</p>')
+            ui.md('<p class="hint">لا توجد نقاط في حيّك حتى الآن. أول جار يعرض غرضاً يتصدر القائمة.</p>')
         else:
             body = "".join(leader_row(r, r["id"] == u.get("id"), store.user(d, r["id"])) for r in top)
             ui.md('<div class="tbl"><table><thead><tr><th style="width:48px">#</th><th>الجار</th><th>أعلى وسام</th>'

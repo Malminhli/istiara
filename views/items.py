@@ -17,7 +17,7 @@ def page():
     with st.container(key="hero"):
         left, right = st.columns([1.25, 1], gap="large", vertical_alignment="center")
         with left:
-            where = f"أغراض جيرانك في {ui.hood_label(hood)} وحوله، والأقرب إليك أولاً"
+            where = f"أغراض جيرانك في {ui.hood_label(hood)}، والأقرب إليك أولاً"
             ui.md(f'<h1>{glass.words("ماذا تحتاج أن تستعير اليوم؟")}</h1><p class="sub">{where}. استعر الغرض بضعة أيام ثم أرجعه، '
                   'بدلاً من شراء نسخة تستخدمها مرة في السنة.</p>')
             if not u.get("simple"):
@@ -67,8 +67,8 @@ def page():
 
     if not vis:
         msg = ("لم يعرض أحد غرضاً حتى الآن. أنشئ حساباً وكن أول من يعرض غرضاً لجيرانه." if u.get("guest")
-               else "كن أول من يعرض غرضاً لجيرانه، وادعُ جيرانك من «حسابي»، أو انشر حاجتك في «اطلب بدون حرج».")
-        ui.md(ui.empty("لا توجد أغراض حولك حتى الآن", msg, "other"))
+               else "كن أول من يعرض غرضاً لجيرانه، وادعُ جيرانك من «حسابي»، أو انشر حاجتك في «حاجات الحي».")
+        ui.md(ui.empty("لا توجد أغراض في حيّك حتى الآن", msg, "other"))
         return
     all_orgs = {o["id"] for o in orgs.list_orgs(d)}
     official = {o["id"] for o in orgs.list_orgs(d) if orgs.is_official(o)}
@@ -80,7 +80,7 @@ def page():
     if not items:
         with st.container(key="box-empty"):
             ui.md('<p class="hint">لا يوجد غرض يطابق بحثك. انشر حاجتك ودع جيرانك يعرضون عليك.</p>')
-            if st.button("اطلب بدون حرج", type="primary"):
+            if st.button("انشر حاجتك", type="primary"):
                 go("needs")
         return
 

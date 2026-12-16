@@ -48,8 +48,10 @@ if demo.ensure(d):  # حسابات وأغراض العرض التجريبية (�
 
 # نرجّع المستخدم لحسابه إذا حدّث الصفحة: رمز الجلسة محفوظ في كوكي بالمتصفح.
 # Streamlit Cloud ما يوصّل الكوكيز للبايثون، فنقراها بجافاسكربت من المتصفح نفسه (أول مرة بس في كل جلسة).
+INJECTED = False  # CSS الموقع ينحط مرة وحدة في كل تشغيل (كان ينحط مرتين في أول زيارة، فيثقل المتصفح)
 if "uid" not in st.session_state and "_cookie" not in st.session_state and "_ck_read" not in st.session_state:
     ui.inject()
+    INJECTED = True
     front_scripts()
     with st.container(key="cookiejar"):
         token = streamlit_js_eval(js_expressions=READ_COOKIE, key="ck-read")
@@ -69,14 +71,30 @@ if "page" not in st.session_state or is_history_nav():
 restore_guest_area()  # الضيف اللي اختار حيّه قبل، ينحفظ اختياره في الرابط
 
 
+LIVE_PAGES = {"items", "item", "needs", "mine", "chats", "mizan", "alerts"}  # مو صفحات النماذج (إضافة غرض، حسابي)
+
+
+@st.fragment(run_every=4)
+def live_updates():
+    """كل 4 ثوانٍ: إذا تغيّرت البيانات (أحد أضاف غرض، أو طلب، أو أرسل رسالة)، نعيد رسم الصفحة فيظهر الجديد بدون تحديث يدوي."""
+    if st.session_state.get("_in_run") or "_seen_ver" not in st.session_state:
+        return  # أثناء رسم الصفحة كاملة ما نفحص (نفحص بس في الدورات الصغيرة كل 4 ثوانٍ)
+    if store.version() != st.session_state["_seen_ver"]:
+        st.rerun(scope="app")
+
+
 def main():
     u = me()
     guest = bool(u.get("guest"))
     no_home = not guest and not u.get("loc")
     no_area = guest and not u.get("loc")  # ضيف لسه ما اختار حيّه
-    ui.inject(simple=bool(not guest and u.get("simple")))
+    if not INJECTED:
+        ui.inject(simple=bool(not guest and u.get("simple")))
+    elif not guest and u.get("simple"):
+        st.markdown(ui.SIMPLE_CSS, unsafe_allow_html=True)
     sidebar.inject()
-    front_scripts()
+    if not INJECTED:
+        front_scripts()
     cookie_script()
 
     # ---------- الشريط العلوي ----------
@@ -111,7 +129,7 @@ def main():
         celebrate.show_new_badges(d, u)
 
     page = st.session_state.page
-    GUEST_TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mizan", "الميزان")]
+    GUEST_TABS = [("items", "الأغراض"), ("needs", "حاجات الحي"), ("mizan", "توفير الحي")]
     if page == "auth" and guest:
         if sidebar.position() == "side":
             sidebar.render(u, GUEST_TABS, "signup" if st.session_state.get("auth_tab") == "signup" else "login")
@@ -131,8 +149,8 @@ def main():
         if page not in ("items", "item", "needs", "mizan"):  # طلباتي والمحادثات وحسابي تحتاج حساب
             go("auth", auth_tab="login", _toast="هذه الصفحة تحتاج إلى حساب")
     else:
-        TABS = [("items", "الأغراض"), ("needs", "اطلب بدون حرج"), ("mine", "طلباتي"), ("chats", "المحادثات"),
-                ("mizan", "الميزان"), ("alerts", "التنبيهات"), ("me", "حسابي")]
+        TABS = [("items", "الأغراض"), ("needs", "حاجات الحي"), ("mine", "طلباتي"), ("chats", "المحادثات"),
+                ("mizan", "توفير الحي"), ("alerts", "التنبيهات"), ("me", "حسابي")]
         badges = {"chats": store.unread_all(d, u["id"]), "alerts": len(store.notes(d, u))}
         if u.get("simple"):
             TABS = [t for t in TABS if t[0] in ("items", "mine", "chats", "me")]
@@ -152,13 +170,19 @@ def main():
     # حاوية باسم الصفحة: لما تتغير الصفحة تنرسم من جديد، فتدخل بحركة (CSS في ui.py)
     with st.container(key=f"page-{page}"):
         VIEWS.get(page, items.page)()
+    if page in LIVE_PAGES:
+        live_updates()
     ui.md('<p class="foot">استعارة · منصة لتبادل الأغراض بين جيران المدينة المنورة · فريق SoildX · حدود الأحياء من بيانات مفتوحة · الإصدار 1.0<br>'
           '<b>مبني ببايثون (Built in Python):</b> كل مميزات الموقع · <b>نموذج فقط (Prototype only):</b> دفع قيمة الضمان إلكترونياً، وتنبيهات الجوال خارج الموقع</p>')
 
 
+st.session_state["_in_run"] = True
 try:
     main()
+    st.session_state["_seen_ver"] = store.version()  # آخر نسخة شافها هالمستخدم، بعد أي حفظ في هالدورة (للتحديث التلقائي)
     sync_url()  # الرابط مرة وحدة في آخر الدورة: صفحة جديدة = خطوة جديدة في تاريخ المتصفح (زر الرجوع)
 except store.Conflict:
     st.session_state["_toast"] = "حدّث جارٌ آخر البيانات في اللحظة نفسها، فلم يُحفظ آخر تغيير. حاول مرة أخرى."
     st.rerun()
+finally:
+    st.session_state["_in_run"] = False

@@ -70,8 +70,6 @@ CSS = f"""<style>
 @media (hover:hover){{.stApp [class*="st-key-ghost"] .stButton button:hover{{background:rgba(255,255,255,.1)!important}}}}
 .stApp [class*="st-key-teal"] .stButton button{{border-radius:999px!important}}
 
-/* ---- القائمة الجانبية ---- */
-.stApp .st-key-sbnav{{-webkit-backdrop-filter:blur(22px) saturate(170%)!important;backdrop-filter:blur(22px) saturate(170%)!important}}
 
 /* ---- الحركة: العنوان يطلع من الضبابية كلمة كلمة، وبعده الوصف والأزرار والأرقام (مرة وحدة في الزيارة) ---- */
 @keyframes lg-word{{0%{{filter:blur(10px);opacity:0;transform:translateY(.55em)}}50%{{filter:blur(5px);opacity:.5;transform:translateY(-.06em)}}100%{{filter:blur(0);opacity:1;transform:none}}}}
@@ -112,33 +110,29 @@ html:not(.lg-seen) .st-key-hero .gwrap{{animation:lg-rise .9s ease-out 1.3s back
 {D} {INPUTS}{{background:rgba(255,255,255,.06)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.18)!important}}
 /* الواجهة البنفسجية: بقعة ضوء ورا صندوق الأرقام، والصندوق زجاج أوضح */
 .stApp .gwrap::before{{content:"";position:absolute;z-index:0;width:72%;aspect-ratio:1;inset-inline-start:-6%;top:-38%;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(87,227,216,.5),rgba(87,227,216,.14) 60%,transparent);will-change:transform;animation:lg-orb 14s ease-in-out infinite}}
+  background:radial-gradient(closest-side,rgba(87,227,216,.5),rgba(87,227,216,.14) 60%,transparent);}}
 .stApp .gwrap::after{{content:"";position:absolute;z-index:0;width:46%;aspect-ratio:1;inset-inline-end:2%;bottom:-36%;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(255,140,214,.45),rgba(255,140,214,.12) 60%,transparent);will-change:transform;animation:lg-orb 18s ease-in-out -6s infinite reverse}}
-@keyframes lg-orb{{0%,100%{{transform:translate(0,0)}}50%{{transform:translate(18px,14px) scale(1.08)}}}}
+  background:radial-gradient(closest-side,rgba(255,140,214,.45),rgba(255,140,214,.12) 60%,transparent);}}
 .stApp .glass{{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(30,10,92,.34)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important;
   box-shadow:0 20px 40px -20px rgba(16,6,48,.55),inset 0 1px 1px rgba(255,255,255,.35)!important}}
 .stApp .glass::after{{background:linear-gradient(180deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.3) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.3) 80%,rgba(255,255,255,.7) 100%)!important}}
 .stApp [class*="st-key-ghost"] .stButton button{{background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important}}
-@media (prefers-reduced-motion:reduce){{.stApp .gwrap::before,.stApp .gwrap::after{{animation:none}}}}
-/* ===== الليلي: نفس تفاعل الفاتح، نقاط خفيفة تنوّر حول الماوس ===== */
+/* ===== الليلي: الضوء القديم (10 ديسمبر): هالة بنفسجية ناعمة تلحق الماوس، بدون أي نقاط أو خلفية جديدة ===== */
 #lg-dk{{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;display:none}}
 {D} #lg-dk{{display:block}}
-#lg-dk i{{position:absolute;display:block;pointer-events:none}}
-#lg-dk .d{{inset:0;background:radial-gradient(circle at 1.5px 1.5px,rgba(214,204,255,.14) 1.1px,transparent 1.6px) 0 0/22px 22px;
-  -webkit-mask:radial-gradient(120% 90% at 50% 0%,#000 30%,rgba(0,0,0,.55) 75%,rgba(0,0,0,.4));mask:radial-gradient(120% 90% at 50% 0%,#000 30%,rgba(0,0,0,.55) 75%,rgba(0,0,0,.4))}}
-#lg-dk .s{{left:0;top:0;width:360px;height:360px;opacity:0;background:radial-gradient(closest-side,rgba(87,227,216,.12),transparent);
-  transition:opacity .22s cubic-bezier(.2,.8,.2,1),transform .22s cubic-bezier(.2,.8,.2,1);transform:translate3d(calc(var(--px,-999px) - 180px),calc(var(--py,-999px) - 180px),0);
-  -webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent)}}
-#lg-dk .si{{left:0;top:0;width:100vw;height:100vh;transition:transform .22s cubic-bezier(.2,.8,.2,1);
-  transform:translate3d(calc(180px - var(--px,-999px)),calc(180px - var(--py,-999px)),0);
-  background:radial-gradient(circle at 1.5px 1.5px,rgba(150,245,236,.85) 1.1px,transparent 1.6px) 0 0/22px 22px}}
-#lg-dk.lit .s{{opacity:1}}
-@media (max-width:640px){{#lg-dk .d,#lg-dk .si{{background-size:20px 20px}}#lg-dk .s{{width:260px;height:260px;transform:translate3d(calc(var(--px,-999px) - 130px),calc(var(--py,-999px) - 130px),0)}}
-  #lg-dk .si{{transform:translate3d(calc(130px - var(--px,-999px)),calc(130px - var(--py,-999px)),0)}}}}
-@media (prefers-reduced-motion:reduce){{#lg-dk .s{{display:none}}}}
-/* البطاقات الداكنة أقل شفافية شوي عشان النقاط ما تبين ورا الكلام */
-{D} :is({CARD},{PANEL}){{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03)),rgba(16,12,36,.74)!important}}
+#lg-dk .glow{{position:absolute;left:0;top:0;width:560px;height:560px;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(closest-side,#9b7bff,transparent);
+  translate:calc(var(--gx,-999px) - 280px) calc(var(--gy,-999px) - 280px);transition:opacity .8s ease,translate .5s cubic-bezier(.2,.7,.2,1);will-change:translate}}
+#lg-dk.lit .glow{{opacity:.2}}
+@media (max-width:640px){{#lg-dk .glow{{width:360px;height:360px;translate:calc(var(--gx,-999px) - 180px) calc(var(--gy,-999px) - 180px)}}}}
+@media (prefers-reduced-motion:reduce){{#lg-dk .glow{{display:none}}}}
+@media print{{#lg-dk{{display:none}}}}
+/* ===== الخفة: الجوال والأجهزة اللمسية بدون حركة خلفية مستمرة وبدون ضبابية (أثقل شي على المعالج) ===== */
+@media (max-width:900px),(pointer:coarse){{
+  #ist-bgl .a-blob,#ist-bgopt *,#ist-bgopt *::before,#ist-bgopt *::after{{animation:none!important}}
+  .stApp :is(.glass,[class*="st-key-ghost"] .stButton button,.st-key-navbar,.st-key-topbar){{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+  {CARD}{{transition:none!important}}
+}}
 </style>"""
 
 JS = """
@@ -161,16 +155,15 @@ JS = """
   var d = document, el = d.getElementById('lg-dk');
   if (!el) {
     el = d.createElement('div'); el.id = 'lg-dk'; el.setAttribute('aria-hidden', 'true');
-    var a = d.createElement('i'); a.className = 'd'; el.appendChild(a);
-    var s = d.createElement('i'); s.className = 's'; var si = d.createElement('i'); si.className = 'si'; s.appendChild(si); el.appendChild(s);
+    var g = d.createElement('div'); g.className = 'glow'; el.appendChild(g);
     d.body.appendChild(el);
   }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var px = -999, py = -999, lit = false, raf = 0, off = 0;
-  function flush() { raf = 0; el.style.setProperty('--px', px + 'px'); el.style.setProperty('--py', py + 'px'); el.classList.toggle('lit', lit); }
+  var gx = -999, gy = -999, lit = false, raf = 0, off = 0;
+  function flush() { raf = 0; el.style.setProperty('--gx', gx + 'px'); el.style.setProperty('--gy', gy + 'px'); el.classList.toggle('lit', lit); }
   function q() { if (!raf) raf = requestAnimationFrame(flush); }
   function rest(ms) { clearTimeout(off); off = setTimeout(function () { lit = false; q(); }, ms); }
-  function onp(e) { px = Math.round(e.clientX); py = Math.round(e.clientY); lit = true; q(); if (e.pointerType !== 'mouse') rest(1600); }
+  function onp(e) { gx = Math.round(e.clientX); gy = Math.round(e.clientY); lit = true; q(); if (e.pointerType !== 'mouse') rest(1400); }
   addEventListener('pointermove', onp, { passive: true });
   addEventListener('pointerdown', onp, { passive: true });
   d.documentElement.addEventListener('mouseleave', function () { rest(0); });

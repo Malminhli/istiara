@@ -24,8 +24,8 @@ STATES = ("auto", "hidden", "rail", "wide")
 PHONE = 900             # أقل من هالعرض: جوال (القائمة الكبيرة تطلع فوق الصفحة)
 
 ICON = {
-    "items": "grid_view", "needs": "campaign", "mine": "sync_alt", "chats": "forum",
-    "mizan": "balance", "alerts": "notifications", "me": "person",
+    "items": "grid_view", "needs": "volunteer_activism", "mine": "sync_alt", "chats": "forum",
+    "mizan": "savings", "alerts": "notifications", "me": "person",
 }
 
 

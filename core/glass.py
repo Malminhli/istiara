@@ -32,10 +32,10 @@ CSS = f"""<style>
 :is({CARD},{PANEL}){{background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(255,255,255,.5))!important;-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
   border:0!important;box-shadow:0 1px 1px rgba(31,16,77,.04),0 14px 34px -20px rgba(42,19,97,.32),inset 0 1px 1px rgba(255,255,255,.9)!important;
   transition:transform .45s var(--lg-ease),box-shadow .45s var(--lg-ease)!important}}
-@media (hover:hover){{{CARD}:hover:not(:active){{transform:translateY(-3px)!important;box-shadow:0 2px 2px rgba(31,16,77,.04),0 24px 44px -22px rgba(42,19,97,.42),inset 0 1px 1px rgba(255,255,255,.95)!important}}}}
+@media (hover:hover){{{CARD}:hover:not(:active){{transform:translateY(-3px)!important;translate:none!important}}}}
 {D} :is({CARD},{PANEL}){{background:rgba(255,255,255,.035)!important;background-blend-mode:luminosity;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
   box-shadow:4px 4px 4px rgba(0,0,0,.05),0 18px 40px -24px rgba(0,0,0,.8),inset 0 1px 1px rgba(255,255,255,.1)!important}}
-@media (hover:hover){{{D} {CARD}:hover:not(:active){{background:rgba(255,255,255,.055)!important;box-shadow:4px 4px 4px rgba(0,0,0,.05),0 26px 48px -24px rgba(0,0,0,.9),inset 0 1px 1px rgba(255,255,255,.16)!important}}}}
+
 
 /* ---- الخانات ---- */
 {INPUTS}{{background:rgba(255,255,255,.62)!important;-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);
@@ -55,6 +55,9 @@ CSS = f"""<style>
 {D} .stApp .stButton [data-testid="stBaseButton-secondary"],{D} .stApp .stLinkButton a,{D} .stApp .stFormSubmitButton [data-testid="stBaseButton-secondaryFormSubmit"],{D} .stApp [data-testid="stPopover"] [data-testid="stBaseButton-secondary"]{{
   background:rgba(255,255,255,.04)!important;background-blend-mode:luminosity;border-color:rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.14),inset 0 -1px 1px rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.3)!important}}
 @media (hover:hover){{{D} .stApp .stButton [data-testid="stBaseButton-secondary"]:hover,{D} .stApp .stLinkButton a:hover{{background:rgba(255,255,255,.08)!important}}}}
+
+/* الزر الشفاف اللي فوق كل بطاقة (يفتحها): بدون زجاج، وإلا يلغي ضبابية البطاقة تحته */
+.stApp [class*="st-key-open-"] .stButton button{{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important;box-shadow:none!important;transition:none!important}}
 
 /* ---- التصنيفات: حبوب زجاج، والمختار بنفسجي ---- */
 .stApp [class*="st-key-chips"] .stButton [data-testid="stBaseButton-secondary"]{{border-radius:999px!important}}
@@ -90,6 +93,44 @@ html{{scroll-behavior:smooth}}
 @media (prefers-reduced-motion:reduce){{
   html:not(.lg-seen) .st-key-hero :is(h1 .w,.sub,[class*="st-key-teal"],[class*="st-key-ghost"],.gwrap),.stApp .station .in,{CARD}{{animation:none!important}}
   {CARD}{{transition:none!important}}html{{scroll-behavior:auto}}}}
+
+/* ===== أقوى: ألوان ورا الزجاج عشان يبين، وشفافية وحافة أوضح ===== */
+/* بقع الخلفية في الفاتح: ألوان أغمق وأكبر (بنفسجي، فيروزي، وردي خفيف) */
+#ist-bgl .a1{{background:radial-gradient(closest-side,rgba(110,72,224,.62),rgba(110,72,224,.24) 55%,rgba(110,72,224,0))!important}}
+#ist-bgl .a2{{background:radial-gradient(closest-side,rgba(40,206,192,.6),rgba(40,206,192,.22) 55%,rgba(40,206,192,0))!important}}
+#ist-bgl .a3{{background:radial-gradient(closest-side,rgba(236,120,200,.42),rgba(236,120,200,.16) 55%,rgba(236,120,200,0))!important}}
+#ist-bgl .a-dots{{opacity:.5}}
+/* إضاءة النقاط حول الماوس تبين حادة من ورا الزجاج، فنطفيها */
+#ist-bgl .a-spot{{display:none!important}}
+/* البطاقات والصناديق: زجاج حقيقي */
+:is({CARD},{PANEL}){{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.26))!important;
+  -webkit-backdrop-filter:blur(26px) saturate(190%)!important;backdrop-filter:blur(26px) saturate(190%)!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.55),0 18px 40px -22px rgba(52,24,140,.45),inset 0 1px 2px rgba(255,255,255,1),inset 0 -12px 24px -18px rgba(124,92,240,.25)!important}}
+:is({CARD},{PANEL})::after{{padding:1.6px!important}}
+{CARD}:hover{{box-shadow:0 0 0 1px rgba(255,255,255,.55),0 18px 40px -22px rgba(52,24,140,.45),inset 0 1px 2px rgba(255,255,255,1),inset 0 -12px 24px -18px rgba(124,92,240,.25)!important}}
+{D} {CARD}:hover{{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 22px 44px -24px rgba(0,0,0,.85),inset 0 1px 1px rgba(255,255,255,.22)!important}}
+{D} :is({CARD},{PANEL}){{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;
+  -webkit-backdrop-filter:blur(22px) saturate(150%)!important;backdrop-filter:blur(22px) saturate(150%)!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 22px 44px -24px rgba(0,0,0,.85),inset 0 1px 1px rgba(255,255,255,.22)!important}}
+{D}{{--lg-edge:linear-gradient(180deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,.2) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.16) 80%,rgba(255,255,255,.45) 100%)!important}}
+/* صورة البطاقة: نخليها شفافة شوي بعد عشان الزجاج يبين حولها */
+{CARD} .pic{{background:rgba(255,255,255,.35)!important}}
+{D} {CARD} .pic{{background:rgba(255,255,255,.04)!important}}
+/* الخانات */
+{INPUTS}{{background:rgba(255,255,255,.42)!important;-webkit-backdrop-filter:blur(18px) saturate(190%)!important;backdrop-filter:blur(18px) saturate(190%)!important;
+  border-color:rgba(255,255,255,.7)!important;box-shadow:inset 0 1px 2px rgba(255,255,255,1),0 6px 16px -10px rgba(52,24,140,.35)!important}}
+{D} {INPUTS}{{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.18)!important}}
+/* الواجهة البنفسجية: بقعة ضوء ورا صندوق الأرقام، والصندوق زجاج أوضح */
+.stApp .gwrap::before{{content:"";position:absolute;z-index:0;width:72%;aspect-ratio:1;inset-inline-start:-6%;top:-38%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(87,227,216,.5),rgba(87,227,216,.14) 60%,transparent);filter:blur(6px);animation:lg-orb 14s ease-in-out infinite}}
+.stApp .gwrap::after{{content:"";position:absolute;z-index:0;width:46%;aspect-ratio:1;inset-inline-end:2%;bottom:-36%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,140,214,.45),rgba(255,140,214,.12) 60%,transparent);filter:blur(6px);animation:lg-orb 18s ease-in-out -6s infinite reverse}}
+@keyframes lg-orb{{0%,100%{{transform:translate(0,0)}}50%{{transform:translate(18px,14px) scale(1.08)}}}}
+.stApp .glass{{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(30,10,92,.34)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important;
+  box-shadow:0 20px 40px -20px rgba(16,6,48,.55),inset 0 1px 1px rgba(255,255,255,.35)!important}}
+.stApp .glass::after{{background:linear-gradient(180deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.3) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.3) 80%,rgba(255,255,255,.7) 100%)!important}}
+.stApp [class*="st-key-ghost"] .stButton button{{background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important}}
+@media (prefers-reduced-motion:reduce){{.stApp .gwrap::before,.stApp .gwrap::after{{animation:none}}}}
 </style>"""
 
 JS = """

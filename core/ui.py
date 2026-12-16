@@ -622,13 +622,14 @@ REVEAL_JS = """
 def inject(simple=False):
     st.markdown(CSS, unsafe_allow_html=True)
     # داخل الدالة عشان ما يصير استيراد دائري (هالوحدات تستورد ui)
-    from core import avatars, bgopt_dark, bgopt_light, calm, theme
+    from core import avatars, bgopt_dark, bgopt_light, calm, glass, theme
     theme.inject()
     # الخلفية: «شبكة ناعمة» في الفاتح، و«أشكال زجاجية» في الداكن (كل وحدة تختفي في الوضع الثاني)
     bgopt_light.inject("A")
     bgopt_dark.inject("c")
     avatars.inject()
     calm.inject()  # النسخة 1.0: أقل زحمة ومساحات أوسع
+    glass.inject()  # الزجاج السائل والحركة الناعمة (آخر شي عشان يغلب)
     # زر «إلى الأعلى» وظل الشريط بعد النزول: سكربت واحد للصفحة كلها، وما ياخذ مكان
     st.html(f"<script>{REVEAL_JS}</script>", unsafe_allow_javascript=True)
     if simple:

@@ -52,7 +52,7 @@ STATUS = {
     "returning": "بانتظار تأكيد الإرجاع", "returned": "أُرجع", "rejected": "اعتذار",
     "cancelled": "ملغى", "lost": "لم يُرجع",
 }
-RADIUS = 3000  # المتر: تشوف أغراض وحاجات اللي ساكنين حولك بهالمسافة
+RADIUS = 3000  # قديم: كان الجار = اللي ساكن حولك 3 كم. الحين الجار = اللي ساكن في نفس حيّك بالضبط (same_hood)، والرقم باقي لملفات المراجعة
 SESSION_DAYS = 30
 GUEST = {"id": "", "name": "ضيف", "g": "x", "guest": True, "hood": None, "loc": None}
 
@@ -324,9 +324,11 @@ def loc_of(db, viewer, uid):
 
 
 def hood_of(db, viewer, uid=None):
-    """اسم حي المستخدم (أو الشخص اللي رقمه uid)."""
+    """اسم حي المستخدم (أو الشخص اللي رقمه uid): نفس الحي اللي نفرز عليه الأغراض، عشان المعروض والفرز ما يختلفون."""
     u = viewer if uid is None else user(db, uid)
-    return (u or {}).get("hood") or ""
+    if (u or {}).get("demo"):
+        return (u or {}).get("hood") or ""
+    return area_name(u)
 
 
 def my_loc(db, viewer):
@@ -405,34 +407,55 @@ def _norm_hood(h) -> str:
 
 @functools.lru_cache(maxsize=4096)
 def _hood_at(lat, lon):
+    """اسم الحي الرسمي للنقطة: الحي اللي داخل حدوده، وإذا النقطة برا كل الحدود فأقرب حي لها (لين 4 كم)."""
     from core import maps  # هنا مو فوق: maps يستورد folium، وما نحتاجه إلا هنا
-    return maps.which_hood(lat, lon)
+    h = maps.which_hood(lat, lon)
+    if h:
+        return h
+    best, bm = None, 4000
+    for dd in maps.districts():
+        if dd["name"] == maps.HARAM:
+            continue
+        m = meters((lat, lon), dd["label"])
+        if m < bm:
+            best, bm = dd["name"], m
+    return best
 
 
-def area_of(db, u) -> str:
-    """الحي الرسمي للشخص: من حدود أحياء المدينة حسب موقع بيته (أو النقطة اللي اختارها الضيف).
-    إذا الموقع برا الحدود أو ما فيه موقع، ناخذ اسم الحي اللي كتبه."""
-    loc = (u or {}).get("loc")
+@functools.lru_cache(maxsize=1)
+def _official_names():
+    from core import maps
+    return {_norm_hood(n): n for n in maps.names()}
+
+
+def area_name(u) -> str:
+    """اسم حي الشخص الرسمي (للعرض والمقارنة). الضيف: الحي اللي اختاره من القائمة.
+    المسجّل: من حدود الأحياء حسب موقع بيته. وإذا ما فيه موقع: الاسم اللي كتبه."""
+    u = u or {}
+    if u.get("guest") and _norm_hood(u.get("hood")) in _official_names():
+        return _official_names()[_norm_hood(u.get("hood"))]
+    loc = u.get("loc")
     if loc:
         h = _hood_at(round(loc[0], 5), round(loc[1], 5))
         if h:
-            return _norm_hood(h)
-    return _norm_hood((u or {}).get("hood"))
+            return h
+    return str(u.get("hood") or "").strip()
+
+
+def area_of(db, u) -> str:
+    return _norm_hood(area_name(u))
 
 
 def same_hood(db, me, other_id):
-    """جارك = ساكن في نفس حيّك (حسب حدود الأحياء). الضيف حيّه هو الحي اللي اختاره.
-    حسابات العرض التجريبية تظهر للكل. وإذا ما عرفنا حي أحد الطرفين، نرجع للمسافة (RADIUS)."""
+    """جارك = ساكن في نفس حيّك بالضبط (حسب حدود الأحياء). حسابات العرض التجريبية تظهر للكل.
+    إذا ما قدرنا نعرف حي أحد الطرفين، ما نعرض (بدل ما نعرض أغراض من أحياء ثانية)."""
     if other_id == me.get("id"):
         return True
     o = user(db, other_id)
     if o.get("demo"):
         return True
     a, b = area_of(db, me), area_of(db, o)
-    if a and b:
-        return a == b
-    m = dist(db, me, other_id)
-    return m is not None and m <= RADIUS
+    return bool(a) and a == b
 
 
 def can_see(db, me, it) -> bool:

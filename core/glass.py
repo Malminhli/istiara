@@ -133,6 +133,9 @@ html:not(.lg-seen) .st-key-hero .gwrap{{animation:lg-rise .9s ease-out 1.3s back
   .stApp :is(.glass,[class*="st-key-ghost"] .stButton button,.st-key-navbar,.st-key-topbar){{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
   {CARD}{{transition:none!important}}
 }}
+/* أيقونة «توفير الحي»: حصّالة (مرطبان فيه عملة، وعملة تنزل من الغطاء). مرسومة بنفس خط الأيقونات */
+.stApp :is(.st-key-sbgo-mizan,.st-key-nav-mizan,.st-key-navon-mizan) [data-testid="stIconMaterial"]{{font-size:0!important;width:22px!important;height:22px!important;flex:none;
+  background:currentColor;-webkit-mask:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7.6 10.4C5.6 11.6 4.6 13.4 4.6 15.8V17.9A2.7 2.7 0 0 0 7.3 20.6H16.7A2.7 2.7 0 0 0 19.4 17.9V15.8C19.4 13.4 18.4 11.6 16.4 10.4%22/%3E%3Crect x=%226.6%22 y=%227.8%22 width=%2210.8%22 height=%222.6%22 rx=%221.1%22/%3E%3Ccircle cx=%2212%22 cy=%223.9%22 r=%221.7%22/%3E%3Ccircle cx=%2212%22 cy=%2215.5%22 r=%222.3%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7.6 10.4C5.6 11.6 4.6 13.4 4.6 15.8V17.9A2.7 2.7 0 0 0 7.3 20.6H16.7A2.7 2.7 0 0 0 19.4 17.9V15.8C19.4 13.4 18.4 11.6 16.4 10.4%22/%3E%3Crect x=%226.6%22 y=%227.8%22 width=%2210.8%22 height=%222.6%22 rx=%221.1%22/%3E%3Ccircle cx=%2212%22 cy=%223.9%22 r=%221.7%22/%3E%3Ccircle cx=%2212%22 cy=%2215.5%22 r=%222.3%22/%3E%3C/svg%3E") center/contain no-repeat}}
 </style>"""
 
 JS = """

@@ -1,7 +1,7 @@
 """الأغراض: كل أغراض الحي، بالبحث والتصنيف، أو كلوحة حالة (متاح، محجوز، تم التسليم)."""
 import streamlit as st
 
-from core import orgs, store, ui
+from core import kindred, orgs, store, ui
 from core.session import db, go, me
 from views import foryou
 from views.common import grid, item_card
@@ -14,23 +14,18 @@ def page():
     free = sum(1 for i in vis if not store.busy(d, i["id"]))
     m = store.mizan(d)
 
+    kindred.inject()
     with st.container(key="hero"):
-        left, right = st.columns([1.25, 1], gap="large", vertical_alignment="center")
-        with left:
-            where = f"أغراض جيرانك في {ui.hood_label(hood)} وحوله، والأقرب إليك أولاً"
-            ui.md(f'<h1>{ui.words("ماذا تحتاج أن تستعير اليوم؟")}</h1><p class="sub">{where}. استعر الغرض بضعة أيام ثم أرجعه، '
-                  'بدلاً من شراء نسخة تستخدمها مرة في السنة.</p>')
-            if not u.get("simple"):
-                with st.container(horizontal=True):
-                    if st.button("أضف غرضاً تعيره", key="teal-add"):
-                        go("auth", auth_tab="signup", _toast="لكي تضيف غرضاً، أنشئ حساباً") if u.get("guest") else go("add")
-                    if st.button("لم تجد ما تريد؟", key="ghost-needs"):
-                        go("needs")
-        with right:
-            ui.md(f'<div class="gwrap"><div class="glass"><span class="lbl">{ui.hood_label(hood)} حتى اليوم</span>'
-                  f'<div class="gstats"><div><b>{ui.count(len(vis))}</b><span>غرض معروض</span></div><div><b>{ui.count(free)}</b><span>متاح الآن</span></div>'
-                  f'<div><b>{ui.count(m["sar"])}</b><span>ريال وفّرها الحي</span></div></div></div></div>')
-        ui.md(ui.PIXELS)
+        where = f"أغراض جيرانك في {ui.hood_label(hood)} وحوله، والأقرب إليك أولاً. استعر الغرض بضعة أيام ثم أرجعه، بدلاً من شراء نسخة تستخدمها مرة في السنة."
+        ui.md(kindred.copy("ماذا تحتاج", "أن تستعير اليوم؟", where))
+        if not u.get("simple"):
+            with st.container(horizontal=True, key="kd-btns"):
+                if st.button("أضف غرضاً تعيره", key="kd-join"):
+                    go("auth", auth_tab="signup", _toast="لكي تضيف غرضاً، أنشئ حساباً") if u.get("guest") else go("add")
+                if st.button("لم تجد ما تريد؟", key="kd-ask"):
+                    go("needs")
+        ui.md(kindred.stats([("grid", len(vis), "غرض معروض"), ("free", free, "متاح الآن"),
+                             ("save", m["sar"], "ريال وفّرها الحي"), ("pin", None, ui.hood_label(hood))]))
 
     if u.get("guest"):
         ui.md('<div class="note fix"><b>تتصفح كضيف</b><p>المسافات تقريبية من وسط الحي الذي اخترته. أنشئ حساباً وحدد بيتك بدقة لتكون المسافات أدق، ولتتمكن من الاستعارة.</p></div>')

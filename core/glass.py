@@ -121,6 +121,24 @@ html:not(.lg-seen) .st-key-hero .gwrap{{animation:lg-rise .9s ease-out 1.3s back
 .stApp .glass::after{{background:linear-gradient(180deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.3) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.3) 80%,rgba(255,255,255,.7) 100%)!important}}
 .stApp [class*="st-key-ghost"] .stButton button{{background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important}}
 @media (prefers-reduced-motion:reduce){{.stApp .gwrap::before,.stApp .gwrap::after{{animation:none}}}}
+/* ===== الليلي: نفس تفاعل الفاتح، نقاط خفيفة تنوّر حول الماوس ===== */
+#lg-dk{{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;display:none}}
+{D} #lg-dk{{display:block}}
+#lg-dk i{{position:absolute;display:block;pointer-events:none}}
+#lg-dk .d{{inset:0;background:radial-gradient(circle at 1.5px 1.5px,rgba(214,204,255,.14) 1.1px,transparent 1.6px) 0 0/22px 22px;
+  -webkit-mask:radial-gradient(120% 90% at 50% 0%,#000 30%,rgba(0,0,0,.55) 75%,rgba(0,0,0,.4));mask:radial-gradient(120% 90% at 50% 0%,#000 30%,rgba(0,0,0,.55) 75%,rgba(0,0,0,.4))}}
+#lg-dk .s{{left:0;top:0;width:360px;height:360px;opacity:0;background:radial-gradient(closest-side,rgba(87,227,216,.12),transparent);
+  transition:opacity .22s cubic-bezier(.2,.8,.2,1),transform .22s cubic-bezier(.2,.8,.2,1);transform:translate3d(calc(var(--px,-999px) - 180px),calc(var(--py,-999px) - 180px),0);
+  -webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent)}}
+#lg-dk .si{{left:0;top:0;width:100vw;height:100vh;transition:transform .22s cubic-bezier(.2,.8,.2,1);
+  transform:translate3d(calc(180px - var(--px,-999px)),calc(180px - var(--py,-999px)),0);
+  background:radial-gradient(circle at 1.5px 1.5px,rgba(150,245,236,.85) 1.1px,transparent 1.6px) 0 0/22px 22px}}
+#lg-dk.lit .s{{opacity:1}}
+@media (max-width:640px){{#lg-dk .d,#lg-dk .si{{background-size:20px 20px}}#lg-dk .s{{width:260px;height:260px;transform:translate3d(calc(var(--px,-999px) - 130px),calc(var(--py,-999px) - 130px),0)}}
+  #lg-dk .si{{transform:translate3d(calc(130px - var(--px,-999px)),calc(130px - var(--py,-999px)),0)}}}}
+@media (prefers-reduced-motion:reduce){{#lg-dk .s{{display:none}}}}
+/* البطاقات الداكنة أقل شفافية شوي عشان النقاط ما تبين ورا الكلام */
+{D} :is({CARD},{PANEL}){{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03)),rgba(16,12,36,.74)!important}}
 </style>"""
 
 JS = """
@@ -137,6 +155,26 @@ JS = """
   }
   mo.observe(document.body, { childList: true, subtree: true });
   check();
+})();
+(function () {
+  if (window.__lgdk) return; window.__lgdk = 1;
+  var d = document, el = d.getElementById('lg-dk');
+  if (!el) {
+    el = d.createElement('div'); el.id = 'lg-dk'; el.setAttribute('aria-hidden', 'true');
+    var a = d.createElement('i'); a.className = 'd'; el.appendChild(a);
+    var s = d.createElement('i'); s.className = 's'; var si = d.createElement('i'); si.className = 'si'; s.appendChild(si); el.appendChild(s);
+    d.body.appendChild(el);
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var px = -999, py = -999, lit = false, raf = 0, off = 0;
+  function flush() { raf = 0; el.style.setProperty('--px', px + 'px'); el.style.setProperty('--py', py + 'px'); el.classList.toggle('lit', lit); }
+  function q() { if (!raf) raf = requestAnimationFrame(flush); }
+  function rest(ms) { clearTimeout(off); off = setTimeout(function () { lit = false; q(); }, ms); }
+  function onp(e) { px = Math.round(e.clientX); py = Math.round(e.clientY); lit = true; q(); if (e.pointerType !== 'mouse') rest(1600); }
+  addEventListener('pointermove', onp, { passive: true });
+  addEventListener('pointerdown', onp, { passive: true });
+  d.documentElement.addEventListener('mouseleave', function () { rest(0); });
+  addEventListener('blur', function () { rest(0); });
 })();
 """
 

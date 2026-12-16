@@ -22,7 +22,7 @@ def page():
             # فاضي أو صفر = بدون ضمان. (الأغراض القديمة فيها value و dep منفصلين وتبقى تشتغل.)
             guar = st.number_input("قيمة الضمان (ريال)", min_value=0, step=10, value=None, key="add-guar",
                                    placeholder="بدون ضمان", help=ui.TERMS["rahn"][1])
-            ui.md('<p class="hint guar-hint" style="margin-top:-10px">في حال الغرض ما رجع سليم</p>')
+            ui.md('<p class="hint guar-hint" style="margin-top:-10px">تُدفع فقط إذا لم يرجع الغرض سليماً</p>')
         max_days = b.number_input("أقصى مدة (أيام)", min_value=1, max_value=30, value=3)
         keys = list(store.AUD)
         aud = st.radio("من يرى الغرض؟", keys, format_func=lambda k: store.AUD[k], horizontal=True,

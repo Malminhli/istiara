@@ -41,7 +41,7 @@ def page():
     ui.md(FILTER_CSS)
     with st.container(key="filterbox"):
         with st.container(horizontal=True, vertical_alignment="center", key="filters"):
-            q = st.text_input("ابحث", placeholder="ابحث: دريل، كرسي متحرك، طابعة", label_visibility="collapsed", key="q", width=420)
+            q = st.text_input("ابحث", placeholder="ابحث: مثقاب، كرسي متحرك، طابعة", label_visibility="collapsed", key="q", width=420)
             only_free = st.checkbox("المتاح فقط", key="avail")
             v = ui.seg([("grid", "الأغراض"), ("board", "لوحة الحالة")], st.session_state.get("view", "grid"), "view")
             if v:

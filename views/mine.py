@@ -140,11 +140,11 @@ def actions(d, u, r, it, o, bor):
                   + ('<p class="hint">يقول المستعير إنه نظّف الغرض.</p>' if r.get("clean") else ""))
             with st.container(key=f"codein-{rid}"):
                 code = st.text_input("رمز الإرجاع", max_chars=4, key=f"cc-{rid}", width=200)
-            cond = st.radio("حالة الغرض", ["ok", "damaged"], format_func=lambda x: "رجع سليماً" if x == "ok" else "فيه ضرر", index=None, horizontal=True, key=f"cond-{rid}")
+            cond = st.radio("حالة الغرض", ["ok", "damaged"], format_func=lambda x: "رجع سليماً" if x == "ok" else "متضرر", index=None, horizontal=True, key=f"cond-{rid}")
             clean = st.checkbox("تأكدت أنه نظيف (تظهر عليه شارة «نظيف»)", value=bool(r.get("clean")), key=f"ck-{rid}")
-            note = st.text_input("ملاحظة (اختياري)", max_chars=120, placeholder="مثلاً: خدش في الجنب", key=f"cn-{rid}")
+            note = st.text_input("ملاحظة (اختياري)", max_chars=120, placeholder="مثلاً: خدش في الجانب", key=f"cn-{rid}")
             if r.get("coll"):
-                ui.md('<p class="hint">إذا اخترت «فيه ضرر» تصبح قيمة الضمان مستحقة لك. وإذا رجع سليماً لا يدفع المستعير شيئاً.</p>')
+                ui.md('<p class="hint">إذا اخترت «متضرر» تصبح قيمة الضمان مستحقة لك. وإذا رجع سليماً لا يدفع المستعير شيئاً.</p>')
             err = st.empty()
             if st.button("أكّد الإرجاع", key=f"cf-{rid}", type="primary"):
                 if code.strip() != r["retCode"]:
@@ -163,7 +163,7 @@ def actions(d, u, r, it, o, bor):
                     st.rerun()
     elif s == "returned":
         if r.get("cond") == "damaged":
-            ui.md(f'<div class="note bad"><b>رجع فيه ضرر</b><p>{ui.esc(r.get("cnote") or "سجّل المعير ضرراً بدون ملاحظة.")}</p></div>')
+            ui.md(f'<div class="note bad"><b>رجع متضرراً</b><p>{ui.esc(r.get("cnote") or "سجّل المعير ضرراً بدون ملاحظة.")}</p></div>')
         else:
             ui.md(f'<div class="note fix"><b>رجع سليماً</b><p>رجع {store.fmt_long(r["returnedOn"])}.</p></div>')
         ui.md(ui.coll(r) + (f'<p class="hint">جوابك في الميزان: {store.ANS[r["answer"]]}</p>' if bor and r.get("answer") else ""))

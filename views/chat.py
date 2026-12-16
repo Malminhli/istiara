@@ -111,7 +111,7 @@ def conversation(d, u, k):
                 commit()
         mine_items = [x for x in d["items"] if x["owner"] == u["id"]]
         if mine_items:
-            ui.md('<p class="hint" style="font-weight:700">اعرض غرض من أغراضك</p>')
+            ui.md('<p class="hint" style="font-weight:700">اعرض غرضاً من أغراضك</p>')
             with st.container(horizontal=True, vertical_alignment="bottom"):
                 pick = st.selectbox("الغرض", [x["id"] for x in mine_items], format_func=lambda i: store.item(d, i)["name"],
                                     key=f"oi-{k}", label_visibility="collapsed")

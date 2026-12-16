@@ -71,7 +71,7 @@ def settings_box(d, u, hood):
             commit("تم التفعيل" if simple else "تم الإيقاف")
         theme.toggle("thm-me", "الوضع الليلي")
         from core import sidebar
-        opts = {"side": "على الجنب", "top": "في الأعلى"}
+        opts = {"side": "على الجانب", "top": "في الأعلى"}
         cur = sidebar.position()
         pick = st.radio("مكان قائمة الصفحات", list(opts), index=list(opts).index(cur), format_func=opts.get,
                         horizontal=True, key="navpos-pick")
@@ -126,7 +126,7 @@ def help_box():
               '<li>لا يظهر اسمك في «اطلب بدون حرج» إلا لمن تقبل عرضه.</li>'
               '<li>كلمة السر محفوظة مشفّرة، ولا يستطيع أحد رؤيتها.</li></ul>')
     with st.expander("مميزات الموقع: المبني والنموذج"):
-        ui.md('<p><b>مبني ببايثون (Built in Python)، ويشتغل فعلياً:</b></p><ul class="list">'
+        ui.md('<p><b>مبني ببايثون (Built in Python)، ويعمل فعلياً:</b></p><ul class="list">'
               '<li>الحسابات للأفراد والجمعيات والمؤسسات، وكلمة السر مشفّرة</li><li>الخريطة وتحديد البيت والمسافة بين الجيران</li>'
               '<li>عرض الأغراض والبحث والتصنيفات وطلب الاستعارة والإرجاع والتقييم</li><li>المحادثة بين الجيران</li>'
               '<li>«اطلب بدون حرج» و«مقترح لك»</li><li>النقاط والأوسمة وأفضل الجيران</li><li>عدّاد التوفير (الميزان)</li><li>الوضع الليلي والوضع المبسط</li></ul>'

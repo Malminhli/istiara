@@ -15,22 +15,22 @@ CENTER = [24.4672, 39.6111]  # وسط المدينة المنورة
 ACCOUNTS = [
     {"user": "demo_tools_lib", "name": "مكتبة أدوات الحي (تجريبي)", "kind": "org", "org_type": "مؤسسة", "off": (350, -250),
      "items": [
-         ("dril", "دريل لاسلكي مع بطارية", "tools", 450, "drill.webp", "يثقب الخشب والجدران، معه بطاريتين وشاحن وشنطة ريش."),
-         ("ladr", "سلم ألمنيوم 5 درجات", "ladders", 320, "ladder.webp", "خفيف وثابت، أرجله مطاط ما تخدش البلاط."),
-         ("tbox", "صندوق عدة كامل", "tools", 280, "toolbox.webp", "مفكات ومفاتيح وكماشة ومتر، كل شي في مكانه."),
-         ("tent", "خيمة قبة 4 أشخاص", "camping", 650, "tent.webp", "مقاومة للمطر والهواء، تنصب في عشر دقايق."),
-         ("case", "شنطة سفر كبيرة", "travel", 380, "suitcase.webp", "صلبة بأربع عجلات وقفل أرقام."),
-         ("bike", "دراجة هوائية مقاس 26", "sports", 900, "bicycle.webp", "مناسبة للكبار، فراملها جديدة."),
-         ("proj", "بروجكتر صغير", "electronics", 750, "projector.webp", "HDMI ووايرلس، ينفع لسهرة أو عرض في مجلس."),
-         ("vacu", "مكنسة كهربائية عمودية", "cleaning", 420, "vacuum.webp", "لاسلكية وخفيفة، للسجاد والكنب."),
+         ("dril", "مثقاب كهربائي لاسلكي (دريل)", "tools", 450, "drill.webp", "يثقب الخشب والجدران، ومعه بطاريتان وشاحن وحقيبة رؤوس."),
+         ("ladr", "سلم ألمنيوم 5 درجات", "ladders", 320, "ladder.webp", "خفيف وثابت، وأرجله من المطاط فلا تخدش البلاط."),
+         ("tbox", "صندوق عدة كامل", "tools", 280, "toolbox.webp", "مفكات ومفاتيح وكماشة وشريط قياس، وكل شيء في مكانه."),
+         ("tent", "خيمة لأربعة أشخاص", "camping", 650, "tent.webp", "مقاومة للمطر والرياح، وتُنصب في عشر دقائق."),
+         ("case", "حقيبة سفر كبيرة", "travel", 380, "suitcase.webp", "صلبة، بأربع عجلات وقفل بالأرقام."),
+         ("bike", "دراجة هوائية مقاس 26", "sports", 900, "bicycle.webp", "مناسبة للكبار، ومكابحها جديدة."),
+         ("proj", "جهاز عرض صغير (بروجكتر)", "electronics", 750, "projector.webp", "يتصل بسلك HDMI أو لاسلكياً، ويناسب سهرة أو عرضاً في مجلس."),
+         ("vacu", "مكنسة كهربائية عمودية", "cleaning", 420, "vacuum.webp", "لاسلكية وخفيفة، تنظف السجاد والكنب."),
      ]},
     {"user": "istiara_official", "name": "استعارة (تجريبي)", "kind": "org", "org_type": "أخرى", "off": (-300, 300),
      "items": [
-         ("whch", "كرسي متحرك", "medical", 1200, "wheelchair.webp", "قابل للطي، لمن يحتاجه بعد عملية أو لزيارة كبير سن."),
-         ("tabl", "طاولة قابلة للطي", "events", 350, "table.webp", "طول مترين، للمناسبات والعزايم."),
-         ("fryr", "قلاية هوائية", "kitchen", 400, "airfryer.webp", "سعة 5 لتر، نظيفة ومجربة."),
-         ("book", "كتب مدرسية للثانوي", "books", 120, "books.webp", "فيزياء وكيمياء وأحياء، نظيفة بدون كتابة."),
-         ("strl", "عربة أطفال", "kids", 700, "stroller.webp", "تنطوي بيد وحدة، مناسبة من الولادة."),
+         ("whch", "كرسي متحرك", "medical", 1200, "wheelchair.webp", "قابل للطي، لمن يحتاجه بعد عملية جراحية أو لزيارة قريب كبير في السن."),
+         ("tabl", "طاولة قابلة للطي", "events", 350, "table.webp", "طولها متران، للمناسبات والولائم."),
+         ("fryr", "قلاية هوائية", "kitchen", 400, "airfryer.webp", "سعتها 5 لترات، نظيفة ومجرَّبة."),
+         ("book", "كتب مدرسية للثانوي", "books", 120, "books.webp", "فيزياء وكيمياء وأحياء، نظيفة وليس فيها كتابة."),
+         ("strl", "عربة أطفال", "kids", 700, "stroller.webp", "تُطوى بيد واحدة، ومناسبة منذ الولادة."),
      ]},
 ]
 
@@ -50,10 +50,14 @@ def ensure(db) -> bool:
             changed = True
         elif not u.get("demo"):
             continue  # الاسم مأخوذ بحساب حقيقي: ما نلمسه
-        have = {i["id"] for i in db["items"]}
+        have = {i["id"]: i for i in db["items"]}
         for k, (key, name, cat, value, photo, desc) in enumerate(acc["items"]):
             iid = f"idemo-{key}"
             if iid in have:
+                old = have[iid]  # موجود من قبل: نحدّث الاسم والوصف لو تغيّروا هنا
+                if old.get("owner") == u["id"] and (old.get("name"), old.get("desc")) != (name, desc):
+                    old.update(name=name, desc=desc)
+                    changed = True
                 continue
             db["items"].append({"id": iid, "owner": u["id"], "name": name, "cat": cat, "desc": desc, "value": value,
                                 "coll": value >= 300, "dep": store.deposit(value), "maxDays": 3 + k % 5, "aud": "all",

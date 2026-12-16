@@ -16,7 +16,7 @@ def page():
         ui.md(f'<div><h1>وفّر الحي {ui.count(m["sar"])} ريال</h1><p class="hint" style="margin-top:8px">'
               'عدّاد التوفير: بعد كل إرجاع نسأل المستعير «لو لم تجده هنا، ماذا كنت ستفعل؟»، ونحسب قيمة الغرض فقط إذا قال «سأشتري واحداً».</p></div>')
         st.space("stretch")
-        p = ui.seg([("all", "كل الفترة"), ("30", "آخر 30 يوم")], period, "period")
+        p = ui.seg([("all", "كل الفترة"), ("30", "آخر 30 يوماً")], period, "period")
         if p:
             st.session_state.period = p
             st.rerun()

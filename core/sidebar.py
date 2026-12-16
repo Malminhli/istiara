@@ -147,9 +147,9 @@ def render(u, tabs, current, badges=None):
                 ui.md('<div class="sb-ml"><span class="material-symbols-rounded" aria-hidden="true">dark_mode</span><b>الوضع الليلي</b></div>')
                 theme.toggle("thm-side")
             if guest:
-                st.button("سجّل دخول", key="sbgo-login", icon=":material/login:", type="primary" if current == "login" else "tertiary",
+                st.button("سجّل الدخول", key="sbgo-login", icon=":material/login:", type="primary" if current == "login" else "tertiary",
                           on_click=_go, args=("auth",), kwargs={"auth_tab": "login"})
-                st.button("أنشئ حساب", key="sbgo-signup", icon=":material/person_add:", type="primary" if current == "signup" else "tertiary",
+                st.button("أنشئ حساباً", key="sbgo-signup", icon=":material/person_add:", type="primary" if current == "signup" else "tertiary",
                           on_click=_go, args=("auth",), kwargs={"auth_tab": "signup"})
             elif st.button("تسجيل الخروج", key="sb-out", icon=":material/logout:", type="tertiary"):
                 logout()

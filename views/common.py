@@ -26,15 +26,15 @@ def home_picker(key, init=None):
     pt = st.session_state.get(pt_key)
     found = maps.which_hood(*pt) if pt else None
 
-    ui.md('<div style="display:flex;gap:10px;align-items:center"><span class="bdg s1">1</span><h2>قرّب الخريطة إلى حيّك</h2></div>')
+    ui.md('<div style="display:flex;gap:10px;align-items:center"><span class="bdg s1">1</span><h2>انتقل بالخريطة إلى حيّك</h2></div>')
     names = maps.names()
-    jump = st.selectbox("اختر حيّك من القائمة لنقرّب الخريطة إليه", [""] + names,
+    jump = st.selectbox("اختر حيّك من القائمة لننقل الخريطة إليه", [""] + names,
                         format_func=lambda n: f"حي {n}" if n else "اختر حيّك (اختياري)", key=jump_key)
-    ui.md('<p class="hint">حيّك ليس في القائمة؟ لا بأس، قرّب الخريطة بنفسك، أو اضغط زر «أين أنا» في الخريطة (يعمل بدقة أكبر من الجوال).</p>')
+    ui.md('<p class="hint">حيّك ليس في القائمة؟ لا بأس، حرّك الخريطة وكبّرها بنفسك، أو اضغط زر «أين أنا» في الخريطة (يعمل بدقة أكبر من الجوال).</p>')
 
     ui.md('<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="bdg s1">2</span><h2>اضغط على بيتك بالضبط</h2></div>'
-          '<p class="hint">قرّب حتى تظهر الشوارع، ومن زر الطبقات في الأعلى اختر «قمر صناعي (البيوت)» لترى بيتك وتضع الدبوس عليه. '
-          'أو اضغط زر «أين أنا» (تحت زر التقريب) لنضع الدبوس في مكانك.</p>')
+          '<p class="hint">كبّر الخريطة حتى تظهر الشوارع، ومن زر الطبقات في الأعلى اختر «قمر صناعي (البيوت)» لترى بيتك وتضع الدبوس عليه. '
+          'أو اضغط زر «أين أنا» (تحت زرّي التكبير والتصغير) لنضع الدبوس في مكانك.</p>')
     if jump:
         center, zoom = maps.get(jump)["label"], 16
     else:
@@ -80,7 +80,7 @@ def spot_picker(key, center, max_m=None, zoom=None):
         st.session_state[key] = p
     pt = st.session_state.get(key)
     h = maps.which_hood(*pt) if pt else None
-    ui.md('<p class="hint">اضغط على الخريطة لتضع الدبوس، أو اضغط زر «أين أنا» لنضعه في مكانك. قرّب لتظهر الشوارع، '
+    ui.md('<p class="hint">اضغط على الخريطة لتضع الدبوس، أو اضغط زر «أين أنا» لنضعه في مكانك. كبّر الخريطة لتظهر الشوارع، '
           'ومن زر الطبقات في الأعلى اختر «قمر صناعي (البيوت)» لترى البيوت.</p>')
     with st.container(key=f"mapwrap-{key}"):
         st_folium(maps.spot_map(center, pt, hood=h, zoom=None if pt else zoom), key=f"{key}-map", height=440, use_container_width=True,

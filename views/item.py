@@ -32,8 +32,8 @@ def page():
             notes += f'<div class="note fix"><b>نظيف</b><p>آخر تنظيف تأكد منه المعير: {store.fmt_long(it["cleanedOn"])}.</p></div>'
         if it.get("coll"):
             notes += (f'<div class="note fix"><b>قيمة الضمان: {it.get("dep", 0):,} ريال</b><p>'
-                      + ('لا يدفعها المستعير عند الاستلام، بل يدفعها لك فقط إذا لم يرجع الغرض سليماً (ضاع أو رجع فيه ضرر).' if mine else
-                         'لا تدفعها عند الاستلام. تدفعها لصاحب الغرض فقط إذا لم يرجع الغرض سليماً (ضاع أو رجع فيه ضرر).')
+                      + ('لا يدفعها المستعير عند الاستلام، بل يدفعها لك فقط إذا لم يرجع الغرض سليماً (ضاع أو رجع متضرراً).' if mine else
+                         'لا تدفعها عند الاستلام. تدفعها لصاحب الغرض فقط إذا لم يرجع الغرض سليماً (ضاع أو رجع متضرراً).')
                       + '</p></div>')
         ui.md(f'<div style="display:grid;gap:14px"><div class="meta">{store.CATS[it["cat"]]["n"]} · {"غرضك" if mine else ui.esc(owner["name"])}</div>'
               f'<h1>{ui.esc(it["name"])}</h1><p>{ui.esc(it["desc"])}</p>{ui.tags(d, it)}'
@@ -127,7 +127,7 @@ def request_form(d, u, it, owner, k):
             spot_note = st.text_input("وصف المكان (اختياري)", placeholder="مثلاً: عند باب المسجد الشرقي", key=f"sn-{it['id']}")
         agree = True
         if it.get("coll"):
-            ui.md(f'<b>قيمة الضمان: {it.get("dep", 0):,} ريال</b><p class="hint" style="margin-top:2px">في حال الغرض ما رجع سليم</p>')
+            ui.md(f'<b>قيمة الضمان: {it.get("dep", 0):,} ريال</b><p class="hint" style="margin-top:2px">تُدفع فقط إذا لم يرجع الغرض سليماً</p>')
             agree = st.checkbox(f"أوافق على دفع {it.get('dep', 0):,} ريال لصاحب الغرض إذا لم يرجع الغرض سليماً",
                                 key=f"cd-{it['id']}")
             ui.md('<p class="hint">لا تدفع شيئاً عند الاستلام. الموقع يسجّل الاتفاق فقط، والدفع عند الحاجة يكون بينكما يداً بيد أو بالتحويل.</p>')
@@ -169,7 +169,7 @@ def sira(d, it):
     if not hist:
         ui.md('<p class="hint">لم يُستعر حتى الآن. أول استعارة تبدأ سيرته.</p>')
     for r in hist:
-        cond = '<span class="pill bad">رجع فيه ضرر</span>' if r.get("cond") == "damaged" else '<span class="pill ok">رجع سليماً</span>'
+        cond = '<span class="pill bad">رجع متضرراً</span>' if r.get("cond") == "damaged" else '<span class="pill ok">رجع سليماً</span>'
         note = f'<p class="hint">ملاحظة المعير: {ui.esc(r["cnote"])}</p>' if r.get("cnote") else ""
         with st.container(key=f"tl-{r['id']}"):
             ui.md(f'<div style="display:grid;gap:10px"><div class="tlh"><b>{ui.esc(store.user(d, r["borrower"])["name"])}</b><span>{store.fmt_short(r["from"])} ← '

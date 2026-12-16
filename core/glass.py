@@ -29,16 +29,16 @@ CSS = f"""<style>
 {INPUTS},{PANEL}{{position:relative}}
 
 /* ---- البطاقات ---- */
-:is({CARD},{PANEL}){{background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(255,255,255,.5))!important;-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+:is({CARD},{PANEL}){{background:linear-gradient(180deg,rgba(255,255,255,.76),rgba(255,255,255,.5))!important;
   border:0!important;box-shadow:0 1px 1px rgba(31,16,77,.04),0 14px 34px -20px rgba(42,19,97,.32),inset 0 1px 1px rgba(255,255,255,.9)!important;
   transition:transform .45s var(--lg-ease),box-shadow .45s var(--lg-ease)!important}}
 @media (hover:hover){{{CARD}:hover:not(:active){{transform:translateY(-3px)!important;translate:none!important}}}}
-{D} :is({CARD},{PANEL}){{background:rgba(255,255,255,.035)!important;background-blend-mode:luminosity;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+{D} :is({CARD},{PANEL}){{background:rgba(255,255,255,.035)!important;background-blend-mode:luminosity;
   box-shadow:4px 4px 4px rgba(0,0,0,.05),0 18px 40px -24px rgba(0,0,0,.8),inset 0 1px 1px rgba(255,255,255,.1)!important}}
 
 
 /* ---- الخانات ---- */
-{INPUTS}{{background:rgba(255,255,255,.62)!important;-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);
+{INPUTS}{{background:rgba(255,255,255,.62)!important;
   border-color:rgba(31,16,77,.1)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 1px 2px rgba(31,16,77,.04)!important}}
 {INPUTS} :is(input,textarea,[data-baseweb="select"]>div){{background:transparent!important}}
 {D} {INPUTS}{{background:rgba(255,255,255,.04)!important;background-blend-mode:luminosity;border-color:rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.1)!important}}
@@ -47,7 +47,7 @@ CSS = f"""<style>
 
 /* ---- الأزرار: الثانوية زجاج، والأساسية لونها البنفسجي مع لمعة على الحافة ---- */
 .stApp .stButton [data-testid="stBaseButton-secondary"],.stApp .stLinkButton a,.stApp .stFormSubmitButton [data-testid="stBaseButton-secondaryFormSubmit"],.stApp [data-testid="stPopover"] [data-testid="stBaseButton-secondary"]{{
-  background:rgba(255,255,255,.58)!important;-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);border-color:rgba(31,16,77,.1)!important;
+  background:rgba(255,255,255,.7)!important;border-color:rgba(31,16,77,.1)!important;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(124,92,240,.14),0 1px 2px rgba(31,16,77,.05)!important;transition:background-color .3s var(--lg-ease),border-color .3s var(--lg-ease),transform .3s var(--lg-ease)!important}}
 @media (hover:hover){{.stApp .stButton [data-testid="stBaseButton-secondary"]:hover,.stApp .stLinkButton a:hover{{background:rgba(255,255,255,.82)!important}}}}
 .stApp .stButton [data-testid="stBaseButton-primary"],.stApp [data-testid="stBaseButton-primaryFormSubmit"]{{
@@ -83,16 +83,9 @@ html:not(.lg-seen) .st-key-hero .sub{{animation:lg-rise .8s ease-out .8s backwar
 html:not(.lg-seen) .st-key-hero [class*="st-key-teal"]{{animation:lg-rise .8s ease-out 1.1s backwards}}
 html:not(.lg-seen) .st-key-hero [class*="st-key-ghost"]{{animation:lg-rise .8s ease-out 1.2s backwards}}
 html:not(.lg-seen) .st-key-hero .gwrap{{animation:lg-rise .9s ease-out 1.3s backwards}}
-/* كل صفحة: عنوانها والبطاقات تطلع بهدوء، والبطاقات بالتتابع */
-.stApp .station .in{{animation:lg-in .55s var(--lg-ease) backwards}}
-{CARD}{{animation:lg-in .55s var(--lg-ease) backwards}}
-[data-testid="stColumn"]:nth-child(2) {CARD.replace('.stApp ', '')}{{animation-delay:70ms}}
-[data-testid="stColumn"]:nth-child(3) {CARD.replace('.stApp ', '')}{{animation-delay:140ms}}
-[data-testid="stColumn"]:nth-child(4) {CARD.replace('.stApp ', '')}{{animation-delay:210ms}}
-html{{scroll-behavior:smooth}}
 @media (prefers-reduced-motion:reduce){{
-  html:not(.lg-seen) .st-key-hero :is(h1 .w,.sub,[class*="st-key-teal"],[class*="st-key-ghost"],.gwrap),.stApp .station .in,{CARD}{{animation:none!important}}
-  {CARD}{{transition:none!important}}html{{scroll-behavior:auto}}}}
+  html:not(.lg-seen) .st-key-hero :is(h1 .w,.sub,[class*="st-key-teal"],[class*="st-key-ghost"],.gwrap){{animation:none!important}}
+  {CARD}{{transition:none!important}}}}
 
 /* ===== أقوى: ألوان ورا الزجاج عشان يبين، وشفافية وحافة أوضح ===== */
 /* بقع الخلفية في الفاتح: ألوان أغمق وأكبر (بنفسجي، فيروزي، وردي خفيف) */
@@ -103,34 +96,55 @@ html{{scroll-behavior:smooth}}
 /* إضاءة النقاط حول الماوس تبين حادة من ورا الزجاج، فنطفيها */
 #ist-bgl .a-spot{{display:none!important}}
 /* البطاقات والصناديق: زجاج حقيقي */
-:is({CARD},{PANEL}){{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.26))!important;
-  -webkit-backdrop-filter:blur(26px) saturate(190%)!important;backdrop-filter:blur(26px) saturate(190%)!important;
+:is({CARD},{PANEL}){{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.6))!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   box-shadow:0 0 0 1px rgba(255,255,255,.55),0 18px 40px -22px rgba(52,24,140,.45),inset 0 1px 2px rgba(255,255,255,1),inset 0 -12px 24px -18px rgba(124,92,240,.25)!important}}
 :is({CARD},{PANEL})::after{{padding:1.6px!important}}
 {CARD}:hover{{box-shadow:0 0 0 1px rgba(255,255,255,.55),0 18px 40px -22px rgba(52,24,140,.45),inset 0 1px 2px rgba(255,255,255,1),inset 0 -12px 24px -18px rgba(124,92,240,.25)!important}}
 {D} {CARD}:hover{{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 22px 44px -24px rgba(0,0,0,.85),inset 0 1px 1px rgba(255,255,255,.22)!important}}
-{D} :is({CARD},{PANEL}){{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;
-  -webkit-backdrop-filter:blur(22px) saturate(150%)!important;backdrop-filter:blur(22px) saturate(150%)!important;
+{D} :is({CARD},{PANEL}){{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03)),rgba(14,10,32,.42)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   box-shadow:0 0 0 1px rgba(255,255,255,.06),0 22px 44px -24px rgba(0,0,0,.85),inset 0 1px 1px rgba(255,255,255,.22)!important}}
 {D}{{--lg-edge:linear-gradient(180deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,.2) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.16) 80%,rgba(255,255,255,.45) 100%)!important}}
 /* صورة البطاقة: نخليها شفافة شوي بعد عشان الزجاج يبين حولها */
 {CARD} .pic{{background:rgba(255,255,255,.35)!important}}
 {D} {CARD} .pic{{background:rgba(255,255,255,.04)!important}}
 /* الخانات */
-{INPUTS}{{background:rgba(255,255,255,.42)!important;-webkit-backdrop-filter:blur(18px) saturate(190%)!important;backdrop-filter:blur(18px) saturate(190%)!important;
+{INPUTS}{{background:rgba(255,255,255,.66)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   border-color:rgba(255,255,255,.7)!important;box-shadow:inset 0 1px 2px rgba(255,255,255,1),0 6px 16px -10px rgba(52,24,140,.35)!important}}
-{D} {INPUTS}{{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.18)!important}}
+{D} {INPUTS}{{background:rgba(255,255,255,.06)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.18)!important}}
 /* الواجهة البنفسجية: بقعة ضوء ورا صندوق الأرقام، والصندوق زجاج أوضح */
 .stApp .gwrap::before{{content:"";position:absolute;z-index:0;width:72%;aspect-ratio:1;inset-inline-start:-6%;top:-38%;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(87,227,216,.5),rgba(87,227,216,.14) 60%,transparent);filter:blur(6px);animation:lg-orb 14s ease-in-out infinite}}
+  background:radial-gradient(closest-side,rgba(87,227,216,.5),rgba(87,227,216,.14) 60%,transparent);will-change:transform;animation:lg-orb 14s ease-in-out infinite}}
 .stApp .gwrap::after{{content:"";position:absolute;z-index:0;width:46%;aspect-ratio:1;inset-inline-end:2%;bottom:-36%;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(255,140,214,.45),rgba(255,140,214,.12) 60%,transparent);filter:blur(6px);animation:lg-orb 18s ease-in-out -6s infinite reverse}}
+  background:radial-gradient(closest-side,rgba(255,140,214,.45),rgba(255,140,214,.12) 60%,transparent);will-change:transform;animation:lg-orb 18s ease-in-out -6s infinite reverse}}
 @keyframes lg-orb{{0%,100%{{transform:translate(0,0)}}50%{{transform:translate(18px,14px) scale(1.08)}}}}
 .stApp .glass{{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(30,10,92,.34)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important;
   box-shadow:0 20px 40px -20px rgba(16,6,48,.55),inset 0 1px 1px rgba(255,255,255,.35)!important}}
 .stApp .glass::after{{background:linear-gradient(180deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.3) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.3) 80%,rgba(255,255,255,.7) 100%)!important}}
 .stApp [class*="st-key-ghost"] .stButton button{{background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important}}
 @media (prefers-reduced-motion:reduce){{.stApp .gwrap::before,.stApp .gwrap::after{{animation:none}}}}
+/* ===== التفاعل مع الخلفية (فاتح وليلي): ضوء ناعم يلحق الماوس ويبين من ورا الزجاج، وموجة خفيفة مع كل ضغطة ===== */
+#lg-light{{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}}
+#lg-fx{{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;contain:strict}}
+#lg-light i,#lg-fx i{{position:absolute;left:0;top:0;display:block;border-radius:50%;pointer-events:none}}
+#lg-light .g1{{width:620px;height:620px;margin:-310px 0 0 -310px;opacity:0;transition:opacity .9s ease;will-change:transform;
+  background:radial-gradient(closest-side,rgba(124,92,240,.30),rgba(87,227,216,.17) 55%,rgba(87,227,216,0))}}
+#lg-light .g2{{width:220px;height:220px;margin:-110px 0 0 -110px;opacity:0;transition:opacity .6s ease;will-change:transform;
+  background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(196,180,255,.32) 50%,rgba(255,255,255,0))}}
+#lg-light.on :is(.g1,.g2){{opacity:1}}
+{D} #lg-light .g1{{background:radial-gradient(closest-side,rgba(124,92,240,.52),rgba(87,227,216,.2) 55%,rgba(87,227,216,0))}}
+{D} #lg-light .g2{{background:radial-gradient(closest-side,rgba(150,245,236,.42),rgba(124,92,240,.18) 50%,rgba(124,92,240,0))}}
+#lg-fx .rp{{width:160px;height:160px;margin:-80px 0 0 -80px;border:2px solid rgba(124,92,240,.7);
+  background:radial-gradient(closest-side,rgba(124,92,240,.06) 40%,rgba(124,92,240,.24));animation:lg-rp .65s cubic-bezier(.2,.7,.2,1) forwards}}
+{D} #lg-fx .rp{{border-color:rgba(150,245,236,.75);background:radial-gradient(closest-side,rgba(87,227,216,.06) 40%,rgba(87,227,216,.22))}}
+@keyframes lg-rp{{from{{transform:translate3d(var(--x),var(--y),0) scale(.12);opacity:.95}}to{{transform:translate3d(var(--x),var(--y),0) scale(1);opacity:0}}}}
+/* الخلفية تميل شوي عكس الماوس (عمق): البقع في الفاتح، والأشكال والبقع في الليلي */
+#ist-bgl .a-blob{{translate:calc(var(--lgx,0) * -2.4vmax) calc(var(--lgy,0) * -2.4vmax);transition:translate 1.8s cubic-bezier(.2,.7,.2,1)}}
+{D} #ist-bgopt .oc-s{{translate:calc(var(--lgx,0) * var(--qd,20) * -1.1px) calc(var(--lgy,0) * var(--qd,20) * -1.1px);transition:translate 1.8s cubic-bezier(.2,.7,.2,1)}}
+{D} #ist-bgopt .oc-amb i{{translate:calc(var(--lgx,0) * -3vmax) calc(var(--lgy,0) * -3vmax);transition:translate 2.2s cubic-bezier(.2,.7,.2,1)}}
+@media (prefers-reduced-motion:reduce){{#lg-light,#lg-fx{{display:none}}}}
+@media print{{#lg-light,#lg-fx{{display:none}}}}
 </style>"""
 
 JS = """
@@ -147,6 +161,43 @@ JS = """
   }
   mo.observe(document.body, { childList: true, subtree: true });
   check();
+})();
+(function () {
+  if (window.__lgl) return; window.__lgl = 1;
+  var d = document;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function layer(id) { var e = d.getElementById(id); if (!e) { e = d.createElement('div'); e.id = id; e.setAttribute('aria-hidden', 'true'); d.body.appendChild(e); } return e; }
+  function dot(p, c) { var e = d.createElement('i'); e.className = c; p.appendChild(e); return e; }
+  var L = layer('lg-light'), FX = layer('lg-fx'), g1 = dot(L, 'g1'), g2 = dot(L, 'g2');
+  var tx = 0, ty = 0, x1 = 0, y1 = 0, x2 = 0, y2 = 0, seen = false, raf = 0, off = 0;
+  function bg(nx, ny) {
+    var a = d.getElementById('ist-bgl'), b = d.getElementById('ist-bgopt');
+    [a, b].forEach(function (e) { if (e) { e.style.setProperty('--lgx', nx.toFixed(3)); e.style.setProperty('--lgy', ny.toFixed(3)); } });
+  }
+  function tick() {
+    raf = 0;
+    x1 += (tx - x1) * .1; y1 += (ty - y1) * .1; x2 += (tx - x2) * .24; y2 += (ty - y2) * .24;
+    g1.style.transform = 'translate3d(' + x1.toFixed(1) + 'px,' + y1.toFixed(1) + 'px,0)';
+    g2.style.transform = 'translate3d(' + x2.toFixed(1) + 'px,' + y2.toFixed(1) + 'px,0)';
+    if (Math.abs(tx - x1) + Math.abs(ty - y1) > .6) raf = requestAnimationFrame(tick);
+  }
+  function at(x, y) {
+    tx = x; ty = y;
+    if (!seen) { x1 = x2 = x; y1 = y2 = y; seen = true; }
+    L.classList.add('on');
+    var w = innerWidth || 1, h = innerHeight || 1;
+    bg(Math.max(-1, Math.min(1, x / w * 2 - 1)), Math.max(-1, Math.min(1, y / h * 2 - 1)));
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function rest(ms) { clearTimeout(off); off = setTimeout(function () { L.classList.remove('on'); bg(0, 0); }, ms); }
+  addEventListener('pointermove', function (e) { at(e.clientX, e.clientY); if (e.pointerType !== 'mouse') rest(1400); else clearTimeout(off); }, { passive: true });
+  addEventListener('pointerdown', function (e) {
+    at(e.clientX, e.clientY); if (e.pointerType !== 'mouse') rest(1400);
+    var r = dot(FX, 'rp'); r.style.setProperty('--x', e.clientX + 'px'); r.style.setProperty('--y', e.clientY + 'px');
+    setTimeout(function () { r.remove(); }, 700);
+  }, { passive: true });
+  d.documentElement.addEventListener('mouseleave', function () { rest(0); });
+  addEventListener('blur', function () { rest(0); });
 })();
 """
 

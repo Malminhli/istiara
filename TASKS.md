@@ -1,4 +1,4 @@
-# توزيع مهام مشروع «استعارة» — فريق SoildX
+# توزيع مهام مشروع «استعارة» — فريق SolidX
 
 > آخر تحديث: 6 ديسمبر 2026 · موعد التسليم: 24 ديسمبر 2026
 > الموقع: https://istiara.streamlit.app · الكود: https://github.com/Malminhli/istiara

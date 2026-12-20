@@ -7,6 +7,10 @@ from views import foryou
 from views.common import grid, item_card
 
 
+def _set_browse(value):
+    st.session_state["browse"] = value
+
+
 def page():
     d, u = db(), me()
     hood = store.hood_of(d, u)
@@ -22,7 +26,7 @@ def page():
                   'بدلاً من شراء نسخة تستخدمها مرة في السنة.</p>')
             if not u.get("simple"):
                 with st.container(horizontal=True):
-                    if st.button("أضف غرضاً تعيره", key="teal-add"):
+                    if st.button("+ أضف غرضاً", key="teal-add"):
                         go("auth", auth_tab="signup", _toast="لكي تضيف غرضاً، أنشئ حساباً") if u.get("guest") else go("add")
                     if st.button("انشر طلبك", key="ghost-needs"):
                         go("needs")
@@ -37,32 +41,26 @@ def page():
     if u["g"] == "f" and u.get("womenOnly"):
         ui.md('<div class="note fix"><b>وضع النساء فقط مفعّل</b><p>ترين أغراض النساء فقط. يمكنك إيقافه من «حسابي».</p></div>')
 
-    # البحث والتصنيفات أول شي تحت الترحيب، في مجموعة وحدة متقاربة (12px بينها، والأقسام 32px)
+    # البحث وألسنة التصفح في صف واحد، ثم التصنيفات في شريط أفقي واحد.
     ui.md(FILTER_CSS)
     with st.container(key="filterbox"):
         with st.container(horizontal=True, vertical_alignment="center", key="filters"):
-            q = st.text_input("ابحث", placeholder="ابحث: مثقاب، كرسي متحرك، طابعة", label_visibility="collapsed", key="q", width=420)
-            only_free = st.checkbox("المتاح فقط", key="avail")
-            v = ui.seg([("grid", "الأغراض"), ("board", "لوحة الحالة")], st.session_state.get("view", "grid"), "view")
-            if v:
-                st.session_state.view = v
-                st.rerun()
-        # مين يعير: الكل، أو «من استعارة»، أو المنشآت (بدل الأشرطة المنفصلة). شكله تبويبات نصية عشان ما يشبه مفتاح العرض
-        ui.seg([("all", "الجميع"), ("off", "من استعارة"), ("org", "المنشآت")], st.session_state.get("src", "all"), "src")
+            q = st.text_input("ابحث", placeholder="ابحث: مثقاب، كرسي متحرك، طابعة", label_visibility="collapsed", key="q", width="stretch")
+            browse = st.session_state.get("browse", "all")
+            with st.container(key="browse-tabs", horizontal=True, vertical_alignment="center"):
+                for value, label in (("all", "الأغراض"), ("available", "المتاح فقط"), ("reserved", "المحجوز فقط")):
+                    st.button(label, key=f"browse-{value}", type="primary" if browse == value else "secondary",
+                              on_click=_set_browse, args=(value,))
         cats = [("all", "الكل")] + [(k, c["n"]) for k, c in store.CATS.items()]
         c = ui.chips(cats, st.session_state.get("cat", "all"), "cat")
         if c:
             st.session_state.cat = c
             st.rerun()
-    src = st.session_state.get("src", "all")
-    cat, view = st.session_state.get("cat", "all"), st.session_state.get("view", "grid")
-    org_ids = org_section(d, u) if src == "org" else set()
-    one_org = st.session_state.get("orgf")
-    if one_org and one_org not in org_ids:  # المنشأة ما عادت حولك، أو رجعت لـ«كل المعيرين»
-        one_org = st.session_state.orgf = None
+    browse = st.session_state.get("browse", "all")
+    cat = st.session_state.get("cat", "all")
 
-    # شريط واحد بس: «مقترح لك»، ويطلع لما ما فيه بحث أو فلتر
-    if not q and cat == "all" and src == "all" and not only_free and view == "grid":
+    # شريط واحد بس: «مقترح لك»، ويطلع لما ما فيه بحث أو فلتر.
+    if not q and cat == "all" and browse == "all":
         foryou.render(d, u)
 
     if not vis:
@@ -70,11 +68,9 @@ def page():
                else "كن أول من يعرض غرضاً لجيرانه، وادعُ جيرانك من «حسابي»، أو انشر طلبك في «طلبات الحي».")
         ui.md(ui.empty("لا توجد أغراض في حيّك حتى الآن", msg, "other"))
         return
-    all_orgs = {o["id"] for o in orgs.list_orgs(d)}
-    official = {o["id"] for o in orgs.list_orgs(d) if orgs.is_official(o)}
-    items = [i for i in vis if (cat == "all" or i["cat"] == cat) and (not only_free or not store.busy(d, i["id"]))
-             and (src != "org" or (i["owner"] in all_orgs and i["owner"] not in official))
-             and (src != "off" or i["owner"] in official) and (not one_org or i["owner"] == one_org)
+    items = [i for i in vis if (cat == "all" or i["cat"] == cat)
+             and (browse == "all" or (browse == "available" and not store.busy(d, i["id"]))
+                  or (browse == "reserved" and store.busy(d, i["id"]) is not None))
              and (not q or q in f"{i['name']} {i['desc']} {store.CATS[i['cat']]['n']}")]
     items.sort(key=lambda i: (store.busy(d, i["id"]) is not None, store.dist(d, u, i["owner"]) or 0))
     if not items:
@@ -84,43 +80,21 @@ def page():
                 go("needs")
         return
 
-    if view == "board":
-        ui.md(f'<p class="hint"><b>لوحة الحالة:</b> {ui.TERMS["board"][1]} تتغير الحالة تلقائياً مع كل طلب وتسليم.</p>')
-        cols = st.columns(3, gap="medium")
-        spec = [("free", "متاح", "var(--s2)"), ("reserved", "محجوز، ينتظر التسليم", "var(--s1)"), ("out", "تم التسليم", "var(--s3)")]
-        for col, (k, label, color) in zip(cols, spec):
-            xs = [i for i in items if store.status_of(d, i["id"]) == k]
-            with col, st.container(key=f"col3-{k}"):
-                ui.md(f'<div class="board-h"><span class="dot" style="background:{color}"></span>{label}<span class="n">{len(xs)}</span></div>')
-                for it in xs:
-                    b = store.busy(d, it["id"])
-                    if b:
-                        who = store.user(d, b["borrower"])["name"]
-                        sub = f"لـ{who} · يستلمه {store.fmt_short(b['from'])}" if b["status"] == "approved" else f"عند {who} · يرجع {store.fmt_short(b['due'])}"
-                    else:
-                        far = store.far(d, u, it["owner"])
-                        sub = "غرضك" if it["owner"] == u["id"] else store.user(d, it["owner"])["name"] + (f" · يبعد {far}" if far else "")
-                    with st.container(key=f"bc-{it['id']}"):
-                        ui.md(f'<div class="bc"><div class="rqpic">{ui.pic(it)}</div><div><b>{ui.esc(it["name"])}</b><span>{ui.esc(sub)}</span></div></div>')
-                        if st.button(f"افتح {it['name']}", key=f"bco-{it['id']}"):
-                            go("item", item=it["id"])
-                if not xs:
-                    ui.md('<p class="hint" style="padding:8px 4px;text-align:center">لا شيء هنا.</p>')
-    else:
-        grid(items, cols=3 if u.get("simple") else 4)
+    grid(items, cols=3 if u.get("simple") else 4)
     ui.md(ui.story_html())
 
 
 FILTER_CSS = """<style>
-.st-key-filterbox{gap:12px!important}
-.st-key-filters{flex-wrap:wrap!important;row-gap:10px!important}.st-key-filters>div:not(:first-child){flex-shrink:0!important}
-.st-key-filters>[data-testid="stLayoutWrapper"]{min-width:max-content}
-/* مصدر الأغراض: تبويبات نصية، المختار لون خفيف (مو نفس شكل مفتاح «الأغراض / لوحة الحالة») */
-[class*="st-key-segsrc"]{background:none!important;box-shadow:none!important;padding:0!important}.st-key-segsrc{gap:4px!important}
-.stApp .st-key-segsrc .stButton button{border-radius:999px!important;padding:0 14px!important}
-.stApp .st-key-segsrc .stButton [data-testid="stBaseButton-primary"]{background:var(--l50)!important;color:var(--acc,var(--v6))!important;box-shadow:none!important}
-/* الكمبيوتر: التصنيفات تلتف أسطر بدل ما تنقص؛ الجوال يبقى صف يتمرر */
-@media (min-width:900px){[class*="st-key-chipscat"]{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;row-gap:8px!important}}
+.st-key-filterbox{gap:10px!important}
+.st-key-filters{flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;min-width:0}
+.st-key-filters>[data-testid="stLayoutWrapper"]:has([data-testid="stTextInput"]){flex:1 1 auto!important;min-width:180px!important;width:auto!important}
+.st-key-browse-tabs{direction:rtl;flex-wrap:nowrap!important;gap:6px!important;flex:0 0 auto!important;width:auto!important}
+.st-key-browse-tabs>[data-testid="stElementContainer"]{width:auto!important;flex:none!important}
+.stApp .st-key-browse-tabs .stButton button{min-height:40px!important;padding:0 12px!important;border-radius:11px!important;font-size:13px!important;font-weight:600!important;white-space:nowrap;border:1px solid #ded9e8!important;background:#fff!important;color:#4e485a!important;box-shadow:none!important}
+.stApp .st-key-browse-tabs .stButton button[data-testid="stBaseButton-primary"]{background:#f1eafa!important;border-color:#c8b3e9!important;color:#542b96!important}
+.stApp [class*="st-key-chipscat"]{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;gap:6px!important;padding:0 0 3px!important;mask-image:none!important;-webkit-mask-image:none!important}
+.stApp [class*="st-key-chipscat"]::-webkit-scrollbar{display:none!important}
+@media(max-width:760px){.st-key-filters{flex-wrap:wrap!important}.st-key-filters>[data-testid="stLayoutWrapper"]:has([data-testid="stTextInput"]){flex:1 1 100%!important}.st-key-browse-tabs{width:100%!important;justify-content:flex-start!important}.stApp .st-key-browse-tabs .stButton button{padding-inline:10px!important}}
 </style>"""
 
 

@@ -102,9 +102,14 @@ def _go(page, **extra):
 
 
 # ---------- الأزرار ----------
+def _toggle_menu():
+    """زر الترويسة يبدّل بين إظهار القائمة وإخفائها."""
+    _set("auto" if state() == "hidden" else "hidden")
+
+
 def menu_button():
-    """زر ☰ في الشريط العلوي. يبان بس لما تكون القائمة مخفية (CSS)، ويرجّعها: شريط أيقونات في الجوال، وكاملة في الكمبيوتر."""
-    st.button("اعرض القائمة", key="sb-ham", icon=":material/menu:", type="tertiary", on_click=_set, args=("auto",))
+    """زر ☰ في الترويسة، ظاهر دائماً ويفتح القائمة أو يخفيها."""
+    st.button("إظهار القائمة", key="sb-ham", icon=":material/menu:", type="tertiary", on_click=_toggle_menu)
 
 
 def _badge_css(badges):

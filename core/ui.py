@@ -576,6 +576,42 @@ _PHONE_PERF = """
 @media (max-width:420px){.steps4,.why{grid-template-columns:minmax(0,1fr)}}
 """
 CSS = CSS.replace("FXCSS", _FX.replace("CHIPS", _tone_css()) + _LUX + _PHONE_PERF)
+APPROVED_CSS = """<style>
+/* أسطح الوضع الفاتح: خلفية شبه بيضاء وحدود هادئة مع تباين واضح */
+:root{--page:#f7f6fa;--line:#e7e3ed;--mut:#625c70;--faint:#716b7d}
+/* الترويسة المعتمدة: العلامة والحي إلى اليمين، وأدوات التنقل إلى اليسار */
+.stApp .st-key-topbar{background:#fff!important;border-bottom:1px solid #e9e5ef!important;box-shadow:0 2px 10px rgba(37,22,64,.035)!important;min-height:66px;flex-wrap:nowrap!important;padding-block:9px!important}
+.st-key-topbar [data-testid="stElementContainer"]:has(.topin){width:auto!important;flex:0 1 auto!important}
+.st-key-topbar .topin{display:flex;align-items:center;gap:14px;flex-wrap:nowrap;white-space:nowrap}
+.st-key-topbar .mark{font-size:23px;color:#5428a5}
+.st-key-topbar .mark i{background:#8b62db}
+.st-key-topbar .hood{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #e7e1f1;border-radius:999px;background:#fbfaff;color:#4d465c!important;font-size:13px;white-space:nowrap}
+.st-key-topbar .hood .location-icon{width:15px;height:15px;fill:none;stroke:#6337b1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.stApp .st-key-top-actions{width:auto!important;flex:0 0 auto!important;gap:8px!important;flex-wrap:nowrap!important;align-items:center!important}
+.stApp .st-key-lang-toggle{width:auto!important;flex:none!important}
+.stApp .st-key-lang-toggle .stButton button{min-width:58px!important;min-height:38px!important;padding:0 10px!important;gap:6px!important;direction:rtl;border:1.5px solid #6940b4!important;border-radius:10px!important;background:#fff!important;color:#5428a5!important;box-shadow:none!important}
+.stApp .st-key-lang-toggle .stButton button [data-testid="stIconMaterial"]{font-size:18px!important;color:inherit!important}
+/* بطاقة الترحيب الفاتحة والزر البنفسجي الهادئ */
+.stApp .st-key-hero{margin-top:0!important;padding:clamp(22px,3vw,34px) var(--padx)!important;border-radius:24px!important;background:linear-gradient(115deg,#f7f4fc 0%,#f0eafa 62%,#e9e1f6 100%)!important;box-shadow:0 10px 28px -22px rgba(54,28,98,.32)!important}
+.stApp .st-key-hero::before{background:radial-gradient(ellipse at 15% 100%,rgba(149,119,205,.18),transparent 48%),radial-gradient(ellipse at 78% 5%,rgba(255,255,255,.85),transparent 42%)!important}
+.stApp .st-key-hero::after{background-image:radial-gradient(ellipse at 50% 125%,transparent 34%,rgba(130,98,183,.07) 35%,transparent 62%),linear-gradient(120deg,transparent 45%,rgba(255,255,255,.24) 46%,transparent 70%)!important;opacity:.8}
+.stApp .st-key-hero h1{color:#211a31!important}
+.stApp .st-key-hero .sub,.stApp .st-key-hero .sub p{color:#5b556b!important}
+.stApp .st-key-hero .glass{background:rgba(255,255,255,.88)!important;border:1px solid rgba(255,255,255,.92);box-shadow:0 3px 16px rgba(42,19,97,.08)!important;color:#3b3151}
+.stApp .st-key-hero .glass .lbl,.stApp .st-key-hero .gstats span:not(.num){color:#625c70!important}
+.stApp .st-key-hero .gstats b{color:#4f29a8!important}
+.stApp .st-key-hero .gstats>div{border-inline-start-color:#e4deed!important}
+.stApp .st-key-hero-actions{gap:10px!important;flex-wrap:wrap!important}
+.stApp .st-key-hero-add .stButton button[data-testid="stBaseButton-primary"]{background:linear-gradient(110deg,#6b35be,#5125a7)!important;border:1px solid #5b2caf!important;color:#fff!important;box-shadow:0 3px 9px rgba(76,39,142,.18)!important}
+.stApp .st-key-hero-request .stButton button{background:rgba(255,255,255,.44)!important;border:1.5px solid #9b82c8!important;color:#4f3181!important}
+/* بيانات البطاقة: الساعة تحت الاسم مباشرة، من دون الحي أو المسافة */
+.cb{gap:3px!important;padding:11px 14px 13px!important}
+.cb h3{margin:0 0 1px!important}
+.posted{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mut);line-height:1.4}
+.posted .clock-icon{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:640px){.stApp .st-key-topbar{min-height:58px;padding-inline:12px!important}.st-key-topbar .topin{gap:8px}.st-key-topbar .mark{font-size:20px}.st-key-topbar .hood{font-size:12px;padding:5px 8px}.stApp .st-key-hero{border-radius:18px!important}}
+</style>"""
+CSS += APPROVED_CSS
 
 # الوضع المبسط: خط أكبر، وأزرار أعلى، والأغراض في عمود واحد على الجوال عشان الخط الكبير ياخذ راحته
 SIMPLE_CSS = """<style>.stApp p,.stApp li{font-size:19px!important}.stButton button{font-size:19px!important;min-height:56px}.cb h3{font-size:21px!important}.meta{font-size:15px}.hint{font-size:17px}.own{font-size:16px}.pill{font-size:15px}

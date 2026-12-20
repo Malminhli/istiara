@@ -1,5 +1,4 @@
 """أجزاء تتكرر في أكثر من صفحة: موقع البيت، ونقطة التسليم، وبطاقة الغرض، وتنبيه الضيف."""
-from datetime import datetime
 import streamlit as st
 from streamlit_folium import st_folium
 
@@ -107,53 +106,28 @@ def view_location(loc, title=""):
     st.link_button("افتح في خرائط Google", maps.gmaps(*pt))
 
 
-def posted_label(it):
-    """وقت نسبي إن كان مسجلاً في البيانات القديمة أو الجديدة؛ لا ننشئ حقلاً أو نغيّر قاعدة البيانات."""
-    raw = next((it.get(k) for k in ("postedAt", "posted_at", "createdAt", "created_at", "created", "date") if it.get(k)), None)
-    if not raw:
-        return "وقت النشر غير مسجل"
-    try:
-        posted = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
-        now = datetime.now().astimezone()
-        posted = posted.astimezone(now.tzinfo) if posted.tzinfo else posted.replace(tzinfo=now.tzinfo)
-        minutes = max(0, int((now - posted).total_seconds() // 60))
-    except (TypeError, ValueError, OverflowError):
-        return "وقت النشر غير مسجل"
-    if minutes == 0:
-        return "الآن"
-    if minutes == 1:
-        return "قبل دقيقة"
-    if minutes == 2:
-        return "قبل دقيقتين"
-    if minutes < 60:
-        return f"قبل {minutes} دقائق" if minutes <= 10 else f"قبل {minutes} دقيقة"
-    hours = minutes // 60
-    if hours == 1:
-        return "قبل ساعة"
-    if hours == 2:
-        return "قبل ساعتين"
-    if hours < 24:
-        return f"قبل {hours} ساعات" if hours <= 10 else f"قبل {hours} ساعة"
-    days = hours // 24
-    if days == 1:
-        return "قبل يوم"
-    if days == 2:
-        return "قبل يومين"
-    return f"قبل {days} أيام" if days <= 10 else f"قبل {days} يوماً"
-
-
 def item_card(it, prefix="g"):
-    """بطاقة مختصرة حسب المرجع: صورة، اسم، وقت نشر، وحالة عند الحاجة."""
-    d = db()
-    heart = ('<span class="card-heart" aria-hidden="true"><svg viewBox="0 0 24 24">'
-             '<path d="M20.8 8.8c0 5.1-8.8 10-8.8 10s-8.8-4.9-8.8-10A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg></span>')
-    clock = ('<svg class="clock-icon" viewBox="0 0 24 24" aria-hidden="true">'
-             '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>')
+    """بطاقة الغرض: صورة، التصنيف، الاسم، صاحب الغرض والمسافة بسطر واحد، وشارة وحدة بس كحد أقصى.
+    الحالة («محجوز» أو «عند مستعير») تطلع فوق الصورة بس لما الغرض مو متاح. البطاقة كلها تنضغط."""
+    from core import avatars, orgs  # شارة «منشأة» أو «من استعارة»، وأفتار صاحب الغرض
+    d, u = db(), me()
+    badge = av = far = ""
+    if it["owner"] == u["id"]:
+        name = "غرضك"
+    else:
+        ou = store.user(d, it["owner"])
+        name = ou["name"]
+        far = store.far(d, u, it["owner"]) or ""
+        av = avatars.html(ou, size=26, ring=False, viewer=u)
+        badge = orgs.badge_html(ou)
+    if not badge and it.get("aud", "all") != "all":
+        badge = f'<span class="pill wo">{store.AUD[it["aud"]]}</span>'
+    far = f'<span class="pdst">يبعد {ui.esc(far)}</span>' if far else ""
+    foot = f'<div class="cfoot">{badge}</div>' if badge else ""
     with st.container(key=f"card-{prefix}-{it['id']}"):
-        ui.md(f'<div class="card-in"><div class="pic">{ui.pic(it)}{heart}{ui.card_status(d, it)}</div>'
-              f'<div class="cb"><h3>{ui.esc(it["name"])}</h3>'
-              f'<p class="posted">{clock}<span>{ui.esc(posted_label(it))}</span></p></div></div>')
-        if st.button("عرض التفاصيل", key=f"open-{prefix}-{it['id']}"):
+        ui.md(f'<div class="card-in"><div class="pic">{ui.pic(it)}{ui.card_status(d, it)}{far}</div><div class="cb"><div class="meta">{store.CATS[it["cat"]]["n"]}</div>'
+              f'<h3>{ui.esc(it["name"])}</h3><p class="own">{av}<span class="nm">{ui.esc(name)}</span></p>{foot}</div></div>')
+        if st.button(f"افتح {it['name']}", key=f"open-{prefix}-{it['id']}"):
             go("item", item=it["id"])
 
 

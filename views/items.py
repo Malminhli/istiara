@@ -1,4 +1,4 @@
-"""الأغراض: البحث والتصنيف والتصفح حسب التوفر."""
+"""الأغراض: كل أغراض الحي، بالبحث والتصنيف، أو كلوحة حالة (متاح، محجوز، تم التسليم)."""
 import streamlit as st
 
 from core import glass, orgs, store, ui
@@ -21,10 +21,10 @@ def page():
             ui.md(f'<h1>{glass.words("ماذا تحتاج أن تستعير اليوم؟")}</h1><p class="sub">{where}. استعر الغرض بضعة أيام ثم أرجعه، '
                   'بدلاً من شراء نسخة تستخدمها مرة في السنة.</p>')
             if not u.get("simple"):
-                with st.container(horizontal=True, key="hero-actions"):
-                    if st.button("+ أضف غرضاً", key="hero-add", type="primary"):
+                with st.container(horizontal=True):
+                    if st.button("أضف غرضاً تعيره", key="teal-add"):
                         go("auth", auth_tab="signup", _toast="لكي تضيف غرضاً، أنشئ حساباً") if u.get("guest") else go("add")
-                    if st.button("انشر طلبك", key="hero-request", type="secondary"):
+                    if st.button("انشر طلبك", key="ghost-needs"):
                         go("needs")
         with right:
             ui.md(f'<div class="gwrap"><div class="glass"><span class="lbl">{ui.hood_label(hood)} حتى اليوم</span>'
@@ -42,10 +42,11 @@ def page():
     with st.container(key="filterbox"):
         with st.container(horizontal=True, vertical_alignment="center", key="filters"):
             q = st.text_input("ابحث", placeholder="ابحث: مثقاب، كرسي متحرك، طابعة", label_visibility="collapsed", key="q", width=420)
-            browse = st.session_state.get("browse", "all")
-            if browse not in ("all", "available", "reserved"):
-                browse = st.session_state.browse = "all"
-            ui.seg([("all", "الأغراض"), ("available", "المتاح فقط"), ("reserved", "المحجوز فقط")], browse, "browse")
+            only_free = st.checkbox("المتاح فقط", key="avail")
+            v = ui.seg([("grid", "الأغراض"), ("board", "لوحة الحالة")], st.session_state.get("view", "grid"), "view")
+            if v:
+                st.session_state.view = v
+                st.rerun()
         # مين يعير: الكل، أو «من استعارة»، أو المنشآت (بدل الأشرطة المنفصلة). شكله تبويبات نصية عشان ما يشبه مفتاح العرض
         ui.seg([("all", "الجميع"), ("off", "من استعارة"), ("org", "المنشآت")], st.session_state.get("src", "all"), "src")
         cats = [("all", "الكل")] + [(k, c["n"]) for k, c in store.CATS.items()]
@@ -54,14 +55,14 @@ def page():
             st.session_state.cat = c
             st.rerun()
     src = st.session_state.get("src", "all")
-    cat = st.session_state.get("cat", "all")
+    cat, view = st.session_state.get("cat", "all"), st.session_state.get("view", "grid")
     org_ids = org_section(d, u) if src == "org" else set()
     one_org = st.session_state.get("orgf")
     if one_org and one_org not in org_ids:  # المنشأة ما عادت حولك، أو رجعت لـ«كل المعيرين»
         one_org = st.session_state.orgf = None
 
     # شريط واحد بس: «مقترح لك»، ويطلع لما ما فيه بحث أو فلتر
-    if not q and cat == "all" and src == "all" and browse == "all":
+    if not q and cat == "all" and src == "all" and not only_free and view == "grid":
         foryou.render(d, u)
 
     if not vis:
@@ -71,9 +72,7 @@ def page():
         return
     all_orgs = {o["id"] for o in orgs.list_orgs(d)}
     official = {o["id"] for o in orgs.list_orgs(d) if orgs.is_official(o)}
-    items = [i for i in vis if (cat == "all" or i["cat"] == cat)
-             and (browse != "available" or not store.busy(d, i["id"]))
-             and (browse != "reserved" or store.busy(d, i["id"]) is not None)
+    items = [i for i in vis if (cat == "all" or i["cat"] == cat) and (not only_free or not store.busy(d, i["id"]))
              and (src != "org" or (i["owner"] in all_orgs and i["owner"] not in official))
              and (src != "off" or i["owner"] in official) and (not one_org or i["owner"] == one_org)
              and (not q or q in f"{i['name']} {i['desc']} {store.CATS[i['cat']]['n']}")]
@@ -85,7 +84,30 @@ def page():
                 go("needs")
         return
 
-    grid(items, cols=3 if u.get("simple") else 4)
+    if view == "board":
+        ui.md(f'<p class="hint"><b>لوحة الحالة:</b> {ui.TERMS["board"][1]} تتغير الحالة تلقائياً مع كل طلب وتسليم.</p>')
+        cols = st.columns(3, gap="medium")
+        spec = [("free", "متاح", "var(--s2)"), ("reserved", "محجوز، ينتظر التسليم", "var(--s1)"), ("out", "تم التسليم", "var(--s3)")]
+        for col, (k, label, color) in zip(cols, spec):
+            xs = [i for i in items if store.status_of(d, i["id"]) == k]
+            with col, st.container(key=f"col3-{k}"):
+                ui.md(f'<div class="board-h"><span class="dot" style="background:{color}"></span>{label}<span class="n">{len(xs)}</span></div>')
+                for it in xs:
+                    b = store.busy(d, it["id"])
+                    if b:
+                        who = store.user(d, b["borrower"])["name"]
+                        sub = f"لـ{who} · يستلمه {store.fmt_short(b['from'])}" if b["status"] == "approved" else f"عند {who} · يرجع {store.fmt_short(b['due'])}"
+                    else:
+                        far = store.far(d, u, it["owner"])
+                        sub = "غرضك" if it["owner"] == u["id"] else store.user(d, it["owner"])["name"] + (f" · يبعد {far}" if far else "")
+                    with st.container(key=f"bc-{it['id']}"):
+                        ui.md(f'<div class="bc"><div class="rqpic">{ui.pic(it)}</div><div><b>{ui.esc(it["name"])}</b><span>{ui.esc(sub)}</span></div></div>')
+                        if st.button(f"افتح {it['name']}", key=f"bco-{it['id']}"):
+                            go("item", item=it["id"])
+                if not xs:
+                    ui.md('<p class="hint" style="padding:8px 4px;text-align:center">لا شيء هنا.</p>')
+    else:
+        grid(items, cols=3 if u.get("simple") else 4)
     ui.md(ui.story_html())
 
 
@@ -93,15 +115,10 @@ FILTER_CSS = """<style>
 .st-key-filterbox{gap:12px!important}
 .st-key-filters{flex-wrap:wrap!important;row-gap:10px!important}.st-key-filters>div:not(:first-child){flex-shrink:0!important}
 .st-key-filters>[data-testid="stLayoutWrapper"]{min-width:max-content}
-/* مصدر الأغراض: تبويبات نصية مستقلة عن تبويبات التوفر */
+/* مصدر الأغراض: تبويبات نصية، المختار لون خفيف (مو نفس شكل مفتاح «الأغراض / لوحة الحالة») */
 [class*="st-key-segsrc"]{background:none!important;box-shadow:none!important;padding:0!important}.st-key-segsrc{gap:4px!important}
 .stApp .st-key-segsrc .stButton button{border-radius:999px!important;padding:0 14px!important}
 .stApp .st-key-segsrc .stButton [data-testid="stBaseButton-primary"]{background:var(--l50)!important;color:var(--acc,var(--v6))!important;box-shadow:none!important}
-/* يتبع صف التوفر ترتيب RTL ويظل كل خيار واضحاً كحبة تصفح مستقلة */
-.st-key-segbrowse{background:none!important;box-shadow:none!important;padding:0!important;gap:8px!important}
-.stApp .st-key-segbrowse .stButton button{border:1.5px solid var(--line)!important;border-radius:10px!important;min-height:42px!important;padding:0 16px!important;background:var(--surf,#fff)!important;color:var(--body)!important;box-shadow:none!important;white-space:nowrap}
-.stApp .st-key-segbrowse .stButton [data-testid="stBaseButton-primary"]{border-color:var(--v6)!important;background:var(--l50)!important;color:var(--v6)!important}
-@media (min-width:900px){.st-key-filters{flex-wrap:nowrap!important}.st-key-filters>[data-testid="stElementContainer"]:has([data-testid="stTextInputRootElement"]){flex:1 1 320px!important}}
 /* الكمبيوتر: التصنيفات تلتف أسطر بدل ما تنقص؛ الجوال يبقى صف يتمرر */
 @media (min-width:900px){[class*="st-key-chipscat"]{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;row-gap:8px!important}}
 </style>"""

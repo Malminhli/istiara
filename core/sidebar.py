@@ -102,14 +102,9 @@ def _go(page, **extra):
 
 
 # ---------- الأزرار ----------
-def _toggle_menu():
-    """إظهار/إخفاء القائمة من زر الهامبرغر في الترويسة."""
-    _set("auto" if state() == "hidden" else "hidden")
-
-
 def menu_button():
-    """زر ☰ ثابت في الترويسة لفتح القائمة الجانبية أو إخفائها."""
-    st.button("اعرض القائمة", key="sb-ham", icon=":material/menu:", type="tertiary", on_click=_toggle_menu)
+    """زر ☰ في الشريط العلوي. يبان بس لما تكون القائمة مخفية (CSS)، ويرجّعها: شريط أيقونات في الجوال، وكاملة في الكمبيوتر."""
+    st.button("اعرض القائمة", key="sb-ham", icon=":material/menu:", type="tertiary", on_click=_set, args=("auto",))
 
 
 def _badge_css(badges):
@@ -177,7 +172,7 @@ def _rules(states, rules, root=P):
 
 def _wide(states):
     return _rules(states, [
-        ("", f"width:min({WIDE_W}px,calc(100vw - 28px));padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))!important"),
+        ("", f"width:min({WIDE_W}px,calc(100vw - 28px));padding:14px 12px 12px!important"),
         (" .st-key-sb-ctl", "flex-direction:row!important;justify-content:space-between;align-items:stretch!important"),
         (' .st-key-sb-ctl [data-testid="stElementContainer"]', "flex:1 1 0!important;width:auto!important"),
         (" .st-key-sb-ctl" + T, "width:100%!important"),
@@ -209,8 +204,8 @@ def _css():
 {P} [data-testid="stElementContainer"]:has(.sb-mark){{display:none!important}}
 
 /* ---- القائمة: شريط أيقونات (الشكل الأساسي) ---- */
-{P}{{position:fixed!important;z-index:9995;top:0;right:0;bottom:0;height:100vh;height:100dvh;box-sizing:border-box;display:flex!important;flex-direction:column!important;
- width:{RAIL_W}px;max-width:none!important;flex:none!important;background:#fff;border-radius:0;padding:max(14px,env(safe-area-inset-top)) 9px max(14px,env(safe-area-inset-bottom))!important;
+{P}{{position:fixed!important;z-index:9995;top:calc(12px + env(safe-area-inset-top));right:calc({GAP}px + env(safe-area-inset-right));
+ bottom:calc(14px + env(safe-area-inset-bottom));width:{RAIL_W}px;max-width:none!important;flex:none!important;background:#fff;border-radius:24px;padding:10px 9px!important;
  box-shadow:0 0 0 1px var(--hair,rgba(42,19,97,.08)),0 8px 24px -14px rgba(42,19,97,.22);gap:6px!important;flex-wrap:nowrap!important;
  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;
  transition:width var(--m-panel,220ms) var(--ease,cubic-bezier(.2,.8,.2,1)),padding var(--m-panel,220ms) var(--ease,cubic-bezier(.2,.8,.2,1)),transform var(--m-panel,220ms) var(--ease,cubic-bezier(.2,.8,.2,1)),opacity var(--m-in,160ms) var(--ease,cubic-bezier(.2,.8,.2,1)),visibility 0s linear 0s}}
@@ -306,7 +301,7 @@ html {P}{T}[data-testid="stBaseButton-primary"] p{{font-weight:700!important}}
 }}
 
 /* ---- الوضع الليلي ---- */
-{D} {P}{{background:#1d1a2b;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 12px 28px -16px rgba(0,0,0,.7)}}
+{D} {P}{{background:#191331;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 12px 28px -16px rgba(0,0,0,.7)}}
 {D} {P} .st-key-sb-ctl,{D} {P} .st-key-sb-foot{{border-color:rgba(255,255,255,.08)}}
 {D} {P}{T}{{color:#c9c3e6!important}}
 @media (hover:hover){{{D} {P}{T}:hover{{background:rgba(255,255,255,.07)!important;color:#fff!important}}}}
@@ -321,15 +316,6 @@ html {P}{T}[data-testid="stBaseButton-primary"] p{{font-weight:700!important}}
 {_rules(["auto"], [(" .st-key-sb-list" + T + ":not([data-testid=\"stBaseButton-primary\"])", "color:#d8d3ef!important")], D + " " + P)}
 }}
 {D} .stApp .st-key-sbscrim>[data-testid="stElementContainer"]>.stButton>button{{background:rgba(5,3,14,.62)!important}}
-
-/* القائمة تلامس حافتي الشاشة، ويظل الوضع الليلي وتسجيل الخروج في أسفلها */
-{P} .st-key-sb-foot{{margin-top:auto!important}}
-.stApp .st-key-sb-ham{{display:block!important;width:auto!important;flex:none!important}}
-.stApp .st-key-sb-ham>.stButton>button{{width:42px!important;height:42px;min-height:42px!important;padding:0!important;border-radius:10px!important;background:#fff!important;border:1.5px solid #6b47b5!important;color:#5b32a5!important;box-shadow:none!important;display:grid;place-items:center}}
-.stApp .st-key-sb-ham>.stButton>button [data-testid="stIconMaterial"]{{font-size:21px!important;color:inherit!important}}
-@media (hover:hover){{.stApp .st-key-sb-ham>.stButton>button:hover{{background:#f4effb!important}}}}
-{D} .stApp .st-key-sb-ham>.stButton>button{{background:#201b2e!important;border-color:#8b6be0!important;color:#c5a5ff!important}}
-@media (hover:hover){{{D} .stApp .st-key-sb-ham>.stButton>button:hover{{background:#2b2340!important}}}}
 
 /* ---- بدون حركة لمن طلب ---- */
 @media (prefers-reduced-motion:reduce){{

@@ -113,7 +113,7 @@ JS = """
     else { h.removeAttribute("data-theme"); h.classList.remove("ist-dark"); }
     var mt = document.querySelector('meta[name="theme-color"]');
     if (!mt) { mt = document.createElement("meta"); mt.name = "theme-color"; document.head.appendChild(mt); }
-    mt.content = m === "dark" ? "#15131e" : "#f3f3f3";
+    mt.content = m === "dark" ? "#0f0b1e" : "#2a1361";
   }
   /* التبديل يصير في المتصفح لحظة الضغط، بدون انتظار السيرفر، فالحركة تطلع كل مرة.
      السيرفر يحفظ الاختيار بالخلفية، ولما يرجع يلقى الوضع جاهز وما يسوي شي. */
@@ -218,7 +218,7 @@ SWITCH = """
 DARK = """
 /* ---- الألوان الأساسية ---- */
 %D{color-scheme:dark;
-  --page:#15131e;--surf:#1d1a2b;--surf2:#252136;--surf3:#302b43;--well:#191622;--acc:#b69bff;--acc2:#d3c4ff;
+  --page:#0f0b1e;--surf:#191331;--surf2:#211a3d;--surf3:#2a2347;--well:#130e27;--acc:#b9a5ff;--acc2:#cdbfff;
   --ink:#ece9f8;--body:#d6d1ea;--mut:#a9a3c7;--faint:#9a94b9;
   --line:rgba(255,255,255,.1);--hair:rgba(255,255,255,.08);--hair2:rgba(255,255,255,.14);
   --v6:#7c5cf0;--v4:#9b82ff;--l50:#2a2152;--l200:#4b3d8f;--tint:#2a2347;
@@ -227,7 +227,7 @@ DARK = """
   --sh:0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.04),0 12px 28px -16px rgba(0,0,0,.7);
   --sh-2:0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.05),0 18px 36px -16px rgba(0,0,0,.75);
   --sh-3:0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.05),0 28px 56px -18px rgba(0,0,0,.8);
-  --hero:radial-gradient(70% 90% at 100% 0%,rgba(185,151,255,.2),transparent 60%),radial-gradient(60% 90% at 0% 100%,rgba(122,86,232,.62),transparent 65%),linear-gradient(135deg,#5920ac 0%,#6c2cc5 42%,#4d1b91 100%)}
+  --hero:radial-gradient(70% 90% at 100% 0%,rgba(87,227,216,.20),transparent 60%),radial-gradient(60% 90% at 0% 100%,rgba(122,86,232,.55),transparent 65%),linear-gradient(155deg,#4a27b0 0%,#3b1c8c 40%,#2a1361 75%,#1b0c44 100%)}
 %D body,%D .stApp{color:var(--body)}
 %D .stApp a{color:var(--acc)}
 %D .stApp ::selection{background:rgba(87,227,216,.3);color:#fff}
@@ -242,22 +242,7 @@ html.ist-vt::view-transition-new(root){animation:ist-vt-in .65s var(--ease,cubic
 @keyframes ist-vt-in{from{opacity:0}to{opacity:1}}
 
 /* ---- الشريط العلوي والتبويبات ---- */
-%D .st-key-topbar{background:#171521!important;border-bottom:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important}
-%D .st-key-topbar .mark{color:#c1a2ff!important}
-%D .st-key-topbar .hood{background:#211d30!important;border-color:rgba(182,155,255,.22)!important;color:#e0d9ef!important}
-%D .st-key-topbar .hood .location-icon{stroke:#b69bff!important}
-%D .stApp .st-key-lang-toggle .stButton button{background:#1b1728!important;border-color:#9b7be0!important;color:#cbb4ff!important}
-%D .stApp .st-key-hero{background:linear-gradient(120deg,#45177f 0%,#6824b5 58%,#4b1a8f 100%)!important}
-%D .stApp .st-key-hero::before{background:radial-gradient(ellipse at 14% 100%,rgba(197,159,255,.28),transparent 48%),radial-gradient(ellipse at 82% 10%,rgba(255,255,255,.11),transparent 42%)!important}
-%D .stApp .st-key-hero::after{background-image:radial-gradient(ellipse at 50% 125%,transparent 34%,rgba(255,255,255,.08) 35%,transparent 62%),linear-gradient(120deg,transparent 45%,rgba(255,255,255,.12) 46%,transparent 70%)!important}
-%D .stApp .st-key-hero h1{color:#fff!important}
-%D .stApp .st-key-hero .sub,%D .stApp .st-key-hero .sub p{color:#e6daf7!important}
-%D .stApp .st-key-hero .glass{background:rgba(28,22,43,.7)!important;border-color:rgba(255,255,255,.16)!important;color:#f4efff!important}
-%D .stApp .st-key-hero .glass .lbl,%D .stApp .st-key-hero .gstats span:not(.num){color:#e1d8ef!important}
-%D .stApp .st-key-hero .gstats b{color:#fff!important}
-%D .stApp .st-key-hero .gstats>div{border-inline-start-color:rgba(255,255,255,.18)!important}
-%D .stApp .st-key-hero-add .stButton button[data-testid="stBaseButton-primary"]{background:linear-gradient(110deg,#a755ee,#7134c5)!important;border-color:#a568e4!important;color:#fff!important}
-%D .stApp .st-key-hero-request .stButton button{background:rgba(20,14,31,.18)!important;border-color:rgba(218,194,255,.64)!important;color:#f1e8ff!important}
+%D .st-key-topbar{background:radial-gradient(60% 160% at 100% 0%,rgba(87,227,216,.12),transparent 60%),linear-gradient(180deg,#1f1150,#160c3a)!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)}
 %D .st-key-navbar{background:rgba(15,11,30,.86)!important;border-bottom:1px solid var(--hair)!important;box-shadow:0 12px 26px -20px rgba(0,0,0,.9)}
 @media (max-width:640px){%D .st-key-navbar{background:#120d25!important}}
 %D .stApp .st-key-navbar .stButton button{color:var(--mut)!important;background:none!important}
@@ -280,10 +265,6 @@ html.ist-vt::view-transition-new(root){animation:ist-vt-in .65s var(--ease,cubic
 %D .stApp .stButton [data-testid="stBaseButton-primary"],%D .stApp [data-testid="stBaseButton-primaryFormSubmit"]{background:#6a48e0!important;border:1px solid #6a48e0!important;color:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.35)!important}
 @media (hover:hover){%D .stApp .stButton [data-testid="stBaseButton-primary"]:hover,%D .stApp [data-testid="stBaseButton-primaryFormSubmit"]:hover{background:#7655ec!important;border-color:#7655ec!important}}
 %D .stApp .stButton [data-testid="stBaseButton-tertiary"],%D .stApp [data-testid="stPopover"] [data-testid="stBaseButton-tertiary"]{color:var(--acc)!important;background:none!important;box-shadow:none!important}
-%D .stApp .st-key-lang-toggle .stButton button[data-testid="stBaseButton-secondary"]{background:#1b1728!important;border:1.5px solid #9b7be0!important;color:#cbb4ff!important}
-%D .stApp .st-key-hero-request .stButton button[data-testid="stBaseButton-secondary"]{background:rgba(20,14,31,.18)!important;border:1.5px solid rgba(218,194,255,.64)!important;color:#f1e8ff!important}
-%D .stApp .st-key-segbrowse .stButton button[data-testid="stBaseButton-secondary"]{background:#211d30!important;border:1.5px solid rgba(255,255,255,.13)!important;color:#d6d1ea!important}
-%D .stApp .st-key-segbrowse .stButton button[data-testid="stBaseButton-primary"]{background:#332653!important;border:1.5px solid #9970e0!important;color:#e6d6ff!important}
 %D .stApp [class*="st-key-teal"] .stButton button{background:#57e3d8!important;border:1px solid #46d4c9!important;color:#1f1a33!important;box-shadow:0 1px 2px rgba(0,0,0,.35)!important}
 %D .stApp [class*="st-key-ghost"] .stButton button{color:#fff!important}
 %D .stApp [class*="st-key-ghost"] .stButton button:not([data-testid="stBaseButton-tertiary"]){background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.3)!important}
@@ -441,11 +422,6 @@ html.ist-vt::view-transition-new(root){animation:ist-vt-in .65s var(--ease,cubic
 %D .stApp [class*="st-key-chips"] .stButton button{background:var(--surf)!important;color:var(--body)!important;border:1px solid var(--hair2)!important;box-shadow:none!important}
 %D .stApp [class*="st-key-chips"] .stButton [data-testid="stBaseButton-primary"]{background:var(--l50)!important;border-color:var(--l200)!important;color:var(--acc2)!important;box-shadow:none!important}
 %D .stApp [class*="st-key-chips"] .stButton [data-testid="stBaseButton-secondary"]:active{background:var(--l50)!important}
-/* فلتر الأغراض: تبويبات منفصلة بحواف مستديرة، لا شريط segmented القديم */
-%D .stApp .st-key-segbrowse{background:none!important;box-shadow:none!important;padding:0!important}
-%D .stApp .st-key-segbrowse .stButton button[data-testid="stBaseButton-secondary"]{background:#211d30!important;border:1.5px solid rgba(255,255,255,.13)!important;border-radius:10px!important;color:#d6d1ea!important;box-shadow:none!important}
-%D .stApp .st-key-segbrowse .stButton button[data-testid="stBaseButton-primary"]{background:#332653!important;border:1.5px solid #9970e0!important;border-radius:10px!important;color:#e6d6ff!important;box-shadow:none!important}
-@media(hover:hover){%D .stApp .st-key-segbrowse .stButton button[data-testid="stBaseButton-secondary"]:hover{background:#2c263e!important;border-color:#8064bd!important;color:#fff!important}}
 CHIPTONES
 
 /* ---- كيف تشتغل وليش استعارة ---- */

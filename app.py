@@ -6,9 +6,9 @@ import os
 
 import streamlit as st
 
-from core import celebrate, demo, fx, sidebar, store, ui, widgets
+from core import avatars, celebrate, demo, fx, sidebar, store, theme, ui, widgets
 from core.session import (COOKIE, cookie_script, db, from_url, go, history_script, is_history_nav, me, restore_guest_area,
-                          sync_url)
+                          set_guest_area, sync_url)
 from streamlit_js_eval import streamlit_js_eval
 from views import add, alerts, chat, item, items, login as auth, me as me_view, mine, mizan, needs
 
@@ -97,17 +97,29 @@ def main():
         front_scripts()
     cookie_script()
 
-    # ---------- الشريط العلوي: العلامة والحي يميناً، وأدوات الواجهة يساراً ----------
+    # ---------- الشريط العلوي ----------
     with st.container(key="topbar", horizontal=True, vertical_alignment="center"):
         hood = store.hood_of(d, u)
-        hood_html = (f'<span class="hood"><svg class="location-icon" viewBox="0 0 24 24" aria-hidden="true">'
-                     f'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>'
-                     f'{ui.hood_label(hood)}، المدينة المنورة</span>') if not (no_home or no_area) else ""
+        hood_html = f'<span class="hood">{ui.hood_label(hood)}، المدينة المنورة</span>' if not (no_home or no_area) else ""
         ui.md(f'<div class="topin"><span class="mark">استعارة<i></i></span>{hood_html}</div>')
         st.space("stretch")
-        with st.container(key="top-actions", horizontal=True, vertical_alignment="center"):
-            st.button("EN", key="lang-toggle", icon=":material/language:", type="secondary",
-                      help="واجهة التطبيق بالعربية")
+        theme.toggle("thm-top")
+        if guest:
+            if not no_area and st.button("غيّر الحي", key="ghost-top-area", type="tertiary"):
+                set_guest_area(None, None)
+                go("items")
+            ui.md('<div class="swl"><p>تتصفح كضيف</p></div>')
+            if st.button("سجّل الدخول", key="ghost-top-login"):
+                go("auth", auth_tab="login")
+            if st.button("أنشئ حساباً", key="teal-top-signup"):
+                go("auth", auth_tab="signup")
+        # صورتك (تفتح «حسابي») وجنبها زر ☰ اللي يرجّع القائمة الجانبية لما تكون مخفية
+        with st.container(key="topend-g" if guest else "topend", horizontal=True, vertical_alignment="center"):
+            if not guest:
+                with st.container(key="topme", horizontal=True, vertical_alignment="center"):
+                    ui.md(f'<div class="topme">{avatars.html(u, size=36, viewer=u)}<span class="topme-n">{ui.esc(u["name"])}</span></div>')
+                    if st.button(f"حسابي: {u['name']}", key="topme-go"):
+                        go("me")
             if sidebar.position() == "side":
                 sidebar.menu_button()
 

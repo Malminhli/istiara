@@ -1,10 +1,16 @@
-"""الأغراض: كل أغراض الحي، بالبحث والتصنيف، أو كلوحة حالة (متاح، محجوز، تم التسليم)."""
+"""الأغراض: أغراض الحي مع البحث والتصنيف وألسنة التصفية."""
 import streamlit as st
 
 from core import glass, orgs, store, ui
 from core.session import db, go, me
 from views import foryou
 from views.common import grid, item_card
+
+STAT_ICONS = {
+    "items": '<svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h6"/></svg>',
+    "available": '<svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>',
+    "saved": '<svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h13a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"/><path d="M5 7.5V5a2 2 0 0 1 2-2h10v4.5M15 13h5"/><circle cx="15" cy="13" r=".8"/></svg>',
+}
 
 
 def _set_browse(value):
@@ -13,7 +19,6 @@ def _set_browse(value):
 
 def page():
     d, u = db(), me()
-    hood = store.hood_of(d, u)
     vis = [i for i in d["items"] if store.can_see(d, u, i)]
     free = sum(1 for i in vis if not store.busy(d, i["id"]))
     m = store.mizan(d)
@@ -21,9 +26,7 @@ def page():
     with st.container(key="hero"):
         left, right = st.columns([1.25, 1], gap="large", vertical_alignment="center")
         with left:
-            where = f"أغراض جيرانك في {ui.hood_label(hood)}، والأقرب إليك أولاً"
-            ui.md(f'<h1>{glass.words("ماذا تحتاج أن تستعير اليوم؟")}</h1><p class="sub">{where}. استعر الغرض بضعة أيام ثم أرجعه، '
-                  'بدلاً من شراء نسخة تستخدمها مرة في السنة.</p>')
+            ui.md(f'<h1>{glass.words("ماذا تحتاج أن تستعير اليوم؟")}</h1>')
             if not u.get("simple"):
                 with st.container(horizontal=True):
                     if st.button("+ أضف غرضاً", key="teal-add"):
@@ -31,10 +34,11 @@ def page():
                     if st.button("انشر طلبك", key="ghost-needs"):
                         go("needs")
         with right:
-            ui.md(f'<div class="gwrap"><div class="glass"><span class="lbl">{ui.hood_label(hood)} حتى اليوم</span>'
-                  f'<div class="gstats"><div><b>{ui.count(len(vis))}</b><span>غرض معروض</span></div><div><b>{ui.count(free)}</b><span>متاح الآن</span></div>'
-                  f'<div><b>{ui.count(m["sar"])}</b><span>ريال وفّرها الحي</span></div></div></div></div>')
-        ui.md(ui.PIXELS)
+            ui.md(f'<div class="gwrap"><div class="glass"><div class="gstats">'
+                  f'<div><div class="stat-count"><b>{ui.count(len(vis))}</b>{STAT_ICONS["items"]}</div><span>عرض معروض</span></div>'
+                  f'<div><div class="stat-count"><b>{ui.count(free)}</b>{STAT_ICONS["available"]}</div><span>متاح الآن</span></div>'
+                  f'<div><div class="stat-count"><b>{ui.count(m["sar"])}</b>{STAT_ICONS["saved"]}</div><span>ريال وفّرها الحي</span></div>'
+                  '</div></div></div>')
 
     if u.get("guest"):
         ui.md('<div class="note fix"><b>تتصفح كضيف</b><p>المسافات تقريبية من وسط الحي الذي اخترته. أنشئ حساباً وحدد بيتك بدقة لتكون المسافات أدق، ولتتمكن من الاستعارة.</p></div>')

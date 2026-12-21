@@ -6,11 +6,11 @@ import os
 
 import streamlit as st
 
-from core import avatars, celebrate, demo, fx, sidebar, store, theme, ui, widgets
+from core import admin as admin_auth, avatars, celebrate, demo, fx, sidebar, store, theme, ui, widgets
 from core.session import (COOKIE, cookie_script, db, from_url, go, history_script, is_history_nav, me, restore_guest_area,
                           set_guest_area, sync_url)
 from streamlit_js_eval import streamlit_js_eval
-from views import add, alerts, chat, item, items, login as auth, me as me_view, mine, mizan, needs
+from views import add, admin as admin_view, alerts, chat, item, items, login as auth, me as me_view, mine, mizan, needs
 
 _front = []  # app.py ينعاد تشغيله كل دورة، فهالقائمة تبدأ فاضية كل مرة
 
@@ -40,6 +40,11 @@ store.configure(database_url())
 # البيانات تنقرا كل مرة، عشان كل اللي فاتحين الموقع يشوفون نفس البيانات
 st.session_state.db = store.load()
 d = db()
+if admin_auth.bootstrap(d):  # حساب الإدارة الإنتاجي من Streamlit Secrets، إن تم إعدادُه
+    try:
+        store.save(d)
+    except store.Conflict:
+        pass
 if demo.ensure(d):  # حسابات وأغراض العرض التجريبية (مرة وحدة)
     try:
         store.save(d)
@@ -120,7 +125,7 @@ def main():
                     ui.md(f'<div class="topme">{avatars.html(u, size=36, viewer=u)}<span class="topme-n">{ui.esc(u["name"])}</span></div>')
                     if st.button(f"حسابي: {u['name']}", key="topme-go"):
                         go("me")
-            if sidebar.position() == "side":
+            if sidebar.position() == "side" and not admin_auth.is_admin(u):
                 sidebar.menu_button()
 
     if msg := st.session_state.pop("_toast", None):
@@ -140,6 +145,14 @@ def main():
         return
     if no_home:
         auth.location_page()
+        return
+
+    # مساحة الإدارة مستقلة. لا نضيف رابط Admin إلى قائمة المستخدم العادي،
+    # ولا نرسم القائمة العامة بجانب لوحة الإدارة.
+    if admin_auth.is_admin(u):
+        st.session_state.page = "admin"
+        admin_view.page()
+        ui.md('<p class="foot">استعارة · لوحة إدارة المدينة المنورة · فريق SolidX</p>')
         return
 
     # ---------- القائمة الجانبية ----------

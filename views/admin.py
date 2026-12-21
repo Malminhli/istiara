@@ -2,8 +2,10 @@
 from pathlib import Path
 import secrets
 import streamlit as st
+import folium
+from streamlit_folium import st_folium
 
-from core import admin, avatars, store, ui
+from core import admin, avatars, maps, store, ui
 from core.session import commit, db, me
 
 MENU = [
@@ -67,15 +69,58 @@ def _districts(s, selected=None):
         ui.md(f'<div class="admin-row"><span><b>{ui.esc(name)}</b><br><small>{n} مستخدم · {products} منتج</small></span><span class="pill busy">{pct}%</span></div>')
 
 
+def _district_map(s):
+    """خريطة حقيقية بحدود أحياء المدينة الموجودة في data/madinah.json."""
+    counts = s["district_users"]
+    max_n = max(counts.values(), default=1) or 1
+    # نبدأ من مكوّن الموقع الأصلي نفسه، حتى تبقى طبقات الشوارع/القمر الصناعي
+    # وزر «وين أنا» متطابقة مع الخريطة المستخدمة في بقية الموقع.
+    m = maps.spot_map(maps.CENTER, editable=False, zoom=12)
+    for district in maps.districts():
+        name = district["name"]
+        if name == maps.HARAM:
+            continue
+        users = counts.get(name, 0)
+        items = s["district_items"].get(name, 0)
+        ratio = users / max_n
+        color = "#57e3d8" if ratio >= .75 else ("#9d7cff" if ratio >= .35 else "#4f29b7")
+        for ring in district["rings"]:
+            folium.Polygon(
+                ring, color=color, weight=1.4, fill=True, fill_color=color,
+                fill_opacity=.22 if users else .07,
+                tooltip=f"حي {name} · {users} مستخدم · {items} منتج",
+            ).add_to(m)
+    st_folium(m, key="admin-district-map", height=390, use_container_width=True, returned_objects=[])
+
+
+def _activity(d):
+    events = []
+    for item in d.get("items", [])[-3:][::-1]:
+        owner = store.user(d, item.get("owner")) or {}
+        events.append(("إضافة غرض جديد", f"{owner.get('name', 'مستخدم')} أضاف {item.get('name', 'غرضًا')}"))
+    for user in d.get("users", [])[-2:][::-1]:
+        events.append(("حساب جديد", f"انضم {user.get('name', 'مستخدم')} إلى استعارة"))
+    if not events:
+        events = [("لا توجد نشاطات بعد", "ستظهر هنا آخر تحديثات المنصة")]
+    for title, text in events[:5]:
+        ui.md(f'<div class="admin-row"><span><b>{ui.esc(title)}</b><br><small>{ui.esc(text)}</small></span><span class="pill ok">جديد</span></div>')
+
+
 def _overview(d, s):
     _kpis(s)
     left, right = st.columns(2, gap="large")
     with left:
-        with st.container(key="admin-card-districts"):
-            ui.md("<h2>إحصائيات الأحياء</h2><p class='hint'>ملخص إحصائيات المدينة المنورة حسب الحي.</p>")
-            _districts(s)
+        with st.container(key="admin-card-map"):
+            ui.md("<h2>نشاط الأحياء</h2><p class='hint'>الخريطة تعرض حدود الأحياء الفعلية وتدرج النشاط حسب البيانات الحالية.</p>")
+            _district_map(s)
     with right:
         with st.container(key="admin-card-summary"):
+            ui.md("<h2>النشاط الأخير</h2>")
+            _activity(d)
+        with st.container(key="admin-card-districts"):
+            ui.md("<h2>أكثر الأحياء نشاطًا</h2><p class='hint'>ترتيب مباشر من بيانات المستخدمين والمنتجات.</p>")
+            _districts(s)
+        with st.container(key="admin-card-operations"):
             ui.md("<h2>ملخص التشغيل</h2>")
             for label, value in (("المنتجات التجريبية", s["demo_items"]), ("الطلبات المفتوحة", s["open_requests"]), ("الطلبات المكتملة", s["statuses"].get("returned", 0))):
                 ui.md(f'<div class="admin-row"><span>{ui.esc(label)}</span><b>{value:,}</b></div>')

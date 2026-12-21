@@ -171,10 +171,16 @@ def _items(d, query):
                         if upload:
                             item["photo"] = ui.save_upload(upload)
                         commit("تم تحديث المنتج")
-            if st.checkbox("تأكيد أرشفة المنتج", key=f"archive-{item['id']}") and st.button("أرشفة المنتج", key=f"archive-btn-{item['id']}"):
-                item["archived"] = True
-                item["archivedBy"] = me().get("id")
-                commit("تمت أرشفة المنتج")
+            if st.checkbox("تأكيد حذف المنتج", key=f"archive-{item['id']}") and st.button("حذف المنتج", key=f"archive-btn-{item['id']}"):
+                open_request = any(r.get("item") == item["id"] and store.ongoing(r) for r in d.get("reqs", []))
+                if open_request:
+                    # لا نكسر سجل الطلب المفتوح؛ نخفي المنتج عن العملاء ونحتفظ به للتدقيق.
+                    item["archived"] = True
+                    item["archivedBy"] = me().get("id")
+                    commit("تم إخفاء المنتج لوجود طلب مفتوح")
+                else:
+                    d["items"] = [x for x in d["items"] if x["id"] != item["id"]]
+                    commit("تم حذف المنتج نهائيًا")
 
 
 def _users(d, query):

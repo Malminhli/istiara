@@ -462,6 +462,9 @@ def same_hood(db, me, other_id):
 
 def can_see(db, me, it) -> bool:
     """مين يشوف الغرض: صاحبه يحدد (للكل، للنساء، للرجال)، والمرأة اللي مفعّلة «نساء فقط» تشوف أغراض النساء بس."""
+    # الأرشفة/الحذف الإداري يخفي الغرض من القوائم ومن الرابط المباشر فورًا.
+    if it.get("archived"):
+        return False
     if it["owner"] == me["id"]:
         return True
     if not same_hood(db, me, it["owner"]):

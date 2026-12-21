@@ -19,6 +19,9 @@ MENU = [
 
 def _css():
     ui.md("""<style>
+    /* صفحة Admin تستفيد من عرض الشاشة بدل حصرها داخل max-width الافتراضي */
+    [data-testid="stMainBlockContainer"]{width:100%!important;max-width:none!important;padding-left:clamp(18px,3.5vw,64px)!important;padding-right:clamp(18px,3.5vw,64px)!important}
+    [data-testid="stMainBlockContainer"] [class*="st-key-page-admin"]{width:100%!important;max-width:none!important}
     [class*="st-key-page-admin"]{background:radial-gradient(circle at 12% 8%,rgba(123,90,224,.16),transparent 30%),radial-gradient(circle at 78% 18%,rgba(87,227,216,.08),transparent 26%);border-radius:28px;padding:8px 4px 26px;animation:adminReveal .42s ease both}
     @keyframes adminReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
     [class*="st-key-admin-shell"]{display:grid;grid-template-columns:minmax(0,1fr) 215px;gap:16px;direction:ltr}

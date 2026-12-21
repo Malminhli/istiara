@@ -36,6 +36,13 @@ def _css():
     .admin-card{background:linear-gradient(145deg,rgba(35,29,73,.88),rgba(14,16,39,.86));border:1px solid rgba(174,145,255,.2);border-radius:24px;padding:20px;box-shadow:0 22px 55px -34px #4f29b7,inset 0 1px rgba(255,255,255,.07);margin-bottom:16px;backdrop-filter:blur(18px)}.admin-card h2{font-size:20px!important;margin-bottom:12px!important;color:var(--ink)!important}.admin-empty{color:var(--mut);padding:20px 0}.live-dot{font-size:12px;color:#57e3d8;font-weight:600;white-space:nowrap}
     .admin-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;color:var(--body);align-items:center}.admin-row small{color:var(--mut)}
     .admin-product{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.admin-product img{width:72px;height:58px;object-fit:cover;border-radius:12px}.admin-product b{color:var(--ink)}
+    /* النهاري: نفس الهوية البنفسجية لكن بطاقات واضحة فاتحة، لا نترك أي سطح داكن ثابت */
+    html:not([data-theme="dark"]) [class*="st-key-page-admin"]{background:radial-gradient(circle at 12% 8%,rgba(123,90,224,.12),transparent 30%),radial-gradient(circle at 78% 18%,rgba(87,227,216,.10),transparent 26%)}
+    html:not([data-theme="dark"]) [class*="st-key-admin-nav"]{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(241,238,255,.96));border-color:var(--hair2);box-shadow:var(--sh-2);}
+    html:not([data-theme="dark"]) .admin-card{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(246,245,250,.96));border-color:var(--hair2);box-shadow:var(--sh-2)}
+    html:not([data-theme="dark"]) .admin-kpi{background:linear-gradient(135deg,#5a34c4,#4f29b7);box-shadow:var(--sh-2)}
+    html:not([data-theme="dark"]) .admin-kpi b{color:#fff}.admin-kpi span{color:#ddd5ff}
+    html:not([data-theme="dark"]) [class*="st-key-admin-nav"] [class*="admin-active"] .stButton button{background:linear-gradient(90deg,var(--l100),var(--t1))!important;color:var(--v9)!important;border-right-color:var(--v4)!important;box-shadow:var(--sh)}
     @media(prefers-reduced-motion:reduce){[class*="st-key-page-admin"],.admin-kpi{animation:none;transition:none}}@media(max-width:850px){[class*="st-key-admin-shell"]{grid-template-columns:1fr}[class*="st-key-admin-nav"]{position:static;order:-1}.admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:430px){.admin-kpis{grid-template-columns:1fr 1fr}.admin-kpi b{font-size:24px}.admin-product{grid-template-columns:56px minmax(0,1fr)}.admin-product .stButton{grid-column:2}}
     </style>""")
 

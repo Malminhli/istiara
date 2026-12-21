@@ -64,7 +64,7 @@ def go(page: str, **state):
 # الصفحة وفلاترها تنحفظ في الرابط (?p=item&item=...). Streamlit 1.68 نفسه يضيف كل رابط جديد لتاريخ المتصفح،
 # ولما تضغط رجوع (أو تسحب للخلف في الآيفون) يعيد تشغيل الصفحة بالرابط القديم ويعلّم الدورة إنها رجوع (is_history_nav).
 # فهنا: from_url() يقرا الرابط ويرجّع الصفحة، وsync_url() يكتب الرابط مرة وحدة بس في آخر كل دورة.
-PAGES = ("items", "item", "add", "needs", "mine", "chats", "mizan", "alerts", "me", "auth")
+PAGES = ("items", "item", "add", "needs", "mine", "chats", "mizan", "alerts", "me", "auth", "admin")
 # فلتر في الرابط: (مفتاحه في session_state، القيمة الافتراضية، القيم المسموحة)
 FILTERS = {
     "cat": ("cat", "all", None),  # None: أي نوع من store.CATS

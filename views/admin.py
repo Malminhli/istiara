@@ -140,7 +140,8 @@ def _overview(d, s):
 def _item_rows(d, query):
     rows = d.get("items", [])
     if query:
-        rows = [i for i in rows if query in " ".join(str(i.get(k, "")) for k in ("name", "desc", "cat", "owner")).lower()]
+        rows = [i for i in rows if query in " ".join(str(i.get(k, "")) for k in ("name", "desc", "cat")).lower()
+                or query in str(store.user(d, i.get("owner")).get("name", "")).lower()]
     return rows
 
 
@@ -178,6 +179,11 @@ def _items(d, query):
                         if upload:
                             item["photo"] = ui.save_upload(upload)
                         commit("تم تحديث المنتج")
+            if st.button(f"فتح صفحة المنتج: {item.get('name', 'بدون اسم')}", key=f"open-admin-item-{item['id']}", type="tertiary",
+                         icon=":material/open_in_new:"):
+                st.session_state["item"] = item["id"]
+                st.session_state["page"] = "item"
+                st.rerun()
             if st.checkbox("تأكيد حذف المنتج", key=f"archive-{item['id']}") and st.button("حذف المنتج", key=f"archive-btn-{item['id']}"):
                 open_request = any(r.get("item") == item["id"] and store.ongoing(r) for r in d.get("reqs", []))
                 if open_request:
@@ -230,8 +236,14 @@ def _requests(d, query):
         ui.md(f'<div class="admin-row"><span><b>{ui.esc(item.get("name", "منتج محذوف"))}</b><br><small>المستعير: {ui.esc(borrower.get("name", "غير معروف"))} · المعير: {ui.esc(owner.get("name", "غير معروف"))}</small></span><span class="pill">{ui.esc(store.STATUS.get(r.get("status"), r.get("status", "غير معروف")))}</span></div>')
 
 
-def _district_section(s):
+def _district_section(s, query=""):
     names = sorted(s["district_users"].keys())
+    query = (query or "").strip().lower()
+    if query:
+        names = [name for name in names if query in name.lower()]
+        if not names:
+            ui.md("<h2>الأحياء</h2><p class='admin-empty'>ما لقيت أحياء مطابقة للبحث.</p>")
+            return
     options = ["تلقائي", "الكل"] + names
     selected = st.selectbox("اختيار الحي", options, key="admin-district-filter")
     label = "أعلى الأحياء نشاطًا" if selected == "تلقائي" else ("كل الأحياء" if selected == "الكل" else selected)
@@ -257,5 +269,5 @@ def page():
                 elif section == "items": _items(d, (query or "").strip().lower())
                 elif section == "users": _users(d, (query or "").strip().lower())
                 elif section == "requests": _requests(d, (query or "").strip().lower())
-                else: _district_section(s)
+                else: _district_section(s, (query or "").strip().lower())
         _nav(section)

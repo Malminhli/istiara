@@ -76,7 +76,7 @@ if "page" not in st.session_state or is_history_nav():
 restore_guest_area()  # الضيف اللي اختار حيّه قبل، ينحفظ اختياره في الرابط
 
 
-LIVE_PAGES = {"items", "item", "needs", "mine", "chats", "mizan", "alerts"}  # مو صفحات النماذج (إضافة غرض، حسابي)
+LIVE_PAGES = {"items", "item", "needs", "mine", "chats", "mizan", "alerts", "admin"}  # مو صفحات النماذج (إضافة غرض، حسابي)
 
 
 @st.fragment(run_every=4)

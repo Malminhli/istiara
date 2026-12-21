@@ -30,7 +30,7 @@ def _css():
     .admin-search{background:rgba(31,25,67,.64);border:1px solid rgba(174,145,255,.2);border-radius:18px;padding:14px 16px;box-shadow:0 18px 40px -28px #4f29b7;margin-bottom:16px;backdrop-filter:blur(15px)}
     .admin-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:8px 0 20px}.admin-heading h1{font-size:clamp(28px,4vw,42px)!important;color:var(--ink)!important;letter-spacing:-.04em}.admin-heading p{color:var(--mut);font-size:14px;margin-top:7px}
     .admin-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.admin-kpi{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(79,41,183,.72),rgba(31,25,67,.82));border:1px solid rgba(174,145,255,.3);border-radius:20px;padding:17px;box-shadow:0 18px 38px -24px #4f29b7,inset 0 1px rgba(255,255,255,.1);transition:transform .18s ease}.admin-kpi:hover{transform:translateY(-3px)}.admin-kpi:after{content:"";position:absolute;width:90px;height:90px;left:-22px;bottom:-42px;border-radius:50%;background:rgba(87,227,216,.16);filter:blur(4px)}.admin-kpi b{display:block;font-size:32px;line-height:1.1;color:#fff}.admin-kpi span{display:block;color:#ddd5ff;font-size:14px;margin-top:7px}
-    .admin-card{background:linear-gradient(145deg,rgba(35,29,73,.88),rgba(14,16,39,.86));border:1px solid rgba(174,145,255,.2);border-radius:24px;padding:20px;box-shadow:0 22px 55px -34px #4f29b7,inset 0 1px rgba(255,255,255,.07);margin-bottom:16px;backdrop-filter:blur(18px)}.admin-card h2{font-size:20px!important;margin-bottom:12px!important;color:var(--ink)!important}.admin-empty{color:var(--mut);padding:20px 0}
+    .admin-card{background:linear-gradient(145deg,rgba(35,29,73,.88),rgba(14,16,39,.86));border:1px solid rgba(174,145,255,.2);border-radius:24px;padding:20px;box-shadow:0 22px 55px -34px #4f29b7,inset 0 1px rgba(255,255,255,.07);margin-bottom:16px;backdrop-filter:blur(18px)}.admin-card h2{font-size:20px!important;margin-bottom:12px!important;color:var(--ink)!important}.admin-empty{color:var(--mut);padding:20px 0}.live-dot{font-size:12px;color:#57e3d8;font-weight:600;white-space:nowrap}
     .admin-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(174,145,255,.14);color:var(--body);align-items:center}.admin-row:last-child{border-bottom:0}.admin-row small{color:var(--mut)}
     .admin-product{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.admin-product img{width:72px;height:58px;object-fit:cover;border-radius:12px}.admin-product b{color:var(--ink)}
     @media(prefers-reduced-motion:reduce){[class*="st-key-page-admin"],.admin-kpi{animation:none;transition:none}}@media(max-width:850px){[class*="st-key-admin-shell"]{grid-template-columns:1fr}[class*="st-key-admin-nav"]{position:static;order:-1}.admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:430px){.admin-kpis{grid-template-columns:1fr 1fr}.admin-kpi b{font-size:24px}.admin-product{grid-template-columns:56px minmax(0,1fr)}.admin-product .stButton{grid-column:2}}
@@ -90,7 +90,7 @@ def _district_map(s):
                 fill_opacity=.22 if users else .07,
                 tooltip=f"حي {name} · {users} مستخدم · {items} منتج",
             ).add_to(m)
-    st_folium(m, key="admin-district-map", height=390, use_container_width=True, returned_objects=[])
+    st_folium(m, key="admin-district-map", height=470, use_container_width=True, returned_objects=["last_clicked"])
 
 
 def _activity(d):
@@ -108,14 +108,15 @@ def _activity(d):
 
 def _overview(d, s):
     _kpis(s)
-    left, right = st.columns(2, gap="large")
+    # مساحة الخريطة أكبر مثل التصميم المرجعي، والنشاط في بطاقة مستقلة بجانبها.
+    left, right = st.columns([1.45, 1], gap="large")
     with left:
         with st.container(key="admin-card-map"):
-            ui.md("<h2>نشاط الأحياء</h2><p class='hint'>الخريطة تعرض حدود الأحياء الفعلية وتدرج النشاط حسب البيانات الحالية.</p>")
+            ui.md("<h2>نشاط الأحياء</h2><p class='hint'>خريطة تفاعلية بحدود المدينة الفعلية. مرّر على الحي أو اضغط للتفاصيل، وتبدّل الطبقات من زر الخريطة.</p>")
             _district_map(s)
     with right:
         with st.container(key="admin-card-summary"):
-            ui.md("<h2>النشاط الأخير</h2>")
+            ui.md("<h2>النشاط الأخير <span class='live-dot'>● مباشر</span></h2>")
             _activity(d)
         with st.container(key="admin-card-districts"):
             ui.md("<h2>أكثر الأحياء نشاطًا</h2><p class='hint'>ترتيب مباشر من بيانات المستخدمين والمنتجات.</p>")

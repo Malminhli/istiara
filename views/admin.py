@@ -21,17 +21,17 @@ def _css():
     ui.md("""<style>
     [class*="st-key-page-admin"]{background:radial-gradient(circle at 12% 8%,rgba(123,90,224,.16),transparent 30%),radial-gradient(circle at 78% 18%,rgba(87,227,216,.08),transparent 26%);border-radius:28px;padding:8px 4px 26px;animation:adminReveal .42s ease both}
     @keyframes adminReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-    [class*="st-key-admin-shell"]{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;direction:ltr}
+    [class*="st-key-admin-shell"]{display:grid;grid-template-columns:minmax(0,1fr) 215px;gap:16px;direction:ltr}
     [class*="st-key-admin-main"],[class*="st-key-admin-nav"]{direction:rtl}[class*="st-key-admin-main"]{min-width:0}
     [class*="st-key-admin-nav"]{background:linear-gradient(180deg,rgba(38,28,78,.92),rgba(15,15,39,.9));border:1px solid rgba(174,145,255,.22);border-radius:24px;padding:14px;box-shadow:0 20px 55px -28px rgba(78,49,180,.8),inset 0 1px rgba(255,255,255,.08);height:max-content;position:sticky;top:76px;backdrop-filter:blur(18px)}
-    .admin-nav-title{padding:12px 12px 18px;border-bottom:1px solid rgba(174,145,255,.18);margin-bottom:10px}.admin-nav-title b{display:block;color:var(--ink);font-size:19px;letter-spacing:-.02em}.admin-nav-title span{color:var(--mut);font-size:13px}
+    .admin-nav-title{padding:12px 12px 18px;margin-bottom:10px}.admin-nav-title b{display:block;color:var(--ink);font-size:19px;letter-spacing:-.02em}.admin-nav-title span{color:var(--mut);font-size:13px}
     [class*="st-key-admin-nav"] .stButton button{width:100%!important;text-align:right!important;justify-content:flex-start!important;border:0!important;background:transparent!important;color:var(--mut)!important;margin:2px 0!important;min-height:44px!important}
     [class*="st-key-admin-nav"] .stButton button p{font-weight:600!important}[class*="st-key-admin-nav"] [class*="admin-active"] .stButton button{background:linear-gradient(90deg,rgba(123,90,224,.55),rgba(87,227,216,.12))!important;color:#fff!important;border-right:3px solid #9d7cff!important;border-radius:14px!important;box-shadow:0 8px 24px -16px #7b5ae0}
     .admin-search{background:rgba(31,25,67,.64);border:1px solid rgba(174,145,255,.2);border-radius:18px;padding:14px 16px;box-shadow:0 18px 40px -28px #4f29b7;margin-bottom:16px;backdrop-filter:blur(15px)}
     .admin-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:8px 0 20px}.admin-heading h1{font-size:clamp(28px,4vw,42px)!important;color:var(--ink)!important;letter-spacing:-.04em}.admin-heading p{color:var(--mut);font-size:14px;margin-top:7px}
     .admin-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.admin-kpi{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(79,41,183,.72),rgba(31,25,67,.82));border:1px solid rgba(174,145,255,.3);border-radius:20px;padding:17px;box-shadow:0 18px 38px -24px #4f29b7,inset 0 1px rgba(255,255,255,.1);transition:transform .18s ease}.admin-kpi:hover{transform:translateY(-3px)}.admin-kpi:after{content:"";position:absolute;width:90px;height:90px;left:-22px;bottom:-42px;border-radius:50%;background:rgba(87,227,216,.16);filter:blur(4px)}.admin-kpi b{display:block;font-size:32px;line-height:1.1;color:#fff}.admin-kpi span{display:block;color:#ddd5ff;font-size:14px;margin-top:7px}
     .admin-card{background:linear-gradient(145deg,rgba(35,29,73,.88),rgba(14,16,39,.86));border:1px solid rgba(174,145,255,.2);border-radius:24px;padding:20px;box-shadow:0 22px 55px -34px #4f29b7,inset 0 1px rgba(255,255,255,.07);margin-bottom:16px;backdrop-filter:blur(18px)}.admin-card h2{font-size:20px!important;margin-bottom:12px!important;color:var(--ink)!important}.admin-empty{color:var(--mut);padding:20px 0}.live-dot{font-size:12px;color:#57e3d8;font-weight:600;white-space:nowrap}
-    .admin-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(174,145,255,.14);color:var(--body);align-items:center}.admin-row:last-child{border-bottom:0}.admin-row small{color:var(--mut)}
+    .admin-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;color:var(--body);align-items:center}.admin-row small{color:var(--mut)}
     .admin-product{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.admin-product img{width:72px;height:58px;object-fit:cover;border-radius:12px}.admin-product b{color:var(--ink)}
     @media(prefers-reduced-motion:reduce){[class*="st-key-page-admin"],.admin-kpi{animation:none;transition:none}}@media(max-width:850px){[class*="st-key-admin-shell"]{grid-template-columns:1fr}[class*="st-key-admin-nav"]{position:static;order:-1}.admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:430px){.admin-kpis{grid-template-columns:1fr 1fr}.admin-kpi b{font-size:24px}.admin-product{grid-template-columns:56px minmax(0,1fr)}.admin-product .stButton{grid-column:2}}
     </style>""")
@@ -90,7 +90,7 @@ def _district_map(s):
                 fill_opacity=.22 if users else .07,
                 tooltip=f"حي {name} · {users} مستخدم · {items} منتج",
             ).add_to(m)
-    st_folium(m, key="admin-district-map", height=470, use_container_width=True, returned_objects=["last_clicked"])
+    st_folium(m, key="admin-district-map", height=560, use_container_width=True, returned_objects=["last_clicked"])
 
 
 def _activity(d):
@@ -109,7 +109,7 @@ def _activity(d):
 def _overview(d, s):
     _kpis(s)
     # مساحة الخريطة أكبر مثل التصميم المرجعي، والنشاط في بطاقة مستقلة بجانبها.
-    left, right = st.columns([1.45, 1], gap="large")
+    left, right = st.columns([2, .78], gap="large")
     with left:
         with st.container(key="admin-card-map"):
             ui.md("<h2>نشاط الأحياء</h2><p class='hint'>خريطة تفاعلية بحدود المدينة الفعلية. مرّر على الحي أو اضغط للتفاصيل، وتبدّل الطبقات من زر الخريطة.</p>")

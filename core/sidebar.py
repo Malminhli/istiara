@@ -26,6 +26,7 @@ PHONE = 900             # أقل من هالعرض: جوال (القائمة ا�
 ICON = {
     "items": "grid_view", "needs": "volunteer_activism", "mine": "sync_alt", "chats": "forum",
     "mizan": "savings", "alerts": "notifications", "me": "person",
+    "admin": "admin_panel_settings",
 }
 
 

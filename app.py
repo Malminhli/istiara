@@ -125,7 +125,7 @@ def main():
                     ui.md(f'<div class="topme">{avatars.html(u, size=36, viewer=u)}<span class="topme-n">{ui.esc(u["name"])}</span></div>')
                     if st.button(f"حسابي: {u['name']}", key="topme-go"):
                         go("me")
-            if sidebar.position() == "side" and not admin_auth.is_admin(u):
+            if sidebar.position() == "side":
                 sidebar.menu_button()
 
     if msg := st.session_state.pop("_toast", None):
@@ -147,10 +147,11 @@ def main():
         auth.location_page()
         return
 
-    # مساحة الإدارة مستقلة. لا نضيف رابط Admin إلى قائمة المستخدم العادي،
-    # ولا نرسم القائمة العامة بجانب لوحة الإدارة.
+    # مساحة الإدارة مستقلة. رابط «التحكم» لا يضاف إلا بعد تحقق صلاحية Admin.
     if admin_auth.is_admin(u):
         st.session_state.page = "admin"
+        if sidebar.position() == "side":
+            sidebar.render(u, [("admin", "التحكم")], "admin")
         admin_view.page()
         ui.md('<p class="foot">استعارة · لوحة إدارة المدينة المنورة · فريق SolidX</p>')
         return

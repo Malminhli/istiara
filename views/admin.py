@@ -1,9 +1,10 @@
-"""لوحة الإدارة: واجهة مستقلة لا تظهر إلا للحسابات المصرح لها."""
+"""لوحة الإدارة: لا تظهر ولا تنفذ عملياتها إلا للحسابات المصرح لها."""
+from pathlib import Path
+import secrets
 import streamlit as st
 
-from core import admin, store, ui
-from core.session import db, me
-
+from core import admin, avatars, store, ui
+from core.session import commit, db, me
 
 MENU = [
     ("overview", "نظرة عامة", "dashboard"),
@@ -17,25 +18,18 @@ MENU = [
 def _css():
     ui.md("""<style>
     [class*="st-key-admin-shell"]{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;direction:ltr}
-    [class*="st-key-admin-main"],[class*="st-key-admin-nav"]{direction:rtl}
-    [class*="st-key-admin-main"]{min-width:0}
+    [class*="st-key-admin-main"],[class*="st-key-admin-nav"]{direction:rtl}[class*="st-key-admin-main"]{min-width:0}
     [class*="st-key-admin-nav"]{background:var(--surf,#fff);border:1px solid var(--line);border-radius:var(--r-m,18px);padding:12px;box-shadow:var(--sh);height:max-content;position:sticky;top:76px}
-    .admin-nav-title{padding:10px 12px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
-    .admin-nav-title b{display:block;color:var(--ink);font-size:18px}.admin-nav-title span{color:var(--mut);font-size:13px}
+    .admin-nav-title{padding:10px 12px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}.admin-nav-title b{display:block;color:var(--ink);font-size:18px}.admin-nav-title span{color:var(--mut);font-size:13px}
     [class*="st-key-admin-nav"] .stButton button{width:100%!important;text-align:right!important;justify-content:flex-start!important;border:0!important;background:transparent!important;color:var(--mut)!important;margin:2px 0!important;min-height:44px!important}
-    [class*="st-key-admin-nav"] .stButton button p{font-weight:600!important}
-    [class*="st-key-admin-nav"] [class*="admin-active"] .stButton button{background:var(--l50)!important;color:var(--v6)!important;border-right:3px solid var(--v6)!important}
+    [class*="st-key-admin-nav"] .stButton button p{font-weight:600!important}[class*="st-key-admin-nav"] [class*="admin-active"] .stButton button{background:var(--l50)!important;color:var(--v6)!important;border-right:3px solid var(--v6)!important}
     .admin-search{background:var(--surf,#fff);border:1px solid var(--line);border-radius:var(--r-m,18px);padding:14px 16px;box-shadow:var(--sh);margin-bottom:16px}
-    .admin-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:6px 0 16px}
-    .admin-heading h1{font-size:clamp(24px,4vw,34px)!important;color:var(--ink)!important}.admin-heading p{color:var(--mut);font-size:14px;margin-top:5px}
-    .admin-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-    .admin-kpi{background:var(--surf,#fff);border:1px solid var(--line);border-radius:var(--r-m,18px);padding:16px;box-shadow:var(--sh)}
-    .admin-kpi b{display:block;font-size:30px;line-height:1.1;color:var(--ink)}.admin-kpi span{display:block;color:var(--mut);font-size:14px;margin-top:6px}
-    .admin-card{background:var(--surf,#fff);border:1px solid var(--line);border-radius:var(--r-m,18px);padding:18px;box-shadow:var(--sh);margin-bottom:16px}
-    .admin-card h2{font-size:19px!important;margin-bottom:12px!important}.admin-empty{color:var(--mut);padding:20px 0}
-    .admin-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--body)}.admin-row:last-child{border-bottom:0}.admin-row small{color:var(--mut)}
-    @media(max-width:850px){[class*="st-key-admin-shell"]{grid-template-columns:1fr}[class*="st-key-admin-nav"]{position:static;order:-1}.admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:430px){.admin-kpis{grid-template-columns:1fr 1fr}.admin-kpi b{font-size:24px}}
+    .admin-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:6px 0 16px}.admin-heading h1{font-size:clamp(24px,4vw,34px)!important;color:var(--ink)!important}.admin-heading p{color:var(--mut);font-size:14px;margin-top:5px}
+    .admin-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.admin-kpi{background:var(--surf,#fff);border:1px solid var(--line);border-radius:var(--r-m,18px);padding:16px;box-shadow:var(--sh)}.admin-kpi b{display:block;font-size:30px;line-height:1.1;color:var(--ink)}.admin-kpi span{display:block;color:var(--mut);font-size:14px;margin-top:6px}
+    .admin-card{background:var(--surf,#fff);border:1px solid var(--line);border-radius:var(--r-m,18px);padding:18px;box-shadow:var(--sh);margin-bottom:16px}.admin-card h2{font-size:19px!important;margin-bottom:12px!important}.admin-empty{color:var(--mut);padding:20px 0}
+    .admin-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--body);align-items:center}.admin-row:last-child{border-bottom:0}.admin-row small{color:var(--mut)}
+    .admin-product{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.admin-product img{width:72px;height:58px;object-fit:cover;border-radius:12px}.admin-product b{color:var(--ink)}
+    @media(max-width:850px){[class*="st-key-admin-shell"]{grid-template-columns:1fr}[class*="st-key-admin-nav"]{position:static;order:-1}.admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:430px){.admin-kpis{grid-template-columns:1fr 1fr}.admin-kpi b{font-size:24px}.admin-product{grid-template-columns:56px minmax(0,1fr)}.admin-product .stButton{grid-column:2}}
     </style>""")
 
 
@@ -45,34 +39,30 @@ def _set_section(section):
 
 def _nav(section):
     with st.container(key="admin-nav"):
-        ui.md('<div class="admin-nav-title"><b>لوحة الإدارة</b><span>إدارة منصة استعارة</span></div>')
+        ui.md('<div class="admin-nav-title"><b>لوحة التحكم</b><span>إدارة منصة استعارة</span></div>')
         for key, label, icon in MENU:
-            cls = "admin-active" if key == section else "admin-idle"
-            with st.container(key=f"admin-{cls}-{key}"):
-                st.button(label, key=f"admin-nav-{key}", icon=f":material/{icon}:",
-                          type="tertiary", on_click=_set_section, args=(key,))
-        ui.md('<div style="height:8px"></div><p class="hint">صلاحيات الإدارة كاملة. كل العمليات الحساسة ستُسجل لاحقاً.</p>')
+            with st.container(key=f"admin-{'active' if key == section else 'idle'}-{key}"):
+                st.button(label, key=f"admin-nav-{key}", icon=f":material/{icon}:", type="tertiary", on_click=_set_section, args=(key,))
+        ui.md('<p class="hint">تحديث البيانات يتم بعد الحفظ مباشرة، ولا تظهر هذه القائمة للحسابات العادية.</p>')
 
 
 def _kpis(s):
-    cells = [(s["users"], "حسابات المستخدمين"), (s["items"], "إجمالي المنتجات"),
-             (s["requests"], "طلبات الإعارة"), (s["districts"], "الأحياء النشطة")]
-    ui.md('<div class="admin-kpis">' + "".join(
-        f'<div class="admin-kpi"><b>{v:,}</b><span>{ui.esc(label)}</span></div>' for v, label in cells
-    ) + '</div>')
+    cells = [(s["users"], "حسابات المستخدمين"), (s["items"], "إجمالي المنتجات"), (s["requests"], "طلبات الإعارة"), (s["districts"], "الأحياء النشطة")]
+    ui.md('<div class="admin-kpis">' + "".join(f'<div class="admin-kpi"><b>{v:,}</b><span>{ui.esc(label)}</span></div>' for v, label in cells) + "</div>")
 
 
-def _districts(s):
+def _districts(s, selected=None):
     rows = sorted(s["district_users"].items(), key=lambda x: (-x[1], x[0]))
+    if selected and selected not in ("الكل", "تلقائي"):
+        rows = [x for x in rows if x[0] == selected]
     if not rows:
         ui.md('<p class="admin-empty">لا توجد بيانات أحياء بعد.</p>')
         return
-    max_n = max(n for _, n in rows) or 1
-    for name, n in rows[:12]:
+    max_n = max((n for _, n in rows), default=1) or 1
+    for name, n in rows[:30]:
         products = s["district_items"].get(name, 0)
         pct = round(n / max_n * 100)
-        ui.md(f'<div class="admin-row"><span><b>{ui.esc(name)}</b><br><small>{n} مستخدم · {products} منتج</small></span>'
-              f'<span class="pill busy">{pct}%</span></div>')
+        ui.md(f'<div class="admin-row"><span><b>{ui.esc(name)}</b><br><small>{n} مستخدم · {products} منتج</small></span><span class="pill busy">{pct}%</span></div>')
 
 
 def _overview(d, s):
@@ -80,55 +70,128 @@ def _overview(d, s):
     left, right = st.columns(2, gap="large")
     with left:
         with st.container(key="admin-card-districts"):
-            ui.md("<h2>إحصائيات الأحياء</h2><p class='hint'>ملخص كل إحصائيات المدينة المنورة حسب الأحياء.</p>")
+            ui.md("<h2>إحصائيات الأحياء</h2><p class='hint'>ملخص إحصائيات المدينة المنورة حسب الحي.</p>")
             _districts(s)
     with right:
         with st.container(key="admin-card-summary"):
             ui.md("<h2>ملخص التشغيل</h2>")
-            for label, value in (("المنتجات التجريبية", s["demo_items"]), ("الطلبات المفتوحة", s["open_requests"]),
-                                 ("الطلبات المكتملة", s["statuses"].get("returned", 0))):
+            for label, value in (("المنتجات التجريبية", s["demo_items"]), ("الطلبات المفتوحة", s["open_requests"]), ("الطلبات المكتملة", s["statuses"].get("returned", 0))):
                 ui.md(f'<div class="admin-row"><span>{ui.esc(label)}</span><b>{value:,}</b></div>')
 
 
-def _list_section(d, section, query):
-    if section == "items":
-        rows = d.get("items", [])
-        if query:
-            rows = [i for i in rows if query in str(i.get("name", "")).lower()]
-        ui.md(f"<h2>المنتجات ({len(rows)})</h2><p class='hint'>هذه نسخة عرض أولية للقائمة؛ عمليات التعديل والحذف ستضاف بعد اعتماد التصميم.</p>")
-        for item in rows[:30]:
-            owner = store.user(d, item.get("owner"))
-            ui.md(f'<div class="admin-row"><span><b>{ui.esc(item.get("name", "بدون اسم"))}</b><br><small>{ui.esc(owner.get("name", ""))} · {ui.esc(store.CATS.get(item.get("cat"), {}).get("n", "أخرى"))}</small></span><span class="pill">{ui.esc("تجريبي" if owner.get("demo") else "حقيقي")}</span></div>')
-    elif section == "users":
-        rows = d.get("users", [])
-        ui.md(f"<h2>المستخدمون ({len(rows)})</h2>")
-        for user in rows[:30]:
-            ui.md(f'<div class="admin-row"><span><b>{ui.esc(user.get("name", ""))}</b><br><small>@{ui.esc(user.get("user", ""))} · {ui.esc(store.area_name(user) or "غير محدد")}</small></span><span class="pill">{ui.esc("Admin" if admin.is_admin(user) else "مستخدم")}</span></div>')
-    elif section == "requests":
-        ui.md(f"<h2>طلبات الإعارة ({len(d.get('reqs', []))})</h2>")
-        for req in d.get("reqs", [])[:30]:
-            item = store.item(d, req.get("item")) or {}
-            ui.md(f'<div class="admin-row"><span><b>{ui.esc(item.get("name", "منتج محذوف"))}</b></span><span class="pill">{ui.esc(store.STATUS.get(req.get("status"), req.get("status", "غير معروف")))}</span></div>')
-    else:
-        ui.md("<h2>الأحياء</h2><p class='hint'>إجمالي الأحياء النشطة: %d</p>" % s["districts"])
-        _districts(s)
+def _item_rows(d, query):
+    rows = d.get("items", [])
+    if query:
+        rows = [i for i in rows if query in " ".join(str(i.get(k, "")) for k in ("name", "desc", "cat", "owner")).lower()]
+    return rows
+
+
+def _items(d, query):
+    rows = _item_rows(d, query)
+    ui.md(f"<h2>المنتجات ({len(rows)})</h2><p class='hint'>اضغط على المنتج لفتح التفاصيل والتعديل. الوصف الطويل يظهر مختصرًا.</p>")
+    if not rows:
+        ui.md('<p class="admin-empty">ما لقيت منتجات مطابقة للبحث.</p>')
+        return
+    for item in rows[:50]:
+        owner = store.user(d, item.get("owner")) or {}
+        src = ui.img_src(item.get("photo"))
+        # صور demo تُستخدم كمسار URL في HTML، لكن st.image يحتاج مسار ملف محلي.
+        if isinstance(item.get("photo"), str) and item["photo"].startswith("demo:"):
+            src = str(Path(__file__).resolve().parent.parent / "static" / "demo" / Path(item["photo"][5:]).name)
+        desc = str(item.get("desc") or item.get("description") or "").strip()
+        short = desc if len(desc) <= 100 else desc[:100].rstrip() + "..."
+        with st.expander(f"{item.get('name', 'بدون اسم')} · {store.CATS.get(item.get('cat'), {}).get('n', 'أخرى')}"):
+            cols = st.columns([1, 3])
+            with cols[0]:
+                if src: st.image(src, use_container_width=True)
+            with cols[1]:
+                st.markdown(f"**{ui.esc(item.get('name', 'بدون اسم'))}**")
+                st.caption(short or "بدون وصف")
+                st.caption(f"المعير: {owner.get('name', 'غير معروف')}")
+            with st.form(f"edit-item-{item['id']}"):
+                name = st.text_input("عنوان المنتج", value=item.get("name", ""))
+                desc2 = st.text_area("الوصف", value=desc)
+                cat = st.selectbox("التصنيف", list(store.CATS), format_func=lambda x: store.CATS[x]["n"], index=list(store.CATS).index(item.get("cat")) if item.get("cat") in store.CATS else 0)
+                upload = st.file_uploader("استبدال الصورة", type=["jpg", "jpeg", "png", "webp"], key=f"item-photo-{item['id']}")
+                if st.form_submit_button("حفظ التعديلات", type="primary"):
+                    if not name.strip(): st.error("اكتب عنوانًا للمنتج.")
+                    else:
+                        item.update(name=name.strip(), desc=desc2.strip(), cat=cat)
+                        if upload:
+                            item["photo"] = ui.save_upload(upload)
+                        commit("تم تحديث المنتج")
+            if st.checkbox("تأكيد أرشفة المنتج", key=f"archive-{item['id']}") and st.button("أرشفة المنتج", key=f"archive-btn-{item['id']}"):
+                item["archived"] = True
+                item["archivedBy"] = me().get("id")
+                commit("تمت أرشفة المنتج")
+
+
+def _users(d, query):
+    rows = d.get("users", [])
+    if query:
+        rows = [u for u in rows if query in " ".join(str(u.get(k, "")) for k in ("name", "user", "hood")).lower()]
+    ui.md(f"<h2>المستخدمون ({len(rows)})</h2><p class='hint'>لا يتم عرض كلمات المرور؛ يمكن تعيين كلمة مرور جديدة فقط.</p>")
+    if not rows: ui.md('<p class="admin-empty">ما لقيت مستخدمين مطابقين.</p>'); return
+    for user in rows[:50]:
+        with st.expander(f"{user.get('name', '')} · @{user.get('user', '')}"):
+            with st.form(f"edit-user-{user['id']}"):
+                name = st.text_input("الاسم الظاهر", value=user.get("name", ""))
+                username = st.text_input("اسم المستخدم", value=user.get("user", ""))
+                new_pw = st.text_input("كلمة مرور جديدة (اختياري)", type="password")
+                upload = st.file_uploader("صورة المستخدم", type=["jpg", "jpeg", "png", "webp"], key=f"avatar-{user['id']}")
+                if st.form_submit_button("حفظ بيانات المستخدم", type="primary"):
+                    uname = username.strip().lower()
+                    taken = any(x["id"] != user["id"] and x.get("user", "").lower() == uname for x in d["users"])
+                    if not name.strip() or not uname: st.error("الاسم واسم المستخدم مطلوبان.")
+                    elif taken: st.error("اسم المستخدم مستخدم من حساب آخر.")
+                    else:
+                        user.update(name=name.strip(), user=uname)
+                        if new_pw:
+                            if len(new_pw) < 6: st.error("كلمة المرور لازم تكون 6 خانات أو أكثر."); continue
+                            salt = secrets.token_hex(16); user.update(salt=salt, pw=store._hash(new_pw, salt))
+                        if upload:
+                            err = avatars.set_photo(d, user["id"], upload.getvalue())
+                            if err: st.error(err); continue
+                        commit("تم تحديث بيانات المستخدم")
+
+
+def _requests(d, query):
+    rows = d.get("reqs", [])
+    if query:
+        rows = [r for r in rows if query in " ".join(str(x).lower() for x in ((store.item(d, r.get("item")) or {}).get("name", ""), (store.user(d, r.get("borrower")) or {}).get("name", ""), (store.user(d, r.get("owner")) or {}).get("name", ""), r.get("status", "")))]
+    ui.md(f"<h2>طلبات الإعارة ({len(rows)})</h2>")
+    if not rows: ui.md('<p class="admin-empty">ما فيه طلبات إعارة مطابقة.</p>'); return
+    for r in rows[:50]:
+        item = store.item(d, r.get("item")) or {}; borrower = store.user(d, r.get("borrower")) or {}; owner = store.user(d, r.get("owner")) or store.user(d, item.get("owner")) or {}
+        ui.md(f'<div class="admin-row"><span><b>{ui.esc(item.get("name", "منتج محذوف"))}</b><br><small>المستعير: {ui.esc(borrower.get("name", "غير معروف"))} · المعير: {ui.esc(owner.get("name", "غير معروف"))}</small></span><span class="pill">{ui.esc(store.STATUS.get(r.get("status"), r.get("status", "غير معروف")))}</span></div>')
+
+
+def _district_section(s):
+    names = sorted(s["district_users"].keys())
+    options = ["تلقائي", "الكل"] + names
+    selected = st.selectbox("اختيار الحي", options, key="admin-district-filter")
+    label = "أعلى الأحياء نشاطًا" if selected == "تلقائي" else ("كل الأحياء" if selected == "الكل" else selected)
+    ui.md(f"<h2>الأحياء</h2><p class='hint'>عرض: {ui.esc(label)} · إجمالي الأحياء النشطة: {s['districts']}</p>")
+    _districts(s, selected if selected != "تلقائي" else None)
 
 
 def page():
     d, u = db(), me()
     if not admin.is_admin(u):
-        ui.md('<div class="admin-card"><h2>غير مصرح</h2><p class="hint">هذه الصفحة متاحة لحسابات الإدارة فقط.</p></div>')
-        return
-    _css()
-    s = admin.statistics(d)
+        ui.md('<div class="admin-card"><h2>غير مصرح</h2><p class="hint">هذه الصفحة متاحة لحسابات الإدارة فقط.</p></div>'); return
+    _css(); s = admin.statistics(d)
+    requested = st.query_params.get("admin_section")
+    if requested in {x[0] for x in MENU}:
+        st.session_state["admin_section"] = requested
     section = st.session_state.get("admin_section", "overview")
-    query = st.text_input("بحث في لوحة الإدارة", placeholder="ابحث باسم المنتج أو المستخدم...", key="admin-search")
-    ui.md('<div class="admin-heading"><div><h1>كل إحصائيات المدينة المنورة</h1><p>إدارة المنتجات والمستخدمين وطلبات الإعارة من مكان واحد.</p></div></div>')
+    query = st.text_input("بحث في لوحة الإدارة", placeholder="ابحث باسم المنتج أو المستخدم أو الحي أو الحالة...", key="admin-search")
+    ui.md('<div class="admin-heading"><div><h1>كل إحصائيات المدينة المنورة</h1><p>تحكم آمن في المنتجات والمستخدمين وطلبات الإعارة والأحياء.</p></div></div>')
     with st.container(key="admin-shell"):
         with st.container(key="admin-main"):
             with st.container(key="admin-card-content"):
-                if section == "overview":
-                    _overview(d, s)
-                else:
-                    _list_section(d, section, (query or "").strip().lower())
+                if section == "overview": _overview(d, s)
+                elif section == "items": _items(d, (query or "").strip().lower())
+                elif section == "users": _users(d, (query or "").strip().lower())
+                elif section == "requests": _requests(d, (query or "").strip().lower())
+                else: _district_section(s)
         _nav(section)

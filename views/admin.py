@@ -108,16 +108,16 @@ def _activity(d):
 
 def _overview(d, s):
     _kpis(s)
-    # مساحة الخريطة أكبر مثل التصميم المرجعي، والنشاط في بطاقة مستقلة بجانبها.
-    left, right = st.columns([2, .78], gap="large")
+    # الخريطة بطاقة مستقلة بعرض لوحة الإدارة كاملًا؛ لا نحشرها داخل عمود ضيق.
+    with st.container(key="admin-card-map"):
+        ui.md("<h2>نشاط الأحياء</h2><p class='hint'>خريطة تفاعلية بحدود المدينة الفعلية. مرّر على الحي أو اضغط للتفاصيل، وتبدّل الطبقات من زر الخريطة.</p>")
+        _district_map(s)
+    left, right = st.columns(2, gap="large")
     with left:
-        with st.container(key="admin-card-map"):
-            ui.md("<h2>نشاط الأحياء</h2><p class='hint'>خريطة تفاعلية بحدود المدينة الفعلية. مرّر على الحي أو اضغط للتفاصيل، وتبدّل الطبقات من زر الخريطة.</p>")
-            _district_map(s)
-    with right:
         with st.container(key="admin-card-summary"):
             ui.md("<h2>النشاط الأخير <span class='live-dot'>● مباشر</span></h2>")
             _activity(d)
+    with right:
         with st.container(key="admin-card-districts"):
             ui.md("<h2>أكثر الأحياء نشاطًا</h2><p class='hint'>ترتيب مباشر من بيانات المستخدمين والمنتجات.</p>")
             _districts(s)

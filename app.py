@@ -147,15 +147,6 @@ def main():
         auth.location_page()
         return
 
-    # مساحة الإدارة مستقلة. رابط «التحكم» لا يضاف إلا بعد تحقق صلاحية Admin.
-    if admin_auth.is_admin(u):
-        st.session_state.page = "admin"
-        if sidebar.position() == "side":
-            sidebar.render(u, [("admin", "التحكم")], "admin")
-        admin_view.page()
-        ui.md('<p class="foot">استعارة · لوحة إدارة المدينة المنورة · فريق SolidX</p>')
-        return
-
     # ---------- القائمة الجانبية ----------
     if guest:
         TABS = GUEST_TABS
@@ -168,6 +159,9 @@ def main():
         badges = {"chats": store.unread_all(d, u["id"]), "alerts": len(store.notes(d, u))}
         if u.get("simple"):
             TABS = [t for t in TABS if t[0] in ("items", "mine", "chats", "me")]
+        # Admin يستخدم نفس القائمة العامة، ويأتي «التحكم» كأول عنصر فيها.
+        if admin_auth.is_admin(u):
+            TABS = [("admin", "التحكم"), *TABS]
         if page == "auth":
             page = st.session_state.page = "items"
     current = {"item": "items", "add": "items"}.get(page, page)
@@ -179,7 +173,7 @@ def main():
     else:
         sidebar.render(u, TABS, current, badges)
 
-    VIEWS = {"items": items.page, "item": item.page, "add": add.page, "needs": needs.page, "mine": mine.page,
+    VIEWS = {"admin": admin_view.page, "items": items.page, "item": item.page, "add": add.page, "needs": needs.page, "mine": mine.page,
              "chats": chat.page, "mizan": mizan.page, "alerts": alerts.page, "me": me_view.page}
     # حاوية باسم الصفحة: لما تتغير الصفحة تنرسم من جديد، فتدخل بحركة (CSS في ui.py)
     with st.container(key=f"page-{page}"):

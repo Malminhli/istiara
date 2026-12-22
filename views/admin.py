@@ -61,13 +61,14 @@ def _kpis(s):
 
 
 def _districts(s, selected=None):
-    rows = sorted(s["district_users"].items(), key=lambda x: (-x[1], x[0]))
+    all_rows = sorted(s["district_users"].items(), key=lambda x: (-x[1], x[0]))
+    max_n = max((n for _, n in all_rows), default=1) or 1
+    rows = all_rows
     if selected and selected not in ("الكل", "تلقائي"):
-        rows = [x for x in rows if x[0] == selected]
+        rows = [(selected, s["district_users"].get(selected, 0))]
     if not rows:
         ui.md('<p class="admin-empty">لا توجد بيانات أحياء بعد.</p>')
         return
-    max_n = max((n for _, n in rows), default=1) or 1
     for name, n in rows[:30]:
         products = s["district_items"].get(name, 0)
         pct = round(n / max_n * 100)
@@ -237,8 +238,73 @@ def _requests(d, query):
     ui.md('</div>')
 
 
-def _district_section(s, query=""):
-    names = sorted(s["district_users"].keys())
+def _district_members(d, district):
+    return [u for u in d.get("users", []) if admin._district(d, u) == district and not u.get("demo")]
+
+
+def _district_items(d, district):
+    return [i for i in d.get("items", []) if admin._district(d, store.user(d, i.get("owner")) or {}) == district]
+
+
+def _district_requests(d, district):
+    rows = []
+    for request in d.get("reqs", []):
+        item = store.item(d, request.get("item")) or {}
+        borrower = store.user(d, request.get("borrower")) or {}
+        owner = store.user(d, request.get("owner")) or store.user(d, item.get("owner")) or {}
+        if district in {admin._district(d, borrower), admin._district(d, owner)}:
+            rows.append((request, item, borrower, owner))
+    return rows
+
+
+def _district_details(d, s, district):
+    members = _district_members(d, district)
+    items = _district_items(d, district)
+    requests = _district_requests(d, district)
+    open_requests = sum(store.ongoing(r) for r, *_ in requests)
+    choice = st.radio(
+        "تفاصيل الحي",
+        ["الإحصائيات", "المنتجات", "المستخدمون", "طلبات الإعارة"],
+        horizontal=True,
+        key=f"admin-district-view-{district}",
+    )
+    if choice == "الإحصائيات":
+        ui.md(f'<h3>إحصائيات {ui.esc(district)}</h3><div class="admin-kpis"><div class="admin-kpi"><b>{len(members):,}</b><span>المستخدمون</span></div><div class="admin-kpi"><b>{len(items):,}</b><span>المنتجات</span></div><div class="admin-kpi"><b>{len(requests):,}</b><span>طلبات الإعارة</span></div><div class="admin-kpi"><b>{open_requests:,}</b><span>طلبات مفتوحة</span></div></div>')
+    elif choice == "المنتجات":
+        ui.md(f"<h3>منتجات حي {ui.esc(district)} ({len(items)})</h3>")
+        if not items:
+            ui.md('<p class="admin-empty">ما فيه منتجات مسجلة لهذا الحي.</p>')
+        else:
+            ui.md('<div class="admin-feed">')
+            for item in items[:50]:
+                owner = store.user(d, item.get("owner")) or {}
+                category = store.CATS.get(item.get("cat"), {}).get("n", "أخرى")
+                ui.md(f'<div class="admin-feed-item"><span><b>{ui.esc(item.get("name", "بدون اسم"))}</b><small>{ui.esc(category)} · المعير: {ui.esc(owner.get("name", "غير معروف"))}</small></span><span class="admin-badge">متاح</span></div>')
+            ui.md('</div>')
+    elif choice == "المستخدمون":
+        ui.md(f"<h3>مستخدمو حي {ui.esc(district)} ({len(members)})</h3>")
+        if not members:
+            ui.md('<p class="admin-empty">ما فيه مستخدمين مسجلين لهذا الحي.</p>')
+        else:
+            ui.md('<div class="admin-feed">')
+            for user in members[:50]:
+                user_items = sum(1 for item in items if item.get("owner") == user.get("id"))
+                ui.md(f'<div class="admin-feed-item"><span><b>{ui.esc(user.get("name", "بدون اسم"))}</b><small>@{ui.esc(user.get("user", ""))} · {user_items} منتج</small></span><span class="admin-badge">مستخدم</span></div>')
+            ui.md('</div>')
+    else:
+        ui.md(f"<h3>طلبات إعارة حي {ui.esc(district)} ({len(requests)})</h3><p class='hint'>كل طلب يظهر فيه المنتج والمستعير والمعير والحالة.</p>")
+        if not requests:
+            ui.md('<p class="admin-empty">ما فيه طلبات إعارة لهذا الحي.</p>')
+        else:
+            ui.md('<div class="admin-feed">')
+            for request, item, borrower, owner in requests[:50]:
+                status = store.STATUS.get(request.get("status"), request.get("status", "غير معروف"))
+                ui.md(f'<div class="admin-feed-item"><span><b>{ui.esc(item.get("name", "منتج محذوف"))}</b><small>المستعير: {ui.esc(borrower.get("name", "غير معروف"))} · المعير: {ui.esc(owner.get("name", "غير معروف"))}</small></span><span class="admin-badge">{ui.esc(status)}</span></div>')
+            ui.md('</div>')
+
+
+def _district_section(d, s, query=""):
+    names = sorted({x["name"] for x in maps.districts() if x["name"] != maps.HARAM})
     query = (query or "").strip().lower()
     if query:
         names = [name for name in names if query in name.lower()]
@@ -250,6 +316,9 @@ def _district_section(s, query=""):
     label = "أعلى الأحياء نشاطًا" if selected == "تلقائي" else ("كل الأحياء" if selected == "الكل" else selected)
     ui.md(f"<h2>الأحياء</h2><p class='hint'>عرض: {ui.esc(label)} · إجمالي الأحياء النشطة: {s['districts']}</p>")
     _districts(s, selected if selected != "تلقائي" else None)
+    if selected not in ("تلقائي", "الكل"):
+        with st.container(key=f"admin-district-details-{selected}"):
+            _district_details(d, s, selected)
 
 
 def page():
@@ -270,5 +339,5 @@ def page():
                 elif section == "items": _items(d, (query or "").strip().lower())
                 elif section == "users": _users(d, (query or "").strip().lower())
                 elif section == "requests": _requests(d, (query or "").strip().lower())
-                else: _district_section(s, (query or "").strip().lower())
+                else: _district_section(d, s, (query or "").strip().lower())
         _nav(section)

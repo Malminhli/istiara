@@ -46,6 +46,13 @@ def _set_section(section):
     st.session_state["admin_section"] = section
 
 
+def _open_item(item_id):
+    """يفتح المنتج الفعلي، ولا يعتمد على رابط شكلي أو اسم المنتج."""
+    st.session_state["item"] = item_id
+    st.session_state["page"] = "item"
+    st.rerun()
+
+
 def _nav(section):
     with st.container(key="admin-nav"):
         ui.md('<div class="admin-nav-title"><b>لوحة التحكم</b><span>إدارة منصة استعارة</span></div>')
@@ -229,7 +236,21 @@ def _requests(d, query):
     rows = d.get("reqs", [])
     if query:
         rows = [r for r in rows if query in " ".join(str(x).lower() for x in ((store.item(d, r.get("item")) or {}).get("name", ""), (store.user(d, r.get("borrower")) or {}).get("name", ""), (store.user(d, r.get("owner")) or {}).get("name", ""), r.get("status", "")))]
-    ui.md(f"<h2>طلبات الإعارة ({len(rows)})</h2>")
+    status_options = [("all", "كل الحالات"), *store.STATUS.items()]
+    status = st.selectbox("فلترة حسب الحالة", [key for key, _ in status_options],
+                          format_func=lambda key: dict(status_options)[key], key="admin-request-status")
+    sort_key = st.selectbox("فرز الطلبات", ["newest", "oldest", "due"],
+                            format_func=lambda key: {"newest": "الأحدث أولاً", "oldest": "الأقدم أولاً", "due": "الأقرب للإرجاع"}[key],
+                            key="admin-request-sort")
+    if status != "all":
+        rows = [r for r in rows if r.get("status") == status]
+    if sort_key == "newest":
+        rows.sort(key=lambda r: (r.get("from", ""), r.get("id", "")), reverse=True)
+    elif sort_key == "oldest":
+        rows.sort(key=lambda r: (r.get("from", ""), r.get("id", "")))
+    else:
+        rows.sort(key=lambda r: (r.get("due", "9999-99-99"), r.get("id", "")))
+    ui.md(f"<h2>طلبات الإعارة ({len(rows)})</h2><p class='hint'>الفلتر والفرز يتحدثان مباشرة من سجلات الطلبات الفعلية.</p>")
     if not rows: ui.md('<p class="admin-empty">ما فيه طلبات إعارة مطابقة.</p>'); return
     ui.md('<div class="admin-feed">')
     for r in rows[:50]:
@@ -279,7 +300,9 @@ def _district_details(d, s, district):
             for item in items[:50]:
                 owner = store.user(d, item.get("owner")) or {}
                 category = store.CATS.get(item.get("cat"), {}).get("n", "أخرى")
-                ui.md(f'<div class="admin-feed-item"><span><b>{ui.esc(item.get("name", "بدون اسم"))}</b><small>{ui.esc(category)} · المعير: {ui.esc(owner.get("name", "غير معروف"))}</small></span><span class="admin-badge">متاح</span></div>')
+                with st.container(key=f"district-item-{item['id']}"):
+                    ui.md(f'<div class="admin-feed-item"><span><b>{ui.esc(item.get("name", "بدون اسم"))}</b><small>{ui.esc(category)} · المعير: {ui.esc(owner.get("name", "غير معروف"))}</small></span><span class="admin-badge">متاح</span></div>')
+                    st.button("فتح تفاصيل المنتج", key=f"district-open-item-{item['id']}", type="tertiary", icon=":material/open_in_new:", on_click=_open_item, args=(item["id"],))
             ui.md('</div>')
     elif choice == "المستخدمون":
         ui.md(f"<h3>مستخدمو حي {ui.esc(district)} ({len(members)})</h3>")

@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 import streamlit as st
 
-from core import avatars, celebrate, orgs, rewards, store, ui
+from core import admin as admin_auth, avatars, celebrate, orgs, rewards, store, ui
 from core.session import commit, db, go, me
 from views.common import need_account, spot_picker
 
@@ -14,9 +14,17 @@ def page():
     it = store.item(d, st.session_state.get("item"))
     if st.button("العودة إلى الأغراض", key="back-items", type="tertiary", icon=":material/arrow_forward:"):
         go("items")
-    if not it or not store.can_see(d, u, it):
+    is_admin = admin_auth.is_admin(u)
+    if not it or (not is_admin and not store.can_see(d, u, it)):
         ui.md('<p class="hint">الغرض غير موجود.</p>')
         return
+    if is_admin:
+        with st.container(horizontal=True):
+            ui.md('<p class="hint">وضع الإدارة: يمكنك مراجعة المنتج حتى لو كان مؤرشفًا.</p>')
+            if st.button("تعديل المنتج من لوحة التحكم", key="admin-edit-item", type="primary", icon=":material/edit:"):
+                st.session_state["admin_section"] = "items"
+                st.session_state["page"] = "admin"
+                st.rerun()
     owner = store.user(d, it["owner"])
     mine = it["owner"] == u["id"]
     track_view(d, u, it, mine)

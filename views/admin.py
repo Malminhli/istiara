@@ -199,6 +199,11 @@ def _items(d, query):
                     item["archivedBy"] = me().get("id")
                     commit("تم إخفاء المنتج لوجود طلب مفتوح")
                 else:
+                    owner_is_demo = bool(store.user(d, item.get("owner")).get("demo"))
+                    if owner_is_demo:
+                        d.setdefault("deleted_demo_items", [])
+                        if item["id"] not in d["deleted_demo_items"]:
+                            d["deleted_demo_items"].append(item["id"])
                     d["items"] = [x for x in d["items"] if x["id"] != item["id"]]
                     commit("تم حذف المنتج نهائيًا")
 

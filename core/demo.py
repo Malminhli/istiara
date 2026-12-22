@@ -38,6 +38,7 @@ ACCOUNTS = [
 def ensure(db) -> bool:
     """يضيف حسابات العرض وأغراضها لو ناقصة. يرجّع True إذا تغيّر شي (يحتاج حفظ)."""
     changed = False
+    deleted_demo_items = set(db.get("deleted_demo_items", []))
     for acc in ACCOUNTS:
         u = next((x for x in db["users"] if x.get("user") == acc["user"]), None)
         if u is None:
@@ -53,6 +54,8 @@ def ensure(db) -> bool:
         have = {i["id"]: i for i in db["items"]}
         for k, (key, name, cat, value, photo, desc) in enumerate(acc["items"]):
             iid = f"idemo-{key}"
+            if iid in deleted_demo_items:
+                continue  # حذفها Admin عمدًا: لا نعيد المنتج تلقائيًا في الدورة التالية.
             if iid in have:
                 old = have[iid]  # موجود من قبل: نحدّث الاسم والوصف لو تغيّروا هنا
                 if old.get("owner") == u["id"] and (old.get("name"), old.get("desc")) != (name, desc):

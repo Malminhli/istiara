@@ -128,8 +128,12 @@ def main():
             if sidebar.position() == "side":
                 sidebar.menu_button()
 
-    if msg := st.session_state.pop("_toast", None):
-        st.toast(msg)
+    if msg := st.session_state.get("_toast"):
+        with st.container(key="app-message", horizontal=True, vertical_alignment="center"):
+            ui.md(f'<span class="app-message-text">{ui.esc(msg)}</span>')
+            if st.button("×", key="dismiss-app-message", type="tertiary", help="إغلاق الرسالة"):
+                st.session_state.pop("_toast", None)
+                st.rerun()
     if not guest:
         celebrate.show_new_badges(d, u)
 
